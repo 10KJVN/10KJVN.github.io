@@ -60,6 +60,41 @@ const heroFields = {
 
     // "What I Learned / TL;DR" bullets. Empty = the block is not rendered.
     learned: z.array(z.string()).default([]),
+
+    // Explicit directional neighbors for the Project Console.
+    // Each value is the slug (file name) of a project OR a standalone feature.
+    // Never inferred from the homepage grid or from `order`.
+    // A missing direction means no link that way.
+    // Whether the target exists is checked by a build-time validator, not here.
+    heroNavigation: z
+        .object({
+            left: z.string().min(1).optional(),
+            right: z.string().min(1).optional(),
+            up: z.string().min(1).optional(),
+            down: z.string().min(1).optional(),
+        })
+        .strict()
+        .optional(),
+
+    // Project state. Missing = nothing is shown and nothing is inferred.
+    heroStatus: z.enum(["ongoing", "on-hold", "completed"]).optional(),
+
+    // Up to 2 logos beside the hero. `image` follows the same /public path convention as `thumbnail`.
+    // `alt` is required, so a logo is never unlabeled.
+    // A missing `type` stays missing. "other" is only used when written explicitly.
+    heroBranding: z
+        .array(
+            z
+                .object({
+                    image: z.string(),
+                    alt: z.string().min(1),
+                    label: z.string().optional(),
+                    type: z.enum(["project", "company", "studio", "school", "other"]).optional(),
+                })
+                .strict(),
+        )
+        .max(2)
+        .default([]),
 };
 
 const projects = defineCollection({
