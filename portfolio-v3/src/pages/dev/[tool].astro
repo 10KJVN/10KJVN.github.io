@@ -1,0 +1,42 @@
+---
+/**
+    * Dev-only test route: /dev/media-prototype
+    * getStaticPaths returns nothing in a production build, so no page is generated there.
+    * Delete this file and src/components/dev/ when the prototype is merged into ProjectConsole.
+    */
+import Layout from "../../layouts/Layout.astro";
+import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
+
+export function getStaticPaths() {
+    return import.meta.env.DEV ? [{ params: { tool: "media-prototype" } }] : [];
+}
+
+interface TestCase {
+    label: string;
+    still: string;
+    video?: string;
+    loop?: boolean;
+}
+
+// PLACEHOLDER paths: swap the video paths for real files in /public.
+// The still paths already exist in your content.
+const cases: TestCase[] = [
+    { label: "1. Still + MP4 (video first, muted autoplay)", still: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4" },
+    { label: "2. Still + YouTube (click-to-load, untouched)", still: "/images/starfall/RadialThumb.png", video: "https://www.youtube.com/watch?v=D2BGo7aahJI" },
+    { label: "3. Still only (no selector, no controls)", still: "/images/thumbnails/octo-radialThumb.png" }, // /images/starfall/RadialThumb.png
+    { label: "5. Wide still only (should fill the stage, no bars)", still: "/images/starfall/OctoThumb.png" }, // /images/thumbnails/octo-radialThumb.png
+    { label: "4. Still + MP4, loop = true", still: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4", loop: true },
+];
+---
+
+<Layout title="Media prototype (dev)" description="Dev only" width="wide">
+    <main class="mx-auto max-w-3xl space-y-16 px-8 py-20">
+        {cases.map((item: TestCase) => (
+                <section>
+                    <h2 class="label mb-3">{item.label}</h2>
+                    <MediaSwitcher still={item.still} video={item.video} loop={item.loop} alt="Prototype test media" />
+                </section>
+        ))}
+        <p class="text-sm text-muted">End of page: this text must not move when you switch media above.</p>
+    </main>
+</Layout>

@@ -1,0 +1,270 @@
+---
+/**
+    * PROTOTYPE. No production page uses this yet.
+    * Switches one hero spot between a gameplay video and the still image.
+    *
+    * Rules:
+    *   Video + still  -> video first, selector and controls shown.
+    *   Still only     -> just the still, no selector, no controls.
+    *   MP4            -> muted inline autoplay, falls back to the poster + a Play button.
+    *   YouTube        -> existing click-to-load embed, untouched. YouTube keeps its own controls.
+    *
+    * The stage has one fixed aspect ratio, so switching never changes the page height.
+    * To change that ratio, pass ratio="4 / 3" or ratio="21 / 9".
+    * It is width / height written as a CSS aspect-ratio value.
+    * Media that doesn't match the ratio is letterboxed, never cropped.
+    */
+import Img from "../Img.astro";
+import YouTubeEmbed from "../YouTubeEmbed.astro";
+import { resolveImage, resolveVideo } from "../../lib/media";
+
+interface Props {
+    still: string;
+    video?: string;
+    alt: string;
+    /** Loops only when set explicitly. */
+    loop?: boolean;
+    ratio?: string;
+    class?: string;
+}
+
+const { still, video = "", alt, loop = false, ratio, class: className = "" } = Astro.props;
+
+// Same detection as HeroMedia.astro, so both components agree on what counts as YouTube / MP4.
+const youtubeId: string | null =
+    video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
+const clip = !youtubeId && /\.mp4$/i.test(video) ? await resolveVideo(video) : null;
+
+const kind: "youtube" | "mp4" | "none" = youtubeId ? "youtube" : clip ? "mp4" : "none";
+const hasVideo: boolean = kind !== "none";
+
+// Stage ratio, first match wins:
+//   1. the `ratio` prop (width / height, e.g. "21 / 9")
+//   2. still-only page: the still's own proportions, so nothing is letterboxed
+//   3. MP4 with a known size: the video's proportions
+//   4. otherwise 16 / 9, which is what gameplay video usually is
+// To force a different stage, pass ratio="4 / 3" on the component.
+// The stage never changes when switching media, so this ratio decides how the other media is letterboxed.
+const stillSize = await resolveImage(still);
+const stageRatio: string =
+    ratio ??
+    (kind === "none" && stillSize.width && stillSize.height ? `${stillSize.width} / ${stillSize.height}` : null) ??
+    (kind === "mp4" && clip?.width && clip?.height ? `${clip.width} / ${clip.height}` : null) ??
+    "16 / 9";
+
+const optionClass: string =
+    "min-h-11 rounded-frame border border-transparent px-4 font-mono text-[10px] uppercase tracking-wide text-muted transition hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-checked:border-text aria-checked:text-text";
+const buttonClass: string =
+    "min-h-11 rounded-frame border border-border px-4 font-mono text-[10px] uppercase tracking-wide text-muted transition hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 aria-pressed:border-text aria-pressed:text-text";
+---
+
+<media-switcher class={`block ${className}`} data-active={hasVideo ? "video" : "still"}>
+    <!-- Stage: one fixed ratio, panels stacked in the same grid cell. Only one is visible at a time. -->
+    <div class="grid overflow-hidden rounded-frame border border-border bg-surface" style={`aspect-ratio: ${stageRatio};`}>
+
+        {kind === "mp4" && clip && (
+                <div data-panel="video" class="relative col-start-1 row-start-1 h-full w-full">
+                    <video
+                            data-video
+                            src={clip.src}
+                            poster={clip.poster ?? still}
+                            width={clip.width}
+                            height={clip.height}
+                            muted
+                            playsinline
+                            preload="metadata"
+                            loop={loop}
+                            aria-label={`${alt} gameplay video`}
+                            class="h-full w-full object-contain"
+                    ></video>
+
+                    <!-- Shown whenever the video is paused: autoplay blocked, reduced motion, ended, or paused by the visitor. -->
+                    <button type="button" data-action="play" data-overlay hidden aria-label="Play gameplay video"
+                            class="absolute inset-0 z-10 grid place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent">
+                        <span aria-hidden="true" class="grid h-16 w-16 place-items-center rounded-full border border-border bg-surface/90 text-xl text-text">▶</span>
+                    </button>
+                </div>
+        )}
+
+        {kind === "youtube" && youtubeId && (
+                <div data-panel="video" class="col-start-1 row-start-1 h-full w-full">
+                    <!-- YouTubeEmbed brings its own <figure class="my-8">, border and aspect-video box.
+                         These overrides strip them, so the embed fills the stage instead of stacking a second frame. -->
+                    <div class="h-full w-full [&_figure]:m-0 [&_figure]:h-full [&_figure>div]:h-full [&_figure>div]:rounded-none [&_figure>div]:border-0">
+                        <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
+                    </div>
+                </div>
+        )}
+
+        <!-- [&_picture]:contents lets the <img> fill the panel even if Img.astro wraps it in <picture>. -->
+        <div data-panel="still" hidden={hasVideo}
+             class="col-start-1 row-start-1 h-full w-full [&_picture]:contents [&_img]:h-full [&_img]:w-full [&_img]:object-contain">
+            <Img src={still} alt={alt} loading="eager" sizes="(min-width: 1440px) 1440px, 100vw" />
+        </div>
+    </div>
+
+    <!-- Selector + controls. Not rendered at all for still-only pages. -->
+    {hasVideo && (
+            <div class="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <div role="radiogroup" aria-label="Hero media" class="inline-flex gap-1">
+                    <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class={optionClass}>Gameplay</button>
+                    <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class={optionClass}>Still</button>
+                </div>
+
+                <!-- MP4 only. YouTube's own player owns play, pause and volume. -->
+                <div data-controls hidden={kind !== "mp4"} class="flex items-center gap-2">
+                    <button type="button" data-action="play" data-bar-play class={buttonClass}>Play</button>
+                    <button type="button" data-action="sound" aria-label="Sound" aria-pressed="false" class={buttonClass}>
+                        Sound <span aria-hidden="true" data-sound-state>off</span>
+                    </button>
+                </div>
+            </div>
+    )}
+</media-switcher>
+
+<script>
+    type Media = "video" | "still";
+
+    const isMedia = (value: string | undefined): value is Media => value === "video" || value === "still";
+    const prefersReducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    class MediaSwitcher extends HTMLElement {
+        // The DOM is the state: `data-active` on this element = selected media, `video.paused` / `video.muted` = playback.
+        // Nothing is mirrored in JS variables.
+        private video: HTMLVideoElement | null = null;
+        private overlay: HTMLElement | null = null;
+        private barPlay: HTMLElement | null = null;
+        private options: HTMLButtonElement[] = [];
+        // The original YouTube facade button.
+        // YouTubeEmbed swaps it for an iframe on click and keeps its click listener on `document`.
+        // Putting this exact node back resets the embed.
+        private ytButton: HTMLElement | null = null;
+
+        connectedCallback(): void {
+            this.video = this.querySelector<HTMLVideoElement>("video[data-video]");
+            this.overlay = this.querySelector<HTMLElement>("[data-overlay]");
+            this.barPlay = this.querySelector<HTMLElement>("[data-bar-play]");
+            this.options = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-select]"));
+            this.ytButton = this.querySelector<HTMLElement>("[data-yt-play]");
+
+            // Two listeners on the root cover every button (event delegation).
+            this.addEventListener("click", this.onClick);
+            this.addEventListener("keydown", this.onKeydown);
+
+            if (this.video) {
+                // `pause` also fires when playback ends, so these two keep the Play/Pause UI correct for every cause.
+                this.video.addEventListener("play", this.syncPlayState);
+                this.video.addEventListener("pause", this.syncPlayState);
+                this.startVideo();
+            }
+        }
+
+        // Click covers mouse, touch, and Enter/Space on the focused button.
+        private onClick = (event: Event): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof Element)) return;
+
+            const choice: string | undefined = target.closest<HTMLElement>("[data-select]")?.dataset.select;
+            if (isMedia(choice)) {
+                this.select(choice);
+                return;
+            }
+
+            const action: string | undefined = target.closest<HTMLElement>("[data-action]")?.dataset.action;
+            if (action === "play") this.togglePlay();
+            if (action === "sound") this.toggleSound();
+        };
+
+        // Directional snap between the two options. Arrows clamp at the ends instead of wrapping.
+        private onKeydown = (event: KeyboardEvent): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "radio") return;
+
+            const order: Media[] = ["video", "still"];
+            const current: number = order.indexOf(this.dataset.active === "still" ? "still" : "video");
+            let next: number = current;
+
+            if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, current - 1);
+            else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(order.length - 1, current + 1);
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = order.length - 1;
+            else return;
+
+            event.preventDefault();
+            this.select(order[next]);
+            this.options[next]?.focus();
+        };
+
+        private select(next: Media): void {
+            if (this.dataset.active === next) return;
+            this.dataset.active = next;
+
+            this.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel: HTMLElement): void => {
+                panel.hidden = panel.dataset.panel !== next;
+            });
+            this.options.forEach((option: HTMLButtonElement): void => {
+                const on: boolean = option.dataset.select === next;
+                option.setAttribute("aria-checked", String(on));
+                option.tabIndex = on ? 0 : -1;
+            });
+            this.querySelectorAll<HTMLButtonElement>("[data-controls] button").forEach((button: HTMLButtonElement): void => {
+                button.disabled = next === "still";
+            });
+
+            // Leaving a YouTube embed: put the click-to-load facade back.
+            // That removes the iframe, which stops playback and audio.
+            if (next === "still") {
+                const frame: HTMLIFrameElement | null = this.querySelector<HTMLIFrameElement>("[data-yt] iframe");
+                if (frame && this.ytButton) frame.replaceWith(this.ytButton);
+            }
+
+            if (!this.video) return;
+            if (next === "still") this.video.pause();
+            else this.startVideo();
+        }
+
+        private startVideo(): void {
+            // Reduced motion: show the poster with a Play button instead of moving video.
+            if (prefersReducedMotion()) {
+                this.syncPlayState();
+                return;
+            }
+            void this.play();
+        }
+
+        private async play(): Promise<void> {
+            if (!this.video) return;
+            try {
+                await this.video.play();
+            } catch {
+                // Autoplay blocked or interrupted: the video stays paused, so the poster stays and the Play controls appear.
+                this.syncPlayState();
+            }
+        }
+
+        private togglePlay(): void {
+            if (!this.video) return;
+            if (this.video.paused) void this.play();
+            else this.video.pause();
+        }
+
+        private toggleSound(): void {
+            if (!this.video) return;
+            // Unmuting happens inside the click, so browsers allow it.
+            this.video.muted = !this.video.muted;
+            const on: boolean = !this.video.muted;
+            this.querySelector<HTMLElement>("[data-action='sound']")?.setAttribute("aria-pressed", String(on));
+            const label: HTMLElement | null = this.querySelector<HTMLElement>("[data-sound-state]");
+            if (label) label.textContent = on ? "on" : "off";
+        }
+
+        private syncPlayState = (): void => {
+            if (!this.video) return;
+            const paused: boolean = this.video.paused;
+            if (this.overlay) this.overlay.hidden = !paused;
+            if (this.barPlay) this.barPlay.textContent = paused ? "Play" : "Pause";
+        };
+    }
+
+    customElements.define("media-switcher", MediaSwitcher);
+</script>
