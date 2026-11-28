@@ -90,7 +90,7 @@ const buttonClass: string =
                 <div data-panel="video" class="col-start-1 row-start-1 h-full w-full">
                     <!-- YouTubeEmbed brings its own <figure class="my-8">, border and aspect-video box.
                          These overrides strip them, so the embed fills the stage instead of stacking a second frame. -->
-                    <div class="h-full w-full [&_figure]:m-0 [&_figure]:h-full [&_figure>div]:h-full [&_figure>div]:rounded-none [&_figure>div]:border-0">
+                    <div class="h-full w-full">
                         <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
                     </div>
                 </div>
@@ -121,6 +121,21 @@ const buttonClass: string =
             </div>
     )}
 </media-switcher>
+
+<style>
+    /* YouTubeEmbed (unchanged) renders its own <figure class="my-8"> with a border and an aspect-video box.
+       Unlayered :global rules beat Tailwind utilities, so these always win.
+       The stage already provides the frame, so the embed gets no margin and no border of its own. */
+    media-switcher :global(figure) {
+        margin: 0;
+        height: 100%;
+    }
+    media-switcher :global(figure > div) {
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+    }
+</style>
 
 <script>
     type Media = "video" | "still";
