@@ -7,27 +7,27 @@
  */
 export const skills: Record<string, { name: string; duration: string }[]> = {
     Engine: [
-        { name: "Unity", duration: "4 year" },
-        { name: "Unreal", duration: "2 year" },
+        { name: "Unity", duration: "4 years" },
+        { name: "Unreal", duration: "2 years" },
         { name: "Godot", duration: "1 month" },
     ],
     Language: [
-        { name: "C#", duration: "4 year" },
-        { name: "C++", duration: "0.5 year" },
-        { name: "HLSL/GLSL", duration: "0.5 year" },
+        { name: "C#", duration: "4 years" },
+        { name: "C++", duration: "6 months" },
+        { name: "HLSL/GLSL", duration: "6 months" },
     ],
     Tools: [
-        { name: "Git", duration: "5 year" },
-        { name: "Rider", duration: "4 year" },
-        { name: "Visual Studio Code", duration: "4 year" },
+        { name: "Git", duration: "5 years" },
+        { name: "Rider", duration: "4 years" },
+        { name: "Visual Studio Code", duration: "4 years" },
     ],
     Productivity: [
-        { name: "Trello", duration: "4 year" },
-        { name: "ChatGPT", duration: "3 year" },
-        { name: "Obsidian", duration: "1 month" },
+        { name: "Trello", duration: "4 years" },
+        { name: "Obsidian", duration: "3 months" },
     ],
     Creative: [
-        { name: "Blender", duration: "0.5 year" },
-        { name: "Photoshop", duration: "0.5 year" },
+        { name: "Blender", duration: "6 months" },
+        { name: "Photoshop", duration: "6 months" },
+        { name: "Figma", duration: "1 month" },
     ],
 };
