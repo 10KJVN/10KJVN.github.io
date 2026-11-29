@@ -5,6 +5,7 @@ import Timeline from "../components/Timeline.astro";
 import Skills from "../components/Skills.astro";
 import PhotoTrio from "../components/PhotoTrio.astro";
 import { skills } from "../data/skills";
+import Split from "../components/Split.astro";
 
 /*
  * The three images beside the intro. They are independent of the timeline: photos of me, work imagery,
@@ -19,10 +20,13 @@ const aboutImages: [
     { src?: string; alt: string; caption?: string; position?: string },
 ] = [
     { src: "/images/abtme.jpg", alt: "Portrait of me" }, // tall
-    { alt: "Me working on a project" }, // wide
-    { alt: "Work or project imagery" }, // small
+    { src: "/images/Nier.jpg", alt: "Nier key art" }, // wide
+    { src: "/images/champloo.webp", alt: "Champloo" }, // small
 ];
 
+// Yet to add 2 entries to 2026, the Dutch Game Week - Game Showcasing of Z0NE.
+// And Second Game Jam, with Japanese students from Kyushu university, over 3 days
+// Also maybe rename project labels to See Project, but i like explicitly stating their names better.
 const timeline = [
     {
         year: "2026",
@@ -40,10 +44,10 @@ const timeline = [
             {
                 title: "HKU",
                 description:
-                    "Applied last-minute after realizing I was dealing with serious imposter syndrome and didn't feel ready to job-hunt yet. Decided to start over with more passion and motivation, and shape my path on my own terms this time.",
+                    "Applied last-minute after realizing I was dealing with serious imposter syndrome and didn't feel ready to job-hunt yet. Decided to start over with more passion and motivation, and shape my path on my own terms this time around.",
             },
             {
-                title: "First Game Jam — The Dirt Jam",
+                title: "First 'game' jam",
                 description:
                     "After receiving feedback that my portfolio didn't show enough solo work to properly assess my individual capabilities, I took it as a personal challenge. I entered Acerola's Dirt Jam during the summer break, using the opportunity to explore terrain generation and graphics programming independently.",
                 link: { label: "Way2Terrain", url: "/projects/dirt-jam" },
@@ -51,12 +55,12 @@ const timeline = [
             {
                 title: "MBO Diploma",
                 description:
-                    "Passed after a resit — the first round of user testing didn't meet the exam criteria, so I ran more sessions and got proper footage. Somewhere in my 3rd year I'd started \"vibe coding,\" believing it would speed up production and teach me more. It did neither — I could put games together, but without real meaning, passion, or design intent behind them.",
+                    "After 4 years I could put games together, but without real meaning, passion, or design intent behind them. Dealing with fraud syndrome regarding my skills to code, not ready to take on the job market. I chose to pursue honing my craft through further education.",
             },
             {
                 title: "MBO Exams",
                 description:
-                    "Three companies pitched real assignments — Linx Interactive, Azerion, and the Dutch Navy. Got my preferred client.",
+                    "Tasked to create a Match-3 game with an additional metacognitive layer of gameplay. Luckily for us we had gotten our preferred client, Azerion.",
                 link: { label: "Candy Dandy", url: "/projects/candy-dandy" },
             },
         ],
@@ -67,13 +71,14 @@ const timeline = [
             {
                 title: "Veldboom Studios Internship",
                 description:
-                    "Focused on Game Mechanics and Architectural Visualization. Introduced SCRUM alongside a colleague at the same studio. Learned 3D scanning, Photoshop texturing, and did UI programming for a Shopify feature inside Unreal Engine.",
+                    "Focused on Game Mechanics and Digital Twins. I Introduced SCRUM alongside a colleague. Learned 3D scanning, Photoshop texturing, and designed the UI for an v-commerce feature inside Unreal Engine.",
                 link: { label: "Shopify API", url: "/features/shopify-api" },
             },
             {
-                title: "Aspekt Internship — Loznica, Serbia",
+                title: "Aspekt Internship - Loznica, Serbia",
                 description:
-                    "My first internship abroad, working with Media Designers on an iteration of the Bee Project — a game raising awareness of bees' role in the ecosystem. Also freelancing and job-hunting on the side, while building cultural and social self-sufficiency.",
+                    "My first internship abroad, working with Graphic Designers on an early iteration of 'I Bee Xploring'. A game raising awareness of bees' role in the ecosystem. Building cultural and social self-sufficiency on the side." ,
+                links: [ { label: "Aspekt website", url: "https://www.aspektlo.com/" } ]
             },
         ],
     },
@@ -81,11 +86,11 @@ const timeline = [
         year: "2023",
         entries: [
             {
-                title: "Freelance Work — The Ensemble",
+                title: "Freelance Work @ Veldboom Studios",
                 description:
-                    "Referred by a friend, starting with a website, then game mechanics, and eventually a real client project called The Ensemble — worked on and off for about 2 years.",
+                    "Referred by a friend, starting with a website, then game mechanics, and eventually a Architectural Visualization project called The Ensemble. Worked with this studio on and off for about 2.5 years.",
                 links: [
-                    { label: "Project page", url: "/projects/the-ensemble" },
+                    { label: "The Ensemble", url: "/projects/the-ensemble" },
                     { label: "LinkedIn post", url: "https://lnkd.in/p/gtaNGvJG" },
                 ]
 
@@ -96,7 +101,7 @@ const timeline = [
                     "A hybrid learning environment where I truly honed my game development skills over the course of a year.",
                 links: [
                     { label: "Operation Starfall", url: "/projects/operation-starfall" },
-                    { label: "NeoN Origins", url: "https://www.neonorigins.com/" },
+                    { label: "URP", url: "/projects/urp" },
                 ]
             },
         ],
@@ -119,11 +124,11 @@ const timeline = [
                 description:
                     "Started as a Software Development course covering Python and basic web development. From the 2nd semester, students could specialize into Game Development or Fullstack Development.",
             },
-            {
-                title: "First Game — Pac-Man Clone",
-                description:
-                    "Built a barely-functional Pac-Man clone on Scratch in a day — no wall collision, but you could actually win or lose. Used it to enroll at Media College Amsterdam.",
-            },
+            // {
+            //     title: "First Game — Pac-Man Clone",
+            //     description:
+            //         "Built a barely-functional Pac-Man clone on Scratch in a day — no wall collision, but you could actually win or lose. Used it to enroll at Media College Amsterdam.",
+            // },
         ],
     },
 ];
@@ -148,7 +153,6 @@ const timeline = [
                 </span>
 
                 <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
-                    <h4><b>Introduction</b></h4>
                     <p>
                         Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.
                     </p>
@@ -164,7 +168,33 @@ const timeline = [
             </div>
 
             <PhotoTrio images={aboutImages} />
+
+            <!-- Ideally insert a Split component here so the About me Section ca be a 4-places to look type of thing. Top Left, the introduction abt me text, top right an image of me, my fave game and fave anime. -->
+            <!-- then Bottom left the "Why I Make Games" and bottom Right the remaining section of "Games and Media" to keep the ABT me section somewhat compact and concise, ideally you'd want the skills section also still visible or at LEAST peeking out, but fully visible is the ideal situation here. -->
+
+            <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
+            <h4><b>Why I Make Games</b></h4>
+            <p>
+                Gameplay, I love working on a mechanic,
+                putting it into players' hands, testing it and iterating until it feels right.
+                Seeing people genuinely enjoy something I've built
+                is one of the most rewarding feelings as a developer,
+                and I never get tired off it.
+            </p>
+            <p>
+                I'm equally drawn to the way a game looks and feels.
+                UI, VFX, lighting and shaders all contribute to the experience,
+                and I enjoy working on because-
+            </p>
+
+                <!-- A bit lengthy too, especially compared to my older about me that got to this same point in 2 sentences sort of. -->
+            <p>
+                I'm particularly drawn to distinctive visual identities, It's that combination of gameplay,
+                presentation and atmosphere that makes creating games so exciting to me.
+            </p>
+        </div>
         </section>
+
 
         <section class="mt-16 border-t border-border-strong pt-12 md:mt-20">
             <SectionHeader title="Skills" subtitle="What I work with, and for how long." />
