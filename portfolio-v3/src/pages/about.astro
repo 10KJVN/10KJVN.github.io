@@ -45,9 +45,10 @@ const timeline = [
                 title: "HKU",
                 description:
                     "Applied last-minute after realizing I was dealing with serious imposter syndrome and didn't feel ready to job-hunt yet. Decided to start over with more passion and motivation, and shape my path on my own terms this time around.",
+                link: { label: "First Spark", url: "/projects/first-spark" },
             },
             {
-                title: "First 'game' jam",
+                title: "Acerola's Dirt Jam",
                 description:
                     "After receiving feedback that my portfolio didn't show enough solo work to properly assess my individual capabilities, I took it as a personal challenge. I entered Acerola's Dirt Jam during the summer break, using the opportunity to explore terrain generation and graphics programming independently.",
                 link: { label: "Way2Terrain", url: "/projects/dirt-jam" },
@@ -124,11 +125,6 @@ const timeline = [
                 description:
                     "Started as a Software Development course covering Python and basic web development. From the 2nd semester, students could specialize into Game Development or Fullstack Development.",
             },
-            // {
-            //     title: "First Game — Pac-Man Clone",
-            //     description:
-            //         "Built a barely-functional Pac-Man clone on Scratch in a day — no wall collision, but you could actually win or lose. Used it to enroll at Media College Amsterdam.",
-            // },
         ],
     },
 ];
@@ -145,13 +141,15 @@ const timeline = [
 
         <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
             <div>
-                <SectionHeader as="h1" title="About Me" centered="true" />
+
                 <SectionHeader as="h1" title="Jahvairo Monkau" centered="true" />
                 <!-- Underbrow ? -->
                 <span class="relative z-10 text-sm sm:text-sm uppercase tracking-wider sm:tracking-widest px-2 py-2 rounded-full border border-chrome/50 bg-background/85 text-text w-fit">
                     Game Developer ❖ Technical Artist
                 </span>
+
                 <br></br>
+
                 <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
                     <p>
                         Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.
@@ -170,26 +168,29 @@ const timeline = [
 
             <PhotoTrio images={aboutImages} />
 
-            <!-- Ideally insert a Split component here so the About me Section ca be a 4-places to look type of thing. Top Left, the introduction abt me text, top right an image of me, my fave game and fave anime. -->
-            <!-- then Bottom left the "Why I Make Games" and bottom Right the remaining section of "Games and Media" to keep the ABT me section somewhat compact and concise, ideally you'd want the skills section also still visible or at LEAST peeking out, but fully visible is the ideal situation here. -->
+            <Split ratio="1:1">
 
-            <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
-            <h4><b>Why I Make Games</b></h4>
-            <p>
-                Cause' gameplay >>> I love building a mechanic,
-                putting it into players' hands, and iterating until it feels right.
-                Seeing people genuinely enjoy something I've built
-                is one of the most rewarding feelings as a developer.
-                That's the fuel that keeps me going!
-            </p>
-            <p>
-                I'm equally drawn to how games look and feel.
-                I love distinctive visual identities, unique art styles
-                and the visual effects that make games memorable.
-                Whether it's UI programming, shader or VFX,
-                I enjoy contributing to that experience and collaborating with the people who bring those ideas to life.
-            </p>
-        </div>
+            </Split>
+
+            <div>
+                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
+                    <h4><b>Why I Make Games</b></h4>
+                    <p>
+                        Cause' gameplay >>> I love building a mechanic,
+                        putting it into players' hands, and iterating until it feels right.
+                        Seeing people genuinely enjoy something I've built
+                        is one of the most rewarding feelings as a developer.
+                        That's the fuel that keeps me going!
+                    </p>
+                    <p>
+                        I'm equally drawn to how games look and feel.
+                        I love distinctive visual identities, unique art styles
+                        and the visual effects that make games memorable.
+                        Whether it's VFX, GFX- or shader programming,
+                        I enjoy contributing to that experience and collaborating with the people who bring those ideas to life.
+                    </p>
+                </div>
+            </div>
         </section>
 
 

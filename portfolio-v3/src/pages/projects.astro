@@ -22,7 +22,7 @@ const projects = sorted.map((entry) => ({
 }));
 
 // Order here = order of the filter pills. Every tag still shows on cards.
-const FILTER_TAGS: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design", "Concept"];
+const FILTER_TAGS: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"];
 const allTags: string[] = FILTER_TAGS.filter((tag) => projects.some((p) => p.tags.includes(tag)));
 ---
 
