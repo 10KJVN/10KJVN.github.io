@@ -6,6 +6,9 @@ tags: ["Unity", "HLSL", "Design"]
 highlight: false
 order: 5
 
+heroLayout: "stacked"
+heroMedia: "/videos/firstspark/FSGameplayQHD.mp4"
+
 year: 2025
 duration: "7 days"
 engine: "Unity 6"
@@ -22,22 +25,22 @@ import Media from "../../components/Media.astro";
 
 ## Concept
 
-<Split ratio="2:3" align="center">
+<Split ratio="1:1" align="center">
     <div>
-
         First Spark is a short experimental game inspired by the concept of Homo Ludens — "the playing human."
         The game invites players to explore without explicit instructions, relying purely on instinct and environmental cues.
 
         You begin as a primitive human inside a dark cave, your fire extinguished.
         The world is obscured in shadow and mist, pushing you to move forward guided only by faint glimmers of light.
         This gradual transition — from almost complete darkness to a blindingly bright finale — is intentional, reflecting the idea of finding the "light" within yourself.
-
-        *Trigger warning: volume might be loud.*
-
     </div>
-    <Media src="/videos/firstspark/first-light-720p.mp4"
-           alt="First Spark gameplay"
-           caption="Gameplay capture (720p)" />
+    <Media
+        lightbox
+        src="/videos/firstspark/FirstSparkIntro.gif"
+        fullSrc="/videos/firstpsark/FirstSparkIntro.mp4"
+        alt="First Spark gameplay"
+        caption="The First Spark"
+    />
 </Split>
 
 ## Design Pillars
@@ -107,10 +110,12 @@ This primal urge is paired with modern design sensibilities to create a layered,
     </div>
 </Split>
 
-<Media lightbox
-src="/videos/firstspark/animated-mist.gif"
-alt="Animated mist in the cave"
-caption="Animated mist" />
+<Media
+    src="/videos/firstspark/MistTransition.mp4"
+    alt="Animated mist in the cave"
+    autoplay={true} muted={true} loop={true}
+    caption="Animated mist"
+/>
 
 ## Reflection
 
