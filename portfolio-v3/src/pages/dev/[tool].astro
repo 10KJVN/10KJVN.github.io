@@ -6,6 +6,8 @@
     */
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
+import { resolveHeroNav } from "../../lib/heroNav";
+import { resolveEngines } from "../../lib/engineLogos";
 
 export function getStaticPaths() {
     return import.meta.env.DEV ? [{ params: { tool: "media-prototype" } }] : [];
@@ -27,6 +29,11 @@ const cases: TestCase[] = [
     { label: "5. Wide still only (should fill the stage, no bars)", still: "/images/starfall/OctoThumb.png" }, // /images/thumbnails/octo-radialThumb.png
     { label: "4. Still + MP4, loop = true", still: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4", loop: true },
 ];
+
+// TEMP (stage 1 test): remove after checking the output.
+// PLACEHOLDER slugs: use a real project slug and a standalone feature slug if these differ.
+const navTest = await resolveHeroNav({ left: "operation-starfall", right: "octodrone" }, "/dev/media-prototype");
+const engineTest = resolveEngines("Unity, Unreal Engine 5, Banana");
 ---
 
 <Layout title="Media prototype (dev)" description="Dev only" width="wide">
@@ -38,5 +45,6 @@ const cases: TestCase[] = [
                 </section>
         ))}
         <p class="text-sm text-muted">End of page: this text must not move when you switch media above.</p>
+        <pre class="overflow-x-auto text-xs text-muted">{JSON.stringify({ navTest, engineTest }, null, 2)}</pre>
     </main>
 </Layout>
