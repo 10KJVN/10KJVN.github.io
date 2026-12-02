@@ -57,10 +57,7 @@ const timeline = [
                 title: "MBO Diploma",
                 description:
                     "Graduated with my MBO-4 Diploma in Software Development. My final client assignment was Candy Dandy, a Match-3 game with an additional metacognitive gameplay layer developed for Azerion.",
-                link: {
-                    label: "Candy Dandy",
-                    url: "/projects/candy-dandy",
-                },
+                link: { label: "Candy Dandy", url: "/projects/candy-dandy" },
             }
         ],
     },
@@ -128,6 +125,57 @@ const timeline = [
 ];
 ---
 
+<style>
+    /* Gold = first priority, silver = second.
+       Each colour is a light-dark(light, dark) pair, the same pattern as global.css.
+       To retune the light theme later, edit only the first colour in each pair.
+       The light values are a starting point and untested. */
+    .priority {
+        --medal-gold-hi: light-dark(#8A6620, #E3C77F);
+        --medal-gold-lo: light-dark(#6E5016, #B8934A);
+        --medal-silver-hi: light-dark(#5F7089, #D5DEEC);
+        --medal-silver-lo: light-dark(#475A75, #9FAEC6);
+    }
+
+    /* Size is the main hierarchy cue.
+       To make the gap between gold and silver bigger or smaller, change the two num-size values. */
+    .priority--gold {
+        --medal-hi: var(--medal-gold-hi);
+        --medal-lo: var(--medal-gold-lo);
+        --medal-num-size: 1.9rem;
+        --medal-name-size: 1.25rem;
+    }
+
+    .priority--silver {
+        --medal-hi: var(--medal-silver-hi);
+        --medal-lo: var(--medal-silver-lo);
+        --medal-num-size: 1.9rem;
+        --medal-name-size: 1.25rem;
+    }
+
+    /* The gradient is a soft top-to-bottom shift, not chrome.
+       The solid colour first is the fallback if text clipping isn't supported. */
+    .medal {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        font-family: var(--font-display);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--medal-lo);
+        background: linear-gradient(180deg, var(--medal-hi), var(--medal-lo));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .medal__num { font-size: var(--medal-num-size); }
+    .medal__dash,
+    .medal__name { font-size: var(--medal-name-size); }
+</style>
+
 <Layout
         title="About | Jahva's Portfolio"
         description="Who I am and how I got here."
@@ -148,6 +196,25 @@ const timeline = [
 
                 <br></br>
 
+                <!--<div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">-->
+                <!--    <p>-->
+                <!--        Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.-->
+                <!--    </p>-->
+                <!--    <p>-->
+                <!--        A generalist by nature, I specialize in Tech Art, working across gameplay &-->
+                <!--        UI programming, and the technical side of visual presentation.-->
+                <!--    </p>-->
+                <!--    <p>-->
+                <!--        At 11, I got into Roblox Studio wanting to become a 'Builder'.-->
+                <!--        Someone who creates game worlds and environments.-->
+                <!--        Eventually, I realized I could pursue that same interest through code.-->
+                <!--    </p>-->
+                <!--</div>-->
+            </div>
+
+            <!--<PhotoTrio images={aboutImages} />-->
+
+            <Split ratio="1:1">
                 <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
                     <p>
                         Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.
@@ -162,17 +229,21 @@ const timeline = [
                         Eventually, I realized I could pursue that same interest through code.
                     </p>
                 </div>
-            </div>
-
-            <PhotoTrio images={aboutImages} />
-
-            <Split ratio="1:1">
-
+                <PhotoTrio images={aboutImages} />
             </Split>
 
             <div>
                 <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
                     <h4><b>Why I Make Games</b></h4>
+
+                    <div class="priority priority--gold space-y-2">
+                        <h5 class="medal">
+                            <span class="medal__num">01</span>
+                            <span class="medal__dash" aria-hidden="true">//</span>
+                            <span class="medal__name">Gameplay</span>
+                        </h5>
+                    </div>
+
                     <p>
                         Cause' gameplay >>> I love building a mechanic,
                         putting it into players' hands, and iterating until it feels right.
@@ -180,6 +251,15 @@ const timeline = [
                         is one of the most rewarding feelings as a developer.
                         That's the fuel that keeps me going!
                     </p>
+
+                    <div class="priority priority--silver space-y-2">
+                        <h5 class="medal">
+                            <span class="medal__num">02</span>
+                            <span class="medal__dash" aria-hidden="true">//</span>
+                            <span class="medal__name">Graphics</span>
+                        </h5>
+                    </div>
+
                     <p>
                         I'm equally drawn to how games look and feel.
                         I love distinctive visual identities, unique art styles
