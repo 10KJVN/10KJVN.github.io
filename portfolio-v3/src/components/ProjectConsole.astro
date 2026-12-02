@@ -29,6 +29,7 @@ import Img from "./Img.astro";
 import YouTubeEmbed from "./YouTubeEmbed.astro";
 import { resolveVideo } from "../lib/media";
 import { resolveEngines, type EngineMark } from "../lib/engineLogos";
+import type { Direction, NavTarget, ResolvedNav } from "../lib/heroNav";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -52,10 +53,12 @@ interface Props {
     status?: Status;
     /** Up to two supplied marks. Nothing is generated. */
     branding?: Branding[];
+    /** From resolveHeroNav(). Each direction is a destination or null (drawn inactive). */
+    navigation?: ResolvedNav;
     class?: string;
 }
 
-const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], class: className = "" } = Astro.props;
+const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
 
 // Same detection as HeroMedia.astro, so every component agrees on what counts as YouTube / MP4.
 const youtubeId: string | null =
@@ -67,6 +70,69 @@ const hasVideo: boolean = kind !== "none";
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
+
+// ---- D-pad geometry ----
+// Each button is a polygon wedge, generated here once so the markup stays short.
+// All numbers are percentages of the D-pad box (50 = the box edge).
+const PAD_OUTER: number = 44; // how far the buttons reach from the centre. Bigger = bigger buttons, smaller margin to the housing.
+const PAD_GAP: number = 3.0; // the negative-space X: bigger = a wider X between the buttons.
+const PAD_FLAT: number = 4; // the flat cut at each button's inner tip. 0 = a sharp point.
+const PAD_RIM: number = 1.4; // rim thickness: the line that lights up on hover and focus.
+
+interface PadView {
+    dir: Direction;
+    turn: number;
+    rim: string;
+    face: string;
+    target: NavTarget | null;
+}
+
+const nav: ResolvedNav = navigation ?? { left: null, right: null, up: null, down: null };
+
+const ARROW: Record<Direction, string> = { up: "↑", right: "→", down: "↓", left: "←" };
+
+/** The "up" wedge, rotated clockwise by `turn` degrees. Returns a CSS polygon(). */
+function wedge(radius: number, gap: number, turn: number): string {
+    // Where the wedge's slanted sides meet the outer circle.
+    const edgeU: number = (-gap + Math.sqrt(2 * radius * radius - gap * gap)) / 2;
+    const edgeV: number = edgeU + gap;
+    const first: number = Math.atan2(edgeV, edgeU);
+    const last: number = Math.PI - first;
+
+    const points: [number, number][] = [[-PAD_FLAT, PAD_FLAT + gap], [PAD_FLAT, PAD_FLAT + gap]];
+    const steps: number = 14;
+    for (let i: number = 0; i <= steps; i++) {
+        const angle: number = first + ((last - first) * i) / steps;
+        points.push([radius * Math.cos(angle), radius * Math.sin(angle)]);
+    }
+
+    const rad: number = (turn * Math.PI) / 180;
+    const corners: string[] = points.map(([u, v]: [number, number]): string => {
+        const dx: number = u;
+        const dy: number = -v;
+        const x: number = 50 + dx * Math.cos(rad) - dy * Math.sin(rad);
+        const y: number = 50 + dx * Math.sin(rad) + dy * Math.cos(rad);
+        return `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+    });
+    return `polygon(${corners.join(", ")})`;
+}
+
+// Clockwise from the top. This is also the Tab order.
+const PAD_ORDER: { dir: Direction; turn: number }[] = [
+    { dir: "up", turn: 0 },
+    { dir: "right", turn: 90 },
+    { dir: "down", turn: 180 },
+    { dir: "left", turn: 270 },
+];
+
+const pads: PadView[] = PAD_ORDER.map(({ dir, turn }: { dir: Direction; turn: number }): PadView => ({
+    dir,
+    turn,
+    rim: wedge(PAD_OUTER, PAD_GAP, turn),
+    // The face is the same wedge pulled in by the rim thickness, so the rim is an even line all round.
+    face: wedge(PAD_OUTER - PAD_RIM, PAD_GAP + PAD_RIM * Math.SQRT2, turn),
+    target: nav[dir],
+}));
 
 const STATUS_LABEL: Record<Status, string> = {
     ongoing: "Ongoing",
@@ -81,7 +147,42 @@ const STATUS_LABEL: Record<Status, string> = {
 
             <!-- LEFT: spatial navigation (stage 3) above, media selector below. -->
             <div class="left">
-                <!-- STAGE 3: the D-pad goes here. -->
+                <nav class="dpad" aria-label="Project navigation">
+                    <!-- Delete this <p> if you don't want the caption. The nav already has its own accessible name. -->
+                    <!--<p class="dpad__title" aria-hidden="true">Curated project index</p>-->
+
+                    <div class="dpad__pad">
+                        <div class="dpad__well" aria-hidden="true"></div>
+                        {pads.map((pad: PadView) => {
+                            const Tag = pad.target ? "a" : "span";
+                            return (
+                                    <Tag
+                                            class={pad.target ? "pad" : "pad pad--off"}
+                                            href={pad.target?.href}
+                                            data-dir={pad.dir}
+                                            aria-label={pad.target ? `Go to ${pad.target.label} (${pad.dir})` : undefined}
+                                            aria-hidden={pad.target ? undefined : "true"}
+                                            style={`--turn: ${pad.turn}deg; clip-path: ${pad.rim};`}
+                                    >
+                                        <span class="pad__face" style={`clip-path: ${pad.face};`}></span>
+                                        <span class="pad__arrow" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="22" height="22">
+                                            <path d="M12 19V6M6 11.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </span>
+                                    </Tag>
+                            );
+                        })}
+                    </div>
+
+                    <!-- One fixed slot, so showing a label never moves anything. Hidden from screen readers
+                         because each link already carries its own aria-label. -->
+                    <div class="dpad__labels" aria-hidden="true">
+                        {pads.map((pad: PadView) =>
+                            pad.target && <p class="dpad__label" data-for={pad.dir}>{ARROW[pad.dir]} {pad.target.label}</p>
+                        )}
+                    </div>
+                </nav>
 
                 {hasVideo && (
                         <div class="selector">
@@ -326,6 +427,90 @@ const STATUS_LABEL: Record<Status, string> = {
 
     /* ---- Left: media selector ---- */
     .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+    /* ---- D-pad ----
+   The pad is dark polymer in both themes on purpose: it is a physical object, so it doesn't follow light mode.
+   Gloss strength: change the 0.17 below (0 = flat, 0.3 = very shiny). */
+    .dpad { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+
+    .dpad__title {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    /* Pad size: 11rem = 176px. Larger: 12rem. Smaller: 9.5rem. */
+    .dpad__pad { position: relative; width: min(100%, 11rem); aspect-ratio: 1; }
+
+    .dpad__well {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 50% 38%, #0e1222, #05070d 80%);
+        box-shadow: inset 0 4px 12px rgb(0 0 0 / 0.75), 0 0 0 1px var(--color-border-strong);
+    }
+
+    /* The wedge itself is the rim: a clipped box whose colour is the rim colour. */
+    .pad {
+        position: absolute;
+        inset: 0;
+        display: block;
+        background: rgb(190 205 240 / 0.16);
+        color: #e6eaf4;
+        text-decoration: none;
+        outline: none; /* the rim replaces the outline, which the wedge shape would clip anyway */
+        transition: background-color 0.15s ease;
+    }
+
+    /* The face: the same wedge, smaller. The gloss band always starts at the button's outer edge. */
+    .pad__face {
+        position: absolute;
+        inset: 0;
+        background:
+                linear-gradient(calc(180deg + var(--turn)), rgb(255 255 255 / 0.17) 0%, rgb(255 255 255 / 0.05) 34%, transparent 35%),
+                linear-gradient(calc(180deg + var(--turn)), #252d49 0%, #171c31 55%, #0d101e 100%);
+        transition: filter 0.15s ease;
+    }
+
+    .pad__arrow { position: absolute; inset: 0; transform: rotate(var(--turn)); pointer-events: none; }
+    .pad__arrow svg { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); }
+
+    a.pad:hover, a.pad:focus-visible { background: var(--color-accent); }
+    a.pad:hover .pad__face, a.pad:focus-visible .pad__face { filter: brightness(1.35); }
+    a.pad:active .pad__face { filter: brightness(0.85); }
+
+    /* Inactive direction: same shape, flat, dim, no hover, not focusable. */
+    .pad--off { background: rgb(190 205 240 / 0.07); pointer-events: none; }
+    .pad--off .pad__face { background: linear-gradient(180deg, #121730, #0a0d18); }
+    .pad--off .pad__arrow { opacity: 0.22; }
+
+    /* Destination label: a fixed one-line slot under the pad, shown on hover and keyboard focus. */
+    .dpad__labels { position: relative; width: 100%; height: 1.25rem; }
+    .dpad__label {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        text-align: center;
+        line-height: 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        pointer-events: none;
+    }
+    .dpad:has(.pad[data-dir="up"]:is(:hover, :focus-visible)) .dpad__label[data-for="up"],
+    .dpad:has(.pad[data-dir="right"]:is(:hover, :focus-visible)) .dpad__label[data-for="right"],
+    .dpad:has(.pad[data-dir="down"]:is(:hover, :focus-visible)) .dpad__label[data-for="down"],
+    .dpad:has(.pad[data-dir="left"]:is(:hover, :focus-visible)) .dpad__label[data-for="left"] { opacity: 1; }
 
     .selector {
         margin-top: auto;

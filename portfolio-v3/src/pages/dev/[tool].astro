@@ -7,6 +7,7 @@
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
 import ProjectConsole from "../../components/ProjectConsole.astro";
+import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
 
 export function getStaticPaths() {
     return import.meta.env.DEV ? [{ params: { tool: "media-prototype" } }] : [];
@@ -36,13 +37,20 @@ interface ConsoleCase {
     engine?: string;
     status?: "ongoing" | "on-hold" | "completed";
     branding?: { image: string; alt: string; label?: string }[];
+    heroNavigation?: { left?: string; right?: string; up?: string; down?: string };
 }
 
 // PLACEHOLDER video path: reuse the same real .mp4 as in your media cases.
 // The two branding marks are STAND-INS (existing icons) just to test the layout. They are not real branding.
 const consoleCases: ConsoleCase[] = [
-    { label: "A. Still + MP4, Unity, ongoing", thumbnail: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4", engine: "Unity", status: "ongoing" },
-    { label: "B. Still + YouTube, Unreal, on hold", thumbnail: "/images/starfall/OctoThumb.png", video: "https://www.youtube.com/watch?v=D2BGo7aahJI", engine: "Unreal Engine 5", status: "on-hold" },
+    { label: "A. Still + MP4, Unity, ongoing",
+        thumbnail: "/images/thumbnails/octo-radialThumb.png",
+        video: "/videos/firstspark/first-light-720p.mp4",
+        engine: "Unity",
+        status: "ongoing",
+        heroNavigation: { left: "operation-starfall", right: "octodrone", up: "operation-starfall", down: "octodrone" },
+    },
+    { label: "B. Still + YouTube, Unreal, on hold", thumbnail: "/images/starfall/OctoThumb.png", video: "https://www.youtube.com/watch?v=D2BGo7aahJI", engine: "Unreal Engine 5", status: "on-hold", heroNavigation: { right: "octodrone" }, },
     { label: "C. Still only, unknown engine (text fallback), completed", thumbnail: "/images/starfall/OctoThumb.png", engine: "Banana", status: "completed" },
     { label: "D. Still only, no engine, no status (panel collapses)", thumbnail: "/images/thumbnails/octo-radialThumb.png" },
     {
@@ -56,6 +64,10 @@ const consoleCases: ConsoleCase[] = [
         ],
     },
 ];
+
+const consoleNavs: ResolvedNav[] = await Promise.all(
+    consoleCases.map((item: ConsoleCase, index: number): Promise<ResolvedNav> => resolveHeroNav(item.heroNavigation, "/dev/media-prototype")),
+);
 ---
 
 <Layout title="Media prototype (dev)" description="Dev only" width="wide">
@@ -70,7 +82,7 @@ const consoleCases: ConsoleCase[] = [
     </main>
 
     <div class="mx-auto mt-8 max-w-[1440px] space-y-16 px-8 pb-24">
-        {consoleCases.map((item: ConsoleCase) => (
+        {consoleCases.map((item: ConsoleCase, index: number) => (
                 <section>
                     <h2 class="label mb-3">{item.label}</h2>
                     <ProjectConsole
@@ -79,6 +91,7 @@ const consoleCases: ConsoleCase[] = [
                             engine={item.engine}
                             status={item.status}
                             branding={item.branding}
+                            navigation={consoleNavs[index]}
                             alt="Prototype console media"
                     />
                 </section>
