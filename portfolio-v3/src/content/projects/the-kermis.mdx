@@ -88,7 +88,7 @@ import YoutubeEmbed from "../../components/YoutubeEmbed.astro";
     ]}
 />
 
-## Vertical Slice
+## Experience
 
 <Split ratio="1:1" align="start">
     <div>
@@ -123,52 +123,20 @@ import YoutubeEmbed from "../../components/YoutubeEmbed.astro";
 <Center width="md">
     Looking at the attractions up close,
     I started imagining what a day at the kermis might look like from the player's perspective.
+    From that entrypoint I moved on to production.
 </Center>
-
-<Split ratio="1:1" align="start">
-    <div>
-        My initial idea was to let players spend a day at an amusement park with different companions,
-        visiting attractions and taking pictures along the way.
-        As the day passed, the surroundings and people would gradually disappear,
-        leaving only the memories of that visit.
-    </div>
-    <div>
-        I wasn't planning to simulate every attraction in full.
-        Rides could instead be triggered through interactions and play out as short sequences,
-        keeping the focus on the overall experience rather than the mechanics of each ride.
-    </div>
-</Split>
-
-<Split ratio="1:1" align="start">
-    <div>
-        Further discussions with my peers pushed me to explore more interactive directions.
-        Rather than only witnessing these moments,
-        I wanted players to actively take part in them.
-    </div>
-    <div>
-        This gradually evolved into a collection of smaller attractions and minigames,
-        with players choosing how to spend their time.
-        At one point, I even considered limiting them to three coins,
-        forcing them to choose which attractions to visit.
-
-        The idea was still broader than the final scope,
-        but it gave me a more tangible direction to work towards.
-    </div>
-</Split>
 
 ## Shooting Gallery
 
-<Split ratio="1:1" align="center">
+<Split ratio="2:1" align="center">
     <div>
         I was considering three possible minigame directions:
-        `RNG`-based, timing-based (like a boxing machine),
-        or aiming-based.
-
-        A quick vote among my peers put the shooting stall on top.
-        It was also one of my own favourites,
+        `RNG`-based, timing-based, or aiming-based.
+        A quick poll amongst my peers put the shooting stall on top.
+        It was also a favorite of my own,
         so I decided to build around it.
 
-        I chose shooting stars as targets,
+        I chose shooting `stars` as targets,
         giving the mechanic room for visual feedback and destruction.
     </div>
     <Media
@@ -176,30 +144,6 @@ import YoutubeEmbed from "../../components/YoutubeEmbed.astro";
     src="/images/kermis/InspoCollage.jpg"
     alt="Collage of kermis shooting attraction references"
     caption="References for presentation, targets and destructive feedback"
-    />
-</Split>
-
-<Split ratio="1:1" align="center" reverse>
-    <div>
-        ### Prototyping
-
-        I adapted a 2D hold-and-release projectile mechanic from a `Code Monkey` tutorial to a 3D scene,
-        using it to test how the player could charge and fire their shots.
-
-        Most of the iteration went into aiming.
-        I tried firing along the camera's forward direction,
-        using a fixed direction,
-        and aiming towards the mouse's world position.
-
-        `Pirate's Rampage` in `Final Fantasy VII Rebirth`
-        helped shape the minigame's first-person framing and HUD,
-        particularly its timer and score layout.
-    </div>
-    <Media
-    lightbox aspect="16:9"
-        src="/images/kermis/PiratesRampageFF7R.png"
-        alt="Pirate's Rampage shooting minigame in Final Fantasy VII Rebirth"
-        caption="Pirate's Rampage — Final Fantasy VII Rebirth"
     />
 </Split>
 
@@ -216,45 +160,31 @@ including its `URP` decals.
     <Media lightbox src="/images/kermis/earlyINGame.png" alt="Early in-game shooting stall" caption="Early In-game" aspect="16:9" />
 </Gallery>
 
-<Split ratio="1:1" align="center">
+<Split ratio="1:1" align="center" reverse>
     <div>
         ### Destructible targets
 
         I also prepared the star targets for destruction.
         Using Blender's `Breakable` modifier,
         I split the models into fragments and integrated them into the shooting mechanic.
-    </div>
-    <div>
+
         One unexpected behavior was that fragments could collide with neighboring stars and break them too.
         I kept this accidental chain reaction.
         Larger stars were worth more points,
         and could lead to more destructive reactions.
     </div>
+        <div>
+            <Media
+            src="/videos/kermis/StarBreak.mp4"
+            aspect="16:9"
+            alt="Clip of a chain reaction of stars breaking"
+            autoPlay={true} muted={true} loop={true}
+            caption="Chain reaction of stars breaking"
+            />
+        </div>
 </Split>
-
-<Media
-    src="/videos/kermis/StarBreak.mp4"
-    aspect="16:9"
-    alt="Clip of a chain reaction of stars breaking"
-    autoPlay={true} muted={true} loop={true}
-    caption="Chain reaction of stars breaking"
-/>
 
 ## Playtesting
-
-<Split>
-    <div>
-        The first playtest exposed a few issues with the shooting gallery.
-        Players struggled to identify shootable targets,
-        aiming didn't always feel accurate,
-        and the trajectory line could obstruct the actual shot.
-    </div>
-    <div>
-        Despite those issues, players were already having fun experimenting with the rough prototype.
-        By the second playtest, some even jumped into the stall
-        and used their own shots to bounce their character around.
-    </div>
-</Split>
 
 <Split ratio="1:1" align="start">
     <div>
@@ -283,27 +213,20 @@ including its `URP` decals.
     afterLabel="New"
 />
 
-<Center width="sm">
-    A second playtest with 13 testers helped refine the minigame further.
-</Center>
-
-<Split ratio="1:1" align="start" reverse>
+<Split ratio="1:1" align="start">
     <div>
         ### Reusable responses
 
         I didn't make the entire environment shootable.
         Instead, I developed a reusable hit-response component.
-
-        Different objects could react to shots with optional score,
-        sound and visual feedback,
-        without needing a separate implementation for each one.
     </div>
     <div>
         ### Gameplay feedback
 
         I implemented the result screen and projectile trail.
-        An impact marker was also suggested,
-        but didn't make it into the final build.
+        Different objects could react to shots with optional score,
+        sound and visual feedback,
+        without needing a separate implementation for each one.
     </div>
 </Split>
 
@@ -451,7 +374,7 @@ including its `URP` decals.
 
         Part of that focus came from earlier feedback on `Weather Report`.
         I had been challenged to give players more control
-        and move beyond building a technically functional system.
+        and move beyond building a `tech demo.`
 
         With `The Kermis`, I responded by putting more attention into readability,
         aiming and feedback.
