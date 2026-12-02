@@ -296,17 +296,6 @@
     color: var(--color-muted);
   }
 
-  /* Fine ruler: baseline plus tick marks. Tick spacing = the 0.75rem value. */
-  .ruler {
-    height: 0.5rem;
-    background-image:
-            linear-gradient(var(--color-border-strong), var(--color-border-strong)),
-            repeating-linear-gradient(90deg, var(--color-border-strong) 0 1px, transparent 1px 0.75rem);
-    background-size: 100% 1px, 100% 0.375rem;
-    background-position: left bottom, left bottom;
-    background-repeat: no-repeat;
-  }
-
   /* Hero media: shows the real file at its own aspect ratio, never cropped, tinted or overlaid.
      The height cap is the only number to tweak (--hero-h):
      min(48svh, 480px) = 48% of the screen height, but never more than 480px.
