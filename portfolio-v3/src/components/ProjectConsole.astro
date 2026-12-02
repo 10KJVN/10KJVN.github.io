@@ -1,0 +1,470 @@
+---
+/**
+    * The Project Console: the hero media area of a project or feature page.
+    * Geometric shell, 16:9 display, media selector on the left, engine / status / playback on the right.
+    *
+    * STAGE 2A: markup and styling only. The script (media switching, playback) is stage 2B.
+    * Stage 3 adds the D-pad at the top of the left panel, where the marker comment is.
+    *
+    * Media rules:
+    *   Still + video -> video first. The still stays selectable.
+    *   Still only    -> just the still, no selector, no playback controls.
+    *   MP4           -> muted autoplay attempt, with Play/Pause and Sound in the right panel.
+    *   YouTube       -> the existing click-to-load embed, untouched. YouTube keeps its own controls.
+    *
+    * Media integrity: the display is always 16:9 and the media is always `contain`.
+    * Scanlines, gradients and glow live on the backplate BEHIND the media.
+    * Nothing is ever drawn over the media: no filter, overlay, blur, grain or border radius.
+    *
+    * Numbers you may want to tweak (all on `project-console` in the style block):
+    *   --chamfer  size of the cut corners. 22px = cut. 0px = square corners. 40px = a deeper cut.
+    *   --side     width of the left and right panels. Fluid between 180px and 264px.
+    *              A fixed width: --side: 240px. A wider display: lower the 18.3vw, e.g. 16vw.
+    *   --gap      space between the three columns.
+    *   --pad      space between the shell edge and its content.
+    *
+    * Loop: on by default (a looping gameplay clip fits a visual-first hero). Pass loop={false} to play once.
+    */
+import Img from "./Img.astro";
+import YouTubeEmbed from "./YouTubeEmbed.astro";
+import { resolveVideo } from "../lib/media";
+import { resolveEngines, type EngineMark } from "../lib/engineLogos";
+
+type Status = "ongoing" | "on-hold" | "completed";
+
+interface Branding {
+    image: string;
+    alt: string;
+    label?: string;
+    type?: "project" | "company" | "studio" | "school" | "other";
+}
+
+interface Props {
+    /** The still image (the page's `thumbnail`). */
+    thumbnail: string;
+    alt: string;
+    /** Finished-gameplay video: a YouTube link or an .mp4 path. Empty = still only. */
+    video?: string;
+    loop?: boolean;
+    /** Free text from the front matter, e.g. "Unity". A comma means several engines. */
+    engine?: string;
+    /** Unset stays unset. Nothing is ever inferred. */
+    status?: Status;
+    /** Up to two supplied marks. Nothing is generated. */
+    branding?: Branding[];
+    class?: string;
+}
+
+const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], class: className = "" } = Astro.props;
+
+// Same detection as HeroMedia.astro, so every component agrees on what counts as YouTube / MP4.
+const youtubeId: string | null =
+    video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
+const clip = !youtubeId && /\.mp4$/i.test(video) ? await resolveVideo(video) : null;
+
+const kind: "youtube" | "mp4" | "none" = youtubeId ? "youtube" : clip ? "mp4" : "none";
+const hasVideo: boolean = kind !== "none";
+
+const engines: EngineMark[] = resolveEngines(engine);
+const marks: Branding[] = branding.slice(0, 2);
+
+const STATUS_LABEL: Record<Status, string> = {
+    ongoing: "Ongoing",
+    "on-hold": "On hold",
+    completed: "Completed",
+};
+---
+
+<project-console class={className} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+    <div class="shell">
+        <div class="inner">
+
+            <!-- LEFT: spatial navigation (stage 3) above, media selector below. -->
+            <div class="left">
+                <!-- STAGE 3: the D-pad goes here. -->
+
+                {hasVideo && (
+                        <div class="selector">
+                            <!-- The knob is a pointer-only extra. The two buttons below are the accessible control. -->
+                            <div class="stick" aria-hidden="true" data-stick>
+                                <span class="stick__knob"></span>
+                            </div>
+                            <p class="selector__caption" aria-hidden="true">← Media →</p>
+                            <div class="choices" role="radiogroup" aria-label="Hero media">
+                                <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
+                                <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
+                            </div>
+                        </div>
+                )}
+            </div>
+
+            <!-- CENTRE: the display. Fixed 16:9, media is contained, backplate shows in the unused space. -->
+            <div class="display">
+                <div class="screen">
+                    {kind === "mp4" && clip && (
+                            <div class="panel" data-panel="video">
+                                <video
+                                        data-video
+                                        src={clip.src}
+                                        poster={clip.poster ?? thumbnail}
+                                        width={clip.width}
+                                        height={clip.height}
+                                        muted
+                                        playsinline
+                                        preload="metadata"
+                                        loop={loop}
+                                        aria-label={`${alt} gameplay video`}
+                                ></video>
+                            </div>
+                    )}
+
+                    {kind === "youtube" && youtubeId && (
+                            <div class="panel" data-panel="video">
+                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
+                            </div>
+                    )}
+
+                    <div class="panel" data-panel="still" hidden={hasVideo}>
+                        <Img src={thumbnail} alt={alt} loading="eager" sizes="(min-width: 1440px) 880px, 100vw" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: engine, status, branding, then playback at the bottom. Empty parts are not rendered. -->
+            <div class="right">
+                {engines.length > 0 && (
+                        <ul class="engines" aria-label="Engine">
+                            {engines.map((mark: EngineMark) => (
+                                    <li class="engine">
+                                        {mark.logo && <img class="engine__logo" src={mark.logo} alt="" />}
+                                        <!-- If your logo file already contains the word, delete this span. -->
+                                        <span class="engine__name">{mark.name}</span>
+                                    </li>
+                            ))}
+                        </ul>
+                )}
+
+                {status && (
+                        <div class="status" data-status={status}>
+                            <p class="status__label">Project status</p>
+                            <p class="status__value"><span class="status__dot" aria-hidden="true"></span>{STATUS_LABEL[status]}</p>
+                        </div>
+                )}
+
+                {marks.length > 0 && (
+                        <ul class="brands" aria-label="Associated marks">
+                            {marks.map((mark: Branding) => (
+                                    <li class="brand" title={mark.label}>
+                                        <Img src={mark.image} alt={mark.alt} sizes="160px" />
+                                    </li>
+                            ))}
+                        </ul>
+                )}
+
+                {kind === "mp4" && (
+                        <div class="transport" data-controls>
+                            <button type="button" class="tbtn tbtn--primary" data-action="play" data-bar-play aria-label="Play">
+                                <svg class="icon icon--play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+                                <svg class="icon icon--pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
+                            </button>
+                            <button type="button" class="tbtn" data-action="sound" aria-label="Sound" aria-pressed="false">
+                                <svg class="icon icon--sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                                <svg class="icon icon--sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                )}
+            </div>
+
+        </div>
+    </div>
+</project-console>
+
+<style>
+    project-console {
+        display: block;
+        --chamfer: 22px;
+        --chamfer-inner: calc(var(--chamfer) - 0.59px); /* keeps the 1px outline even along the diagonal cut */
+        --side: clamp(180px, 18.3vw, 264px);
+        --gap: 12px;
+        --pad: 16px;
+        --status-ongoing: #4ade80;
+        --status-on-hold: #fbbf24;
+        --status-completed: var(--color-chrome);
+    }
+
+    /* ---- Shell: two nested cut-corner shapes make a 1px outline that follows the diagonals ---- */
+    .shell {
+        padding: 1px;
+        background: var(--color-border-strong);
+        clip-path: polygon(
+                var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer),
+                100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%,
+                var(--chamfer) 100%, 0 calc(100% - var(--chamfer)), 0 var(--chamfer)
+        );
+    }
+
+    .inner {
+        position: relative;
+        display: grid;
+        gap: var(--gap);
+        padding: calc(var(--pad) + 8px) var(--pad) calc(var(--pad) + 14px);
+        background:
+                radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%),
+                var(--color-surface);
+        clip-path: polygon(
+                var(--chamfer-inner) 0, calc(100% - var(--chamfer-inner)) 0, 100% var(--chamfer-inner),
+                100% calc(100% - var(--chamfer-inner)), calc(100% - var(--chamfer-inner)) 100%,
+                var(--chamfer-inner) 100%, 0 calc(100% - var(--chamfer-inner)), 0 var(--chamfer-inner)
+        );
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "display" "left" "right";
+    }
+
+    /* A thin inset line near the bottom edge. */
+    .inner::after {
+        content: "";
+        position: absolute;
+        left: var(--chamfer);
+        right: var(--chamfer);
+        bottom: 9px;
+        height: 1px;
+        background: var(--color-border);
+        pointer-events: none;
+    }
+
+    .left { grid-area: left; }
+    .display { grid-area: display; }
+    .right { grid-area: right; }
+    .left, .display, .right { position: relative; min-width: 0; }
+
+    /* Upper accent lines. One per column, so they mirror each other across the shell. */
+    .display::before,
+    .left::before,
+    .right::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -10px;
+        height: 2px;
+        background: color-mix(in srgb, var(--color-primary) 85%, transparent);
+        box-shadow: 0 0 10px var(--glow);
+        pointer-events: none;
+    }
+    .left::before, .right::before { display: none; } /* only from lg up, see below */
+
+    /* ---- Layout: stacked on phones, display + two panels on tablets, three columns from lg ---- */
+    @media (min-width: 640px) {
+        .inner {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-areas: "display display" "left right";
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .inner {
+            grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr) minmax(0, var(--side));
+            grid-template-areas: "left display right";
+        }
+        .left::before, .right::before { display: block; }
+
+        /* Vertical decorative stripe beside the display. */
+        .display::after {
+            content: "";
+            position: absolute;
+            left: calc(var(--gap) / -2 - 1px);
+            top: 12%;
+            bottom: 12%;
+            width: 2px;
+            background: color-mix(in srgb, var(--color-primary) 85%, transparent);
+            box-shadow: 0 0 8px var(--glow);
+            pointer-events: none;
+        }
+
+        .right { padding-left: var(--gap); border-left: 1px solid var(--color-border); }
+    }
+
+    /* ---- Display ---- */
+    .display {
+        padding: 6px;
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-background);
+    }
+
+    /* The backplate: scanlines + blue/violet wash. Painted as backgrounds, so it is always BEHIND the media. */
+    .screen {
+        display: grid;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background:
+                repeating-linear-gradient(0deg, rgb(143 168 224 / 0.05) 0 1px, transparent 1px 3px),
+                radial-gradient(80% 60% at 50% 100%, color-mix(in srgb, var(--color-violet) 16%, transparent), transparent 70%),
+                linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 55%),
+                var(--color-background);
+        box-shadow:
+                inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
+                inset 0 0 24px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    }
+
+    /* Panels share one grid cell, so switching between them never changes the stage size. */
+    .panel { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .panel video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* Img.astro renders <picture><img>. The media fills the 16:9 stage and is contained, never cropped. */
+    .screen :global(picture) { display: contents; }
+    .panel :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* YouTubeEmbed (unchanged) brings its own figure margin, border and 16:9 box. The stage already frames it. */
+    .screen :global(figure) { margin: 0; width: 100%; height: 100%; }
+    .screen :global(figure > div) { height: 100%; border: 0; border-radius: 0; }
+
+    /* ---- Left: media selector ---- */
+    .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+    .selector {
+        margin-top: auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stick {
+        --stick-x: 0px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 9999px;
+        cursor: grab;
+        touch-action: none;
+        background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-surface-alt) 70%, transparent), var(--color-background) 75%);
+        box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55), 0 0 0 1px var(--color-border-strong);
+    }
+    /* The knob rests to the side of the selected option. Stage 2B overrides --stick-x while dragging. */
+    project-console[data-active="video"] .stick { --stick-x: 0.8rem; }
+    project-console[data-active="still"] .stick { --stick-x: -0.8rem; }
+
+    .stick__knob {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        transform: translateX(var(--stick-x));
+        transition: transform 0.15s ease;
+        background:
+                radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.2px) 0 0 / 6px 6px,
+                radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.2), transparent 55%),
+                linear-gradient(180deg, var(--color-surface-alt), var(--color-surface));
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border-strong);
+    }
+
+    .selector__caption {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; }
+
+    .choice {
+        min-height: 2.75rem;
+        padding: 0 0.5rem;
+        border: 1px solid var(--color-border-strong);
+        background: transparent;
+        color: var(--color-muted);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .choice:hover { color: var(--color-text); }
+    .choice[aria-checked="true"] {
+        background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface));
+        border-color: var(--color-accent);
+        color: var(--color-on-primary);
+    }
+
+    /* ---- Right: engine, status, branding, transport ---- */
+    .right { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .engines, .brands { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+    .engine { display: flex; align-items: center; gap: 0.75rem; }
+    .engine__logo { display: block; height: 2.25rem; width: auto; max-width: 5rem; object-fit: contain; }
+    .engine__name { font-size: 1.125rem; font-weight: 500; color: var(--color-text); }
+
+    .status { --status-color: var(--status-completed); }
+    .status[data-status="ongoing"] { --status-color: var(--status-ongoing); }
+    .status[data-status="on-hold"] { --status-color: var(--status-on-hold); }
+    .status__label {
+        margin: 0 0 0.375rem;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+    .status__value {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text);
+    }
+    .status__dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background: var(--status-color);
+        box-shadow: 0 0 8px var(--status-color);
+    }
+
+    /* Logos keep their own proportions: fixed height, automatic width. */
+    .brand :global(picture) { display: contents; }
+    .brand :global(img) { display: block; height: 2.5rem; width: auto; max-width: 100%; object-fit: contain; }
+
+    .transport { margin-top: auto; display: flex; gap: 0.5rem; }
+    .tbtn {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--color-border-strong);
+        background: color-mix(in srgb, var(--color-surface-alt) 80%, transparent);
+        color: var(--color-text);
+        cursor: pointer;
+        transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .tbtn:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); }
+    .tbtn:disabled { opacity: 0.4; cursor: default; }
+    .tbtn--primary {
+        background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface));
+        border-color: var(--color-accent);
+        color: var(--color-on-primary);
+    }
+    .tbtn[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* Icons: which one shows is driven by state. Stage 2B sets data-playing on the Play/Pause button. */
+    .tbtn .icon--pause { display: none; }
+    .tbtn[data-playing="true"] .icon--play { display: none; }
+    .tbtn[data-playing="true"] .icon--pause { display: block; }
+    .tbtn .icon--sound-on { display: none; }
+    .tbtn[aria-pressed="true"] .icon--sound-on { display: block; }
+    .tbtn[aria-pressed="true"] .icon--sound-off { display: none; }
+</style>

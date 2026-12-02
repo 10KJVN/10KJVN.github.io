@@ -6,8 +6,7 @@
     */
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
-import { resolveHeroNav } from "../../lib/heroNav";
-import { resolveEngines } from "../../lib/engineLogos";
+import ProjectConsole from "../../components/ProjectConsole.astro";
 
 export function getStaticPaths() {
     return import.meta.env.DEV ? [{ params: { tool: "media-prototype" } }] : [];
@@ -30,10 +29,33 @@ const cases: TestCase[] = [
     { label: "4. Still + MP4, loop = true", still: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4", loop: true },
 ];
 
-// TEMP (stage 1 test): remove after checking the output.
-// PLACEHOLDER slugs: use a real project slug and a standalone feature slug if these differ.
-const navTest = await resolveHeroNav({ left: "operation-starfall", right: "octodrone" }, "/dev/media-prototype");
-const engineTest = resolveEngines("Unity, Unreal Engine 5, Banana");
+interface ConsoleCase {
+    label: string;
+    thumbnail: string;
+    video?: string;
+    engine?: string;
+    status?: "ongoing" | "on-hold" | "completed";
+    branding?: { image: string; alt: string; label?: string }[];
+}
+
+// PLACEHOLDER video path: reuse the same real .mp4 as in your media cases.
+// The two branding marks are STAND-INS (existing icons) just to test the layout. They are not real branding.
+const consoleCases: ConsoleCase[] = [
+    { label: "A. Still + MP4, Unity, ongoing", thumbnail: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4", engine: "Unity", status: "ongoing" },
+    { label: "B. Still + YouTube, Unreal, on hold", thumbnail: "/images/starfall/OctoThumb.png", video: "https://www.youtube.com/watch?v=D2BGo7aahJI", engine: "Unreal Engine 5", status: "on-hold" },
+    { label: "C. Still only, unknown engine (text fallback), completed", thumbnail: "/images/starfall/OctoThumb.png", engine: "Banana", status: "completed" },
+    { label: "D. Still only, no engine, no status (panel collapses)", thumbnail: "/images/thumbnails/octo-radialThumb.png" },
+    {
+        label: "E. Still only, Godot, two stand-in marks",
+        thumbnail: "/images/starfall/OctoThumb.png",
+        engine: "Godot",
+        status: "completed",
+        branding: [
+            { image: "/icons/Unity.svg", alt: "Stand-in mark one", label: "Stand-in one" },
+            { image: "/icons/UE5.svg", alt: "Stand-in mark two", label: "Stand-in two" },
+        ],
+    },
+];
 ---
 
 <Layout title="Media prototype (dev)" description="Dev only" width="wide">
@@ -45,6 +67,21 @@ const engineTest = resolveEngines("Unity, Unreal Engine 5, Banana");
                 </section>
         ))}
         <p class="text-sm text-muted">End of page: this text must not move when you switch media above.</p>
-        <pre class="overflow-x-auto text-xs text-muted">{JSON.stringify({ navTest, engineTest }, null, 2)}</pre>
     </main>
+
+    <div class="mx-auto mt-8 max-w-[1440px] space-y-16 px-8 pb-24">
+        {consoleCases.map((item: ConsoleCase) => (
+                <section>
+                    <h2 class="label mb-3">{item.label}</h2>
+                    <ProjectConsole
+                            thumbnail={item.thumbnail}
+                            video={item.video}
+                            engine={item.engine}
+                            status={item.status}
+                            branding={item.branding}
+                            alt="Prototype console media"
+                    />
+                </section>
+        ))}
+    </div>
 </Layout>
