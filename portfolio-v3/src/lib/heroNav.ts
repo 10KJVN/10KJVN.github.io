@@ -33,6 +33,8 @@ type HeroNavigation = CollectionEntry<"projects">["data"]["heroNavigation"];
  */
 export async function resolveHeroNav(navigation: HeroNavigation, selfHref: string): Promise<ResolvedNav> {
     const result: ResolvedNav = { left: null, right: null, up: null, down: null };
+    // Static builds report "/projects/x/" and dev reports "/projects/x", so compare without the trailing slash.
+    const self: string = selfHref.replace(/\/+$/, "") || "/";
     if (!navigation) return result;
 
     // Skip the collection lookups entirely on pages without any configured direction.
@@ -82,7 +84,7 @@ export async function resolveHeroNav(navigation: HeroNavigation, selfHref: strin
             );
         }
 
-        if (target.href === selfHref) {
+        if (target.href === self) {
             throw new Error(`${where} points back to this same page.`);
         }
 

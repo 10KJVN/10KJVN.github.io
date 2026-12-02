@@ -41,10 +41,10 @@ const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undef
                 <!-- Year: quiet on purpose, it is context rather than a control.
                      The side borders turn it into its own small segment between the two groups. -->
                 {year !== undefined && (
-                    <p class="flex items-center gap-2 lg:col-start-2 lg:self-stretch lg:border-x lg:border-border lg:px-6">
-                            <span class="label">Year</span>
-                            <time datetime={String(year)} class="font-mono text-xs tracking-wide text-text/80">{year}</time>
-                    </p>
+                        <p class="flex items-center lg:col-start-2 lg:self-stretch lg:border-x lg:border-border lg:px-6">
+                            <span class="sr-only"> Year </span>
+                            <time datetime={String(year)} class="year">{year}</time>
+                        </p>
                 )}
 
                 {links.length > 0 && (
@@ -55,3 +55,22 @@ const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undef
         )}
   </div>
 )}
+
+<style>
+    /* Silver year. Each colour is light-dark(light, dark), the same pattern as global.css.
+       Softer or brighter silver: edit the two dark values (#d5deec at the top, #9faec6 at the bottom).
+       Bigger or smaller year: change font-size (1.25rem = 20px). */
+    .year {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        color: light-dark(#475a75, #9faec6);
+        background: linear-gradient(180deg, light-dark(#5f7089, #d5deec), light-dark(#475a75, #9faec6));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>

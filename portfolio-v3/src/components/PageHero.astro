@@ -4,13 +4,16 @@
     * breadcrumb, title, description, info strip, hero media, tags + links.
     * Overview block (step 3b) and layout variants (step 4) get added here.
     *
-    * Spacing: mt-8 / mt-6 / mt-3 are Tailwind steps (1 step = 0.25rem). mt-8 = 2rem, mt-6 = 1.5rem.
+    * Spacing: mt-8 (info strip), mt-6 (console) and mt-5 (tags / year / links rail) are Tailwind steps (1 step = 0.25rem).
+    * mt-8 = 2rem, mt-6 = 1.5rem, mt-5 = 1.25rem.
     * Raise or lower a number to loosen or tighten that gap.
     */
 import Breadcrumb from "./Breadcrumb.astro";
 import ProjectInfo from "./ProjectInfo.astro";
-import HeroMedia from "./HeroMedia.astro";
+import ProjectConsole from "./ProjectConsole.astro";
 import HeroMeta from "./HeroMeta.astro";
+import { resolveHeroNav, type ResolvedNav } from "../lib/heroNav";
+import { resolveEngines, type EngineMark } from "../lib/engineLogos";
 import type { CollectionEntry } from "astro:content";
 
 interface Crumb {
@@ -30,6 +33,13 @@ const about: string = data.about ?? "";
 const learned: string[] = data.learned;
 const hasOverview: boolean = about !== "" || learned.length > 0;
 const hasBoth: boolean = about !== "" && learned.length > 0;
+
+// Where the D-pad leads. Throws at build time if a configured slug is not a valid destination.
+const navigation: ResolvedNav = await resolveHeroNav(data.heroNavigation, Astro.url.pathname);
+
+// The engine is shown in the console's right panel (as a logo or as text), so the bottom rail drops a matching tag.
+const engineNames: string[] = resolveEngines(data.engine).map((mark: EngineMark): string => mark.name.toLowerCase());
+const railTags: string[] = data.tags.filter((tag: string): boolean => !engineNames.includes(tag.toLowerCase()));
 ---
 
 <header>
@@ -57,9 +67,19 @@ const hasBoth: boolean = about !== "" && learned.length > 0;
             hide={data.infoHide}
     />
 
-    <HeroMedia class="mx-auto mt-6 max-w-[1440px]" thumbnail={data.thumbnail} video={data.heroVideo} size={data.heroSize} alt={data.title} />
+    <ProjectConsole
+            class="mx-auto mt-6 max-w-[1440px]"
+            thumbnail={data.thumbnail}
+            video={data.heroVideo}
+            alt={data.title}
+            engine={data.engine}
+            status={data.heroStatus}
+            branding={data.heroBranding}
+            navigation={navigation}
+    />
 
-    <HeroMeta class="mx-auto mt-3 max-w-[1440px]" tags={data.tags} year={data.year} links={data.links} />
+    <!-- Gap above the rail: mt-5 = 1.25rem. Tighter: mt-4. Looser: mt-6. -->
+    <HeroMeta class="mx-auto mt-5 max-w-[1440px]" tags={railTags} year={data.year} links={data.links} />
 </header>
 
 {hasOverview && (
