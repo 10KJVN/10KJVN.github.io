@@ -366,6 +366,10 @@ const STATUS_LABEL: Record<Status, string> = {
         box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border-strong);
     }
 
+    /* While dragging, the knob follows the pointer directly instead of easing. */
+    .stick--drag { cursor: grabbing; }
+    .stick--drag .stick__knob { transition: none; }
+
     .selector__caption {
         margin: 0;
         font-family: var(--font-mono);
@@ -468,3 +472,201 @@ const STATUS_LABEL: Record<Status, string> = {
     .tbtn[aria-pressed="true"] .icon--sound-on { display: block; }
     .tbtn[aria-pressed="true"] .icon--sound-off { display: none; }
 </style>
+
+<script>
+    type Media = "still" | "video";
+
+    const isMedia = (value: string | undefined): value is Media => value === "still" || value === "video";
+    const prefersReducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Must match the 0.8rem --stick-x offsets in the style block. Used to limit how far the knob follows a drag.
+    const STICK_TRAVEL_REM: number = 0.8;
+    // A release closer than this (in px) to the stick's centre counts as a tap, which toggles the selection.
+    const STICK_TAP_PX: number = 6;
+
+    class ProjectConsole extends HTMLElement {
+        // The DOM is the state: `data-active` = selected media, `video.paused` / `video.muted` = playback,
+        // the `stick--drag` class = a drag in progress. Nothing is mirrored in JS variables.
+        private video: HTMLVideoElement | null = null;
+        private playButton: HTMLElement | null = null;
+        private soundButton: HTMLElement | null = null;
+        private stick: HTMLElement | null = null;
+        private options: HTMLButtonElement[] = [];
+        // The original YouTube facade button. YouTubeEmbed swaps it for an iframe on click and keeps its click
+        // listener on `document`, so putting this exact node back resets the embed (and stops its audio).
+        private ytButton: HTMLElement | null = null;
+        private stickCenter: number = 0; // drag only
+
+        connectedCallback(): void {
+            this.video = this.querySelector<HTMLVideoElement>("video[data-video]");
+            this.playButton = this.querySelector<HTMLElement>("[data-bar-play]");
+            this.soundButton = this.querySelector<HTMLElement>("[data-action='sound']");
+            this.stick = this.querySelector<HTMLElement>("[data-stick]");
+            this.ytButton = this.querySelector<HTMLElement>("[data-yt-play]");
+            this.options = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-select]"));
+
+            // Still-only pages have no selector and no video: nothing to wire up.
+            if (this.options.length === 0 && !this.video) return;
+
+            // Two listeners on the root cover every button (event delegation).
+            this.addEventListener("click", this.onClick);
+            this.addEventListener("keydown", this.onKeydown);
+
+            if (this.stick) {
+                this.stick.addEventListener("pointerdown", this.onStickDown);
+                this.stick.addEventListener("pointermove", this.onStickMove);
+                this.stick.addEventListener("pointerup", this.onStickUp);
+                this.stick.addEventListener("pointercancel", this.onStickUp);
+            }
+
+            if (this.video) {
+                // `pause` also fires when playback ends, so these two keep the Play/Pause button right for every cause.
+                this.video.addEventListener("play", this.syncPlayState);
+                this.video.addEventListener("pause", this.syncPlayState);
+                this.syncPlayState();
+                this.startVideo();
+            }
+        }
+
+        // Click covers mouse, touch, and Enter/Space on the focused button.
+        private onClick = (event: Event): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof Element)) return;
+
+            const choice: string | undefined = target.closest<HTMLElement>("[data-select]")?.dataset.select;
+            if (isMedia(choice)) {
+                this.select(choice);
+                return;
+            }
+
+            const action: string | undefined = target.closest<HTMLElement>("[data-action]")?.dataset.action;
+            if (action === "play") this.togglePlay();
+            if (action === "sound") this.toggleSound();
+        };
+
+        // Directional snap between the two options. Arrows clamp at the ends instead of wrapping.
+        // Order matches the screen: Still on the left, Gameplay on the right.
+        private onKeydown = (event: KeyboardEvent): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "radio") return;
+
+            const order: Media[] = ["still", "video"];
+            const current: number = order.indexOf(this.dataset.active === "still" ? "still" : "video");
+            let next: number = current;
+
+            if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, current - 1);
+            else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(order.length - 1, current + 1);
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = order.length - 1;
+            else return;
+
+            event.preventDefault();
+            this.select(order[next]);
+            this.options[next]?.focus();
+        };
+
+        // Knob: follow the pointer left and right while held, then snap to the nearer side on release.
+        // A tap near the centre toggles. No physics.
+        private onStickDown = (event: PointerEvent): void => {
+            if (!this.stick) return;
+            const rect: DOMRect = this.stick.getBoundingClientRect();
+            this.stickCenter = rect.left + rect.width / 2;
+            this.stick.setPointerCapture(event.pointerId);
+            this.stick.classList.add("stick--drag");
+            this.moveKnob(event.clientX);
+        };
+
+        private onStickMove = (event: PointerEvent): void => {
+            if (!this.stick?.classList.contains("stick--drag")) return;
+            this.moveKnob(event.clientX);
+        };
+
+        private onStickUp = (event: PointerEvent): void => {
+            if (!this.stick?.classList.contains("stick--drag")) return;
+            this.stick.classList.remove("stick--drag");
+            // Hand the knob back to the CSS rule driven by data-active.
+            this.stick.style.removeProperty("--stick-x");
+            if (event.type === "pointercancel") return;
+
+            const dx: number = event.clientX - this.stickCenter;
+            if (Math.abs(dx) < STICK_TAP_PX) this.select(this.dataset.active === "video" ? "still" : "video");
+            else this.select(dx < 0 ? "still" : "video");
+        };
+
+        private moveKnob(clientX: number): void {
+            if (!this.stick) return;
+            const rootPx: number = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const travel: number = rootPx * STICK_TRAVEL_REM;
+            const offset: number = Math.max(-travel, Math.min(travel, clientX - this.stickCenter));
+            this.stick.style.setProperty("--stick-x", `${offset}px`);
+        }
+
+        private select(next: Media): void {
+            if (this.dataset.active === next) return;
+            this.dataset.active = next;
+
+            this.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel: HTMLElement): void => {
+                panel.hidden = panel.dataset.panel !== next;
+            });
+            this.options.forEach((option: HTMLButtonElement): void => {
+                const on: boolean = option.dataset.select === next;
+                option.setAttribute("aria-checked", String(on));
+                option.tabIndex = on ? 0 : -1;
+            });
+            this.querySelectorAll<HTMLButtonElement>("[data-controls] button").forEach((button: HTMLButtonElement): void => {
+                button.disabled = next === "still";
+            });
+
+            if (next === "still") {
+                // Leaving a YouTube embed: put the click-to-load facade back, which removes the iframe.
+                const frame: HTMLIFrameElement | null = this.querySelector<HTMLIFrameElement>("[data-yt] iframe");
+                if (frame && this.ytButton) frame.replaceWith(this.ytButton);
+                this.video?.pause();
+            } else {
+                this.startVideo();
+            }
+        }
+
+        private startVideo(): void {
+            if (!this.video) return;
+            // Reduced motion: keep the poster and let the visitor press Play.
+            if (prefersReducedMotion()) {
+                this.syncPlayState();
+                return;
+            }
+            void this.play();
+        }
+
+        private async play(): Promise<void> {
+            if (!this.video) return;
+            try {
+                await this.video.play();
+            } catch {
+                // Autoplay blocked or interrupted: the video stays paused on its poster and Play works.
+                this.syncPlayState();
+            }
+        }
+
+        private togglePlay(): void {
+            if (!this.video) return;
+            if (this.video.paused) void this.play();
+            else this.video.pause();
+        }
+
+        private toggleSound(): void {
+            if (!this.video) return;
+            // Unmuting happens inside the click, so browsers allow it.
+            this.video.muted = !this.video.muted;
+            this.soundButton?.setAttribute("aria-pressed", String(!this.video.muted));
+        }
+
+        private syncPlayState = (): void => {
+            if (!this.video || !this.playButton) return;
+            const playing: boolean = !this.video.paused;
+            this.playButton.dataset.playing = String(playing); // the CSS swaps the Play / Pause icon on this
+            this.playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+        };
+    }
+
+    customElements.define("project-console", ProjectConsole);
+</script>
