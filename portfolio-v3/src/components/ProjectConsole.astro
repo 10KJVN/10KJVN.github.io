@@ -63,10 +63,17 @@ const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], 
 // Same detection as HeroMedia.astro, so every component agrees on what counts as YouTube / MP4.
 const youtubeId: string | null =
     video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
-const clip = !youtubeId && /\.mp4$/i.test(video) ? await resolveVideo(video) : null;
-
+const clip = !youtubeId && /\.(mp4|gif)$/i.test(video) ? await resolveVideo(video) : null;
 const kind: "youtube" | "mp4" | "none" = youtubeId ? "youtube" : clip ? "mp4" : "none";
 const hasVideo: boolean = kind !== "none";
+
+// An unusable heroVideo would otherwise silently fall back to the still, which is easy to miss.
+if (video !== "" && kind === "none") {
+    console.warn(
+        `[ProjectConsole] heroVideo "${video}" is not usable and the still is shown instead. ` +
+        `It must start with "/" and be a YouTube link, an .mp4, or a .gif that has a ".web.mp4" next to it.`,
+    );
+}
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
@@ -74,7 +81,7 @@ const marks: Branding[] = branding.slice(0, 2);
 // ---- D-pad geometry ----
 // Each button is a polygon wedge, generated here once so the markup stays short.
 // All numbers are percentages of the D-pad box (50 = the box edge).
-const PAD_OUTER: number = 44; // how far the buttons reach from the centre. Bigger = bigger buttons, smaller margin to the housing.
+const PAD_OUTER: number = 44; // how far the buttons reach from the center. Bigger = bigger buttons, smaller margin to the housing.
 const PAD_GAP: number = 3.0; // the negative-space X: bigger = a wider X between the buttons.
 const PAD_FLAT: number = 4; // the flat cut at each button's inner tip. 0 = a sharp point.
 const PAD_RIM: number = 1.4; // rim thickness: the line that lights up on hover and focus.
@@ -213,7 +220,7 @@ const STATUS_LABEL: Record<Status, string> = {
                                         muted
                                         playsinline
                                         preload="metadata"
-                                        loop={loop}
+                                        loop={loop || clip.fromGif}
                                         aria-label={`${alt} gameplay video`}
                                 ></video>
                             </div>
