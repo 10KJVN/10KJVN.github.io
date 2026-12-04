@@ -3,26 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import Timeline from "../components/Timeline.astro";
 import Skills from "../components/Skills.astro";
-import PhotoTrio from "../components/PhotoTrio.astro";
 import { skills } from "../data/skills";
 import Split from "../components/Split.astro";
-
-/*
- * The three images beside the intro. They are independent of the timeline: photos of me, work imagery,
- * or a mix. Order matters: [tall, wide, small].
- * Until a slot has a `src` it shows an "Image placeholder" frame. To fill one: put the file in
- * public/images/about/, add  src: "/images/about/<file>.jpg"  and write a real `alt`.
- * A `position` such as "center 20%" sets the focal point of the crop.
- */
-const aboutImages: [
-    { src?: string; alt: string; caption?: string; position?: string },
-    { src?: string; alt: string; caption?: string; position?: string },
-    { src?: string; alt: string; caption?: string; position?: string },
-] = [
-    { src: "/images/abtme.jpg", alt: "Portrait of me" }, // tall
-    { src: "/images/Nier.jpg", alt: "Nier key art" }, // wide
-    { src: "/images/champloo.webp", alt: "Champloo" }, // small
-];
+import Gallery from "../components/Gallery.astro";
+import Media from "../components/Media.astro";
 
 // Yet to add 2 entries to 2026, the Dutch Game Week - Game Showcasing of Z0NE.
 // And Second Game Jam, with Japanese students from Kyushu university, over 3 days
@@ -67,7 +51,7 @@ const timeline = [
             {
                 title: "Veldboom Studios Internship",
                 description:
-                    "Focused on Game Mechanics and Digital Twins. I Introduced SCRUM alongside a colleague. Learned 3D scanning, Photoshop texturing, and designed the UI for an v-commerce feature inside Unreal Engine.",
+                    "Focused on Game Mechanics and Digital Twins. I Introduced Scrum alongside a colleague. Learned 3D scanning, Photoshop texturing, and designed the UI for an v-commerce feature inside Unreal Engine.",
                 link: { label: "Shopify API", url: "/features/shopify-api" },
             },
             {
@@ -186,36 +170,17 @@ const timeline = [
     <div class="mx-auto max-w-[1400px] px-6 py-14 md:px-10 md:py-20 lg:px-16">
 
         <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-            <div>
 
-                <SectionHeader as="h1" title="Jahvairo Monkau" centered="true" />
-                <!-- Underbrow ? -->
-                <span class="relative z-10 text-sm sm:text-sm uppercase tracking-wider sm:tracking-widest px-2 py-2 rounded-full border border-chrome/50 bg-background/85 text-text w-fit">
-                    Game Developer ❖ Technical Artist
-                </span>
+            <br></br>
 
-                <br></br>
-
-                <!--<div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">-->
-                <!--    <p>-->
-                <!--        Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.-->
-                <!--    </p>-->
-                <!--    <p>-->
-                <!--        A generalist by nature, I specialize in Tech Art, working across gameplay &-->
-                <!--        UI programming, and the technical side of visual presentation.-->
-                <!--    </p>-->
-                <!--    <p>-->
-                <!--        At 11, I got into Roblox Studio wanting to become a 'Builder'.-->
-                <!--        Someone who creates game worlds and environments.-->
-                <!--        Eventually, I realized I could pursue that same interest through code.-->
-                <!--    </p>-->
-                <!--</div>-->
-            </div>
-
-            <!--<PhotoTrio images={aboutImages} />-->
-
-            <Split ratio="1:1">
+            <Split ratio="1:1" align="start">
                 <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
+                    <SectionHeader as="h1" title="About Me" centered="true" />
+                    <SectionHeader as="h1" title="Jahvairo Monkau" centered="true" />
+                    <!-- Underbrow ? -->
+                    <span class="relative z-10 text-sm sm:text-sm uppercase tracking-wider sm:tracking-widest px-2 py-2 rounded-full border border-chrome/50 bg-background/85 text-text w-fit">
+                        Game Developer ❖ Technical Artist
+                    </span>
                     <p>
                         Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.
                     </p>
@@ -229,46 +194,66 @@ const timeline = [
                         Eventually, I realized I could pursue that same interest through code.
                     </p>
                 </div>
-                <PhotoTrio images={aboutImages} />
+                <div>
+                    <Media alt="Portrait of me" src="/images/abtme.jpg"></Media>
+                </div>
             </Split>
 
-            <div>
-                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
-                    <h4><b>Why I Make Games</b></h4>
-
-                    <div class="priority priority--gold space-y-2">
-                        <h5 class="medal">
-                            <span class="medal__num">01</span>
-                            <span class="medal__dash" aria-hidden="true">//</span>
-                            <span class="medal__name">Gameplay</span>
-                        </h5>
-                    </div>
-
-                    <p>
-                        Cause' gameplay >>> I love building a mechanic,
-                        putting it into players' hands, and iterating until it feels right.
-                        Seeing people genuinely enjoy something I've built
-                        is one of the most rewarding feelings as a developer.
-                        That's the fuel that keeps me going!
-                    </p>
-
-                    <div class="priority priority--silver space-y-2">
-                        <h5 class="medal">
-                            <span class="medal__num">02</span>
-                            <span class="medal__dash" aria-hidden="true">//</span>
-                            <span class="medal__name">Graphics</span>
-                        </h5>
-                    </div>
-
-                    <p>
-                        I'm equally drawn to how games look and feel.
-                        I love distinctive visual identities, unique art styles
-                        and the visual effects that make games memorable.
-                        Whether it's VFX, GFX- or shader programming,
-                        I enjoy contributing to that experience and collaborating with the people who bring those ideas to life.
-                    </p>
+            <Split ratio="1:1" align="center">
+                <div>
+                    <Gallery cols={2}>
+                        <Media
+                            src="/images/champloo.webp"
+                            alt="Favorite anime"
+                            caption="My favorite anime"
+                        >
+                        </Media>
+                        <Media
+                            src="/images/Nier.jpg"
+                            alt="Favorite game"
+                            caption="My favorite game"
+                        >
+                        </Media>
+                    </Gallery>
                 </div>
-            </div>
+                <div>
+                    <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
+                        <h4><b>Why I Make Games</b></h4>
+
+                        <div class="priority priority--gold space-y-2">
+                            <h5 class="medal">
+                                <span class="medal__num">01</span>
+                                <span class="medal__dash" aria-hidden="true">//</span>
+                                <span class="medal__name">Gameplay ></span>
+                            </h5>
+                        </div>
+
+                        <p>
+                            I love building a mechanic,
+                            putting them into players' hands,
+                            and iterating until it feels right.
+                            Seeing people genuinely enjoy something I've built
+                            is one of the most rewarding feelings as a developer.
+                            That's the fuel that keeps me going!
+                        </p>
+
+                        <div class="priority priority--silver space-y-2">
+                            <h5 class="medal">
+                                <span class="medal__num">02</span>
+                                <span class="medal__dash" aria-hidden="true">//</span>
+                                <span class="medal__name">Graphics</span>
+                            </h5>
+                        </div>
+
+                        <p>
+                            I'm drawn to distinctive visual identities,
+                            unique art styles and the visual effects that make games memorable.
+                            I enjoy contributing to that side of games through shaders and VFX,
+                            while collaborating with the artists who bring those visuals to life.
+                        </p>
+                    </div>
+                </div>
+            </Split>
         </section>
 
 
