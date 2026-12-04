@@ -1,0 +1,33 @@
+---
+/**
+    * Inline term with a tooltip on hover, keyboard focus, or tap.
+    * Usage: <Term tip="One or two sentences.">annotated word</Term>
+    * Keep the visible term short (1 to 3 words).
+    */
+import { randomUUID } from "node:crypto";
+
+interface Props {
+    /** Tooltip text. */
+    tip: string;
+}
+
+const { tip }: Props = Astro.props;
+const id: string = `tip-${randomUUID().slice(0, 8)}`;
+---
+
+<span class="group relative">
+    <span
+            tabindex="0"
+            aria-describedby={id}
+            class="cursor-help font-semibold text-accent underline decoration-dotted decoration-accent/60 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    >
+        <slot />
+    </span>
+    <span
+            id={id}
+            role="tooltip"
+            class="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-72 max-w-[80vw] rounded-frame border border-border-strong bg-surface p-3 text-sm font-normal leading-snug text-text opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+    >
+        {tip}
+    </span>
+</span>
