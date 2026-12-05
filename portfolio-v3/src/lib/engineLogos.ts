@@ -14,18 +14,20 @@ export interface EngineMark {
     /** The engine name exactly as written in the front matter. Used for the text fallback and the alt text. */
     name: string;
     logo: string | null;
+    mono: boolean;
 }
 
 interface EngineEntry {
     logo: string;
     /** Lowercase spellings that count as this engine. */
     aliases: string[];
+    mono?: boolean;
 }
 
 // To add an engine: drop the logo in public/icons and add one entry here.
 const ENGINES: EngineEntry[] = [
-    { logo: "/icons/Unity.svg", aliases: ["unity"] },
-    { logo: "/icons/UE5.svg", aliases: ["unreal", "unreal engine", "unreal engine 5", "ue5", "ue", "unreal 5"] },
+    { logo: "/icons/Unity.svg", mono: true, aliases: ["unity"] },
+    { logo: "/icons/UE5.svg", mono: true, aliases: ["unreal", "unreal engine", "unreal engine 5", "ue5", "ue", "unreal 5"] },
     { logo: "/icons/Godot.svg", aliases: ["godot", "godot engine"] },
 ];
 
@@ -43,6 +45,10 @@ export function resolveEngines(engine: string | undefined): EngineMark[] {
         .map((written: string): EngineMark => {
             const key: string = written.toLowerCase();
             const match: EngineEntry | undefined = ENGINES.find((entry: EngineEntry): boolean => entry.aliases.includes(key));
-            return { name: written, logo: match && logoExists(match.logo) ? match.logo : null };
+            return {
+                name: written,
+                logo: match && logoExists(match.logo) ? match.logo : null,
+                mono: match?.mono ?? false,
+            };
         });
 }

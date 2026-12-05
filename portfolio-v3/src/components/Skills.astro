@@ -4,6 +4,7 @@
     * Data lives in src/data/skills.ts.
     */
 import Term from "./Term.astro";
+import BrandIcon from "./BrandIcon.astro";
 import type { SkillGroup } from "../data/skills";
 
 interface Props {
@@ -50,16 +51,7 @@ const { capabilities, toolbox }: Props = Astro.props;
                         <ul class="flex flex-col gap-2">
                             {group.entries.map((entry) => (
                                     <li class="flex items-center gap-2">
-                                        {entry.icon && (
-                                                <img
-                                                        src={entry.icon}
-                                                        alt=""
-                                                        width="16"
-                                                        height="16"
-                                                        loading="lazy"
-                                                        class="h-4 w-4 shrink-0 object-contain opacity-80"
-                                                />
-                                        )}
+                                        {entry.icon && <BrandIcon src={entry.icon} mono={entry.mono} />}
                                         <span class="text-sm font-medium text-text">{entry.name}</span>
                                         {entry.duration && (
                                                 <span class="label ml-auto shrink-0 tracking-wider">{entry.duration}</span>

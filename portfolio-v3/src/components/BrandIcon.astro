@@ -1,0 +1,24 @@
+---
+/**
+    * Small brand icon with a consistent size.
+    * "mono" recolors the icon to the current text color.
+    * Use it for icons that are too dark on the dark theme (Unreal, Unity).
+    */
+interface Props {
+    src: string;
+    /** Recolor to the text color. Default false keeps the icon's own colors. */
+    mono?: boolean;
+    /** Width and height in px. */
+    size?: number;
+}
+
+const { src, mono = false, size = 20 }: Props = Astro.props;
+const box: string = `width: ${size}px; height: ${size}px;`;
+const mask: string = `-webkit-mask: url("${src}") center / contain no-repeat; mask: url("${src}") center / contain no-repeat;`;
+---
+
+{mono ? (
+<span aria-hidden="true" class="inline-block shrink-0 bg-text/80" style={`${box} ${mask}`}></span>
+    ) : (
+<img src={src} alt="" width={size} height={size} loading="lazy" class="shrink-0 object-contain opacity-80" style={box} />
+    )}

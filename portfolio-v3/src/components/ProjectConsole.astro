@@ -30,6 +30,7 @@ import YouTubeEmbed from "./YouTubeEmbed.astro";
 import { resolveVideo } from "../lib/media";
 import { resolveEngines, type EngineMark } from "../lib/engineLogos";
 import type { Direction, NavTarget, ResolvedNav } from "../lib/heroNav";
+import BrandIcon from "../components/BrandIcon.astro";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -244,7 +245,11 @@ const STATUS_LABEL: Record<Status, string> = {
                         <ul class="engines" aria-label="Engine">
                             {engines.map((mark: EngineMark) => (
                                     <li class="engine">
-                                        {mark.logo && <img class="engine__logo" src={mark.logo} alt="" />}
+                                        {mark.logo && (
+                                            mark.mono
+                                                ? <BrandIcon src={mark.logo} mono size={36} />
+                                                : <img class="engine__logo" src={mark.logo} alt="" />
+                                        )}
                                         <!-- If your logo file already contains the word, delete this span. -->
                                         <span class="engine__name">{mark.name}</span>
                                     </li>
