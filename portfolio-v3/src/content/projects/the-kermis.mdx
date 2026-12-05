@@ -22,11 +22,18 @@ links:
     url: "https://youtu.be/D2BGo7aahJI"
 
 about: >-
-  PLACEHOLDER: what the project is.
-  Its purpose, concept or design intent.
+        The Kermis is a short game set on the final day of a Dutch fairground.
+        What started as an idea for a collection of small attractions
+        eventually became a compact game centred around a shooting gallery.
+
+        The project explores the experience of revisiting a familiar place,
+        taking part in its attractions, and knowing that by tomorrow,
+        it will all be gone.
+
 learned:
-  - "PLACEHOLDER: one technical takeaway."
-  - "PLACEHOLDER: one creative or professional takeaway."
+#  - "Iterative playtesting helped refine target readability, aiming, hit detection and gameplay feedback."
+  - "The intended emotional experience needs validation just as much as the gameplay mechanics."
+  - "Collaborating with external creators taught me to communicate requirements, references and feedback to realize a shared vision."
 ---
 
 import Split from "../../components/Split.astro";
@@ -36,21 +43,7 @@ import Center from "../../components/Center.astro";
 import Gallery from "../../components/Gallery.astro";
 import ComparisonSlider from "../../components/ComparisonSlider.astro";
 import YoutubeEmbed from "../../components/YoutubeEmbed.astro";
-
-## Overview
-
-<Split ratio="1:1" align="center" reverse>
-    <div>
-        The Kermis is a short game set on the final day of a Dutch fairground.
-        What started as an idea for a collection of small attractions
-        eventually became a compact game centred around a shooting gallery.
-
-        The project explores the experience of revisiting a familiar place,
-        taking part in its attractions, and knowing that by tomorrow,
-        it will all be gone.
-    </div>
-    <Media lightbox src="/images/kermis/AltOverview.png" alt="The Kermis — representative in-game screenshot" caption="The fairground" />
-</Split>
+import Term from "../../components/Term.astro";
 
 ## Concept
 
@@ -184,7 +177,7 @@ including its `URP` decals.
         </div>
 </Split>
 
-## Playtesting
+## Gameplay & Systems
 
 <Split ratio="1:1" align="start">
     <div>
@@ -229,8 +222,6 @@ including its `URP` decals.
         without needing a separate implementation for each one.
     </div>
 </Split>
-
-## Systems
 
 <Split ratio="1:1" align="start">
     <div>
@@ -337,68 +328,86 @@ including its `URP` decals.
 
 ## Reflection
 
-<Center width="md">
-    The biggest challenge with `The Kermis` was translating an abstract fascination
-    into an experience that actually communicated it.
-</Center>
+The biggest challenge with The Kermis was translating an abstract fascination into an experience that actually communicated it.
+
+Following earlier feedback that Weather Report felt more like a tech demo,
+I deliberately prioritized making The Kermis a playable and enjoyable game.
+
+That focus paid off in the shooting gallery: playtesting helped me improve target readability, aiming and gameplay feedback.
+However, I put considerably more attention into validating the mechanics than the intended emotional experience.
+The final result apparently communicated something closer to anti-nostalgia than the ephemeral splendor I originally envisioned.
+
+Looking back, I'd spend more time observing and analyzing the subject before committing to production,
+and validate the intended experience just as deliberately as the gameplay itself.
+
+Another valuable takeaway was learning to collaborate with external creators to realize parts of my vision.
+Outsourcing the shooting stall model and Ferris wheel cutscene helped me move beyond the limitations of producing everything myself.
+Providing references, requirements and feedback became an important part of that process.
+
+Ultimately, this project reminded me how much I value working on something I can personally connect with.
+When a project starts from an externally assigned, abstract brief,
+finding that personal point of interest early on is something I'd approach more deliberately next time.
+
+{/*<Center width="md">*/}
+{/*    The biggest challenge with `The Kermis` was translating an abstract fascination*/}
+{/*    into an experience that actually communicated it.*/}
+{/*</Center>*/}
+
+{/*<Split ratio="1:1" align="start">*/}
+{/*    <div>*/}
+{/*        ### *What worked**/}
+
+{/*        I turned the original concept into a short, playable game.*/}
+{/*        The playtests also helped me improve the shooting gallery's usability,*/}
+{/*        from target readability to aiming and feedback.*/}
+{/*    </div>*/}
+{/*    <div>*/}
+{/*        ### *What I missed**/}
+
+{/*        During the final review,*/}
+{/*        one question stood out:*/}
+{/*        was the project actually about `anti-nostalgia`,*/}
+{/*        rather than the ephemeral splendor I had intended?*/}
+
+{/*        The reviewer also felt I had moved from concept to production too quickly,*/}
+{/*        without deeply analyzing the kermis experience itself.*/}
+{/*    </div>*/}
+{/*</Split>*/}
+
+{/*<Center width="md">*/}
+{/*    > I had tested whether the gameplay worked,*/}
+{/*    > but not whether the intended emotional experience came across.*/}
+{/*</Center>*/}
+
+{/*<Split ratio="1:1" align="start">*/}
+{/*    <div>*/}
+{/*        ### *Looking back**/}
+
+{/*        Part of that focus came from earlier feedback on `Weather Report`.*/}
+{/*        I had been challenged to give players more control*/}
+{/*        and move beyond building a `tech demo.`*/}
+
+{/*        With `The Kermis`, I responded by putting more attention into readability,*/}
+{/*        aiming and feedback.*/}
+{/*        The playtests showed that the shooting gallery was enjoyable,*/}
+{/*        but I didn't give the wider emotional experience the same attention.*/}
+{/*    </div>*/}
+{/*    <div>*/}
+{/*         ### *Next time**/}
+
+{/*        I'd spend more time observing and analyzing the subject before committing to production.*/}
+{/*        I'd also make room for testing the intended feeling of the experience,*/}
+{/*        alongside its mechanics and usability.*/}
+{/*    </div>*/}
+{/*</Split>*/}
+
+## Credits & Resources
 
 <Split ratio="1:1" align="start">
     <div>
-        ### *What worked*
-
-        I turned the original concept into a short, playable game.
-        The playtests also helped me improve the shooting gallery's usability,
-        from target readability to aiming and feedback.
-    </div>
-    <div>
-        ### *What I missed*
-
-        During the final review,
-        one question stood out:
-        was the project actually about `anti-nostalgia`,
-        rather than the ephemeral splendor I had intended?
-
-        The reviewer also felt I had moved from concept to production too quickly,
-        without deeply analyzing the kermis experience itself.
-    </div>
-</Split>
-
-<Center width="md">
-    > I had tested whether the gameplay worked,
-    > but not whether the intended emotional experience came across.
-</Center>
-
-<Split ratio="1:1" align="start">
-    <div>
-        ### *Looking back*
-
-        Part of that focus came from earlier feedback on `Weather Report`.
-        I had been challenged to give players more control
-        and move beyond building a `tech demo.`
-
-        With `The Kermis`, I responded by putting more attention into readability,
-        aiming and feedback.
-        The playtests showed that the shooting gallery was enjoyable,
-        but I didn't give the wider emotional experience the same attention.
-    </div>
-    <div>
-         ### *Next time*
-
-        I'd spend more time observing and analyzing the subject before committing to production.
-        I'd also make room for testing the intended feeling of the experience,
-        alongside its mechanics and usability.
-    </div>
-</Split>
-
-## Resources
-
-<Split ratio="1:1" align="start">
-    <div>
-        The game was developed individually,
+        The game was primarily developed individually,
         with selected assets and the pre-rendered Ferris wheel sequence contributed by other creators.
-
-        I handled the concept, design, programming, gameplay systems and integration of the playable experience.
-        Some parts of the implementation were `vibe-coded.` Thank you for reading.
+        I handled the concept, design, programming, gameplay systems and integration.
 
         <Media
             lightbox
