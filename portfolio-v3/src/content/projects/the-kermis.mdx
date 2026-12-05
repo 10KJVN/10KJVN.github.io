@@ -10,7 +10,7 @@ year: 2026
 duration: "10 weeks"
 engine: "Unity"
 language: "C#"
-teamSize: "Solo* + 3 contributors"
+teamSize: "Solo + 3 contributors"
 role: "Game Developer / Designer"
 
 links:
@@ -21,19 +21,17 @@ links:
   - label: "Game Trailer"
     url: "https://youtu.be/D2BGo7aahJI"
 
-about: >-
-        The Kermis is a short game set on the final day of a Dutch fairground.
-        What started as an idea for a collection of small attractions
-        eventually became a compact game centred around a shooting gallery.
-
-        The project explores the experience of revisiting a familiar place,
-        taking part in its attractions, and knowing that by tomorrow,
-        it will all be gone.
+about:
+  The Kermis is a short game set on the final day of a Dutch fairground.
+  What started as an idea for a collection of small attractions
+  eventually became a compact game centred around a shooting gallery.
+  The project explores revisiting a familiar place and appreciating
+  the moments that won't be there tomorrow.
 
 learned:
-#  - "Iterative playtesting helped refine target readability, aiming, hit detection and gameplay feedback."
-  - "The intended emotional experience needs validation just as much as the gameplay mechanics."
-  - "Collaborating with external creators taught me to communicate requirements, references and feedback to realize a shared vision."
+  - "Translating an abstract theme into a playable experience requires validating the intended feeling."
+  - "Outsourcing art taught me to communicate requirements, references and feedback more clearly."
+  - "Trailer footage and sound design can help communicate a game's identity and set expectations."
 ---
 
 import Split from "../../components/Split.astro";
@@ -49,150 +47,146 @@ import Term from "../../components/Term.astro";
 
 <Split ratio="1:1" align="start">
     <div>
-        The starting point for `The Kermis` was a fascination with atmosphere.
-        I found that term too broad to build a game around,
-        so I started exploring what actually interested me about it.
-        Eventually, I realized it wasn't simply the atmosphere itself,
-        but the memorable moments it can create, and the feeling of wanting to experience them again.
+        The Kermis started with a broad fascination for `atmosphere.`
+        To turn that into a game concept, `I narrowed it down to memorable
+        moments` and the feeling of wanting to experience them again.
     </div>
     <div>
-        During the concepting phase, I discussed a few different directions with my buddy group.
-        One conversation in particular made me reconsider the setting:
-        if temporality was such a big part of my fascination,
-        wouldn't a kermis be a more fitting subject than a permanent amusement park?
+        During concepting, discussions with my buddy group led me towards
+        a temporary fairground: a place that would be gone by the next day,
+        unlike a permanent amusement park.
     </div>
 </Split>
 
-<Center>
-    I had explored a related fascination in an earlier project,
-    `Weather Report`, albeit through a different approach.
-    This time, I wanted to explore that interest in a more interactive way.
+<Center width="md">
+    An earlier project, `Weather Report`, explored atmosphere through
+    changing weather. For this one, I wanted to explore that interest
+    through a more interactive experience.
 </Center>
 
 <Carousel
     aspect="16:9"
     autoplay={true}
     slides={[
-        { src: "/images/kermis/WR01.png", alt: "sunny", caption: "Sunny State"},
-        { src: "/images/kermis/WR02.png", alt: "sunny", caption: "Cloudy State"},
-        { src: "/images/kermis/WR03.png", alt: "sunny", caption: "Rainy State"},
-        { src: "/images/kermis/WR04.png", alt: "sunny", caption: "Stormy State"},
-        { src: "/images/kermis/WR05.png", alt: "sunny", caption: "Sunset State"},
+        { src: "/images/kermis/WR01.png", alt: "Weather Report sunny state", caption: "Sunny State" },
+        { src: "/images/kermis/WR02.png", alt: "Weather Report cloudy state", caption: "Cloudy State" },
+        { src: "/images/kermis/WR03.png", alt: "Weather Report rainy state", caption: "Rainy State" },
+        { src: "/images/kermis/WR04.png", alt: "Weather Report stormy state", caption: "Stormy State" },
+        { src: "/images/kermis/WR05.png", alt: "Weather Report sunset state", caption: "Sunset State" },
     ]}
 />
 
 ## Experience
 
-<Split ratio="1:1" align="start">
+<Split ratio="1:1">
     <div>
-        I started looking more closely at what made these fleeting experiences memorable.
-        One distinction that helped me put it into words was the difference between
-        `Vergankelijke Schoonheid` and `Efemere Pracht.`
+        I came across two Dutch expressions that helped define the experience I wanted to convey:
+        <Term tip="The beauty or melancholy of something gradually changing, fading or passing away.">Vergankelijke Schoonheid</Term> focuses on things gradually passing: `autumn leaves, aging or something slowly falling apart.`
     </div>
     <div>
-        The former is more about the melancholy of things `gradually passing:`
-        autumn leaves, aging, or something slowly falling apart.
-        The latter puts the emphasis on the brief but intense `moment itself:`
-        fireworks, a flower that only blooms for a day, or rain catching the sunlight.
+        <Term tip="The brief but intense beauty of a fleeting moment, valued for its presence rather than its permanence.">Efemere Pracht</Term> focuses on the moment itself: `fireworks, a flower that blooms for a day or rain catching the sunlight.`
     </div>
 </Split>
 
-<Center>
-    Where `Weather Report` explored the former, I wanted `The Kermis` to lean towards the latter.
-    I also visited the kermis at `Burgermeester in 't Veldpark, Zaandam`, to experience the attractions and observe the atmosphere firsthand.
+<Center width="md">
+    While my earlier weather-focused project explored the former,
+    The Kermis was intended to capture the latter.
+    I also visited the kermis at `Burgemeester in 't Veldpark, Zaandam`,
+    to experience the attractions and observe the atmosphere firsthand.
 </Center>
 
 <Gallery cols={2}>
-    <Media lightbox src="/images/kermis/Punch.png" alt="Ref 1" />
-    <Media lightbox src="/images/kermis/Gamble.png" alt="Ref 2" />
+    <Media lightbox src="/images/kermis/Punch.png" alt="Fairground attraction reference photographed during the visit" />
+    <Media lightbox src="/images/kermis/Gamble.png" alt="Fairground attraction reference photographed during the visit" />
+    <Media lightbox src="/images/kermis/Ferris.png" alt="Ferris wheel at the kermis" caption="A visit to the kermis" />
+    <Media lightbox src="/images/kermis/Over.jpg" alt="Fairground environment and attractions" />
 </Gallery>
 
-<Gallery cols={2}>
-    <Media lightbox src="/images/kermis/Ferris.png" alt="Ref 3" caption="A visit to the kermis" />
-    <Media lightbox src="/images/kermis/Over.jpg" alt="Ref 4" />
-</Gallery>
-
-{/* The original intended experience */}
 <Center width="md">
-    Looking at the attractions up close,
-    I started imagining what a day at the kermis might look like from the player's perspective.
-    From that entrypoint I moved on to production.
+    These observations helped me picture a day at the fair from
+    the player's perspective, before narrowing the experience
+    down to its main attraction.
 </Center>
 
 ## Shooting Gallery
 
 <Split ratio="2:1" align="center">
     <div>
-        I was considering three possible minigame directions:
-        `RNG`-based, timing-based, or aiming-based.
-        A quick poll amongst my peers put the shooting stall on top.
-        It was also a favorite of my own,
-        so I decided to build around it.
+        I considered three possible minigame directions:
+        `RNG`-based, timing-based or aiming-based.
 
-        I chose shooting `stars` as targets,
-        giving the mechanic room for visual feedback and destruction.
+        A quick poll amongst my peers put the shooting stall on top.
+        It was also my personal favourite, so I decided to build around it.
+        I chose shooting `stars` as targets, giving the mechanic
+        room for visual feedback and destruction.
     </div>
     <Media
-    lightbox aspect="16:9"
-    src="/images/kermis/InspoCollage.jpg"
-    alt="Collage of kermis shooting attraction references"
-    caption="References for presentation, targets and destructive feedback"
+        lightbox
+        aspect="16:9"
+        src="/images/kermis/InspoCollage.jpg"
+        alt="Collage of shooting gallery references"
+        caption="References for presentation, targets and destructive feedback"
     />
 </Split>
 
 ### Presentation
 
-I provided reference images, my blockout and model specifications for the stall.
-The main requirement was leaving enough room for the target board and shooting interaction.
-I integrated the delivered model and fixed a few rendering issues,
+I provided reference images, a blockout and model specifications
+for the stall, making sure there was enough room for the target board
+and shooting interaction.
+
+I integrated the delivered model and fixed several rendering issues,
 including its `URP` decals.
 
 <Gallery cols={3}>
     <Media lightbox src="/images/kermis/blockout.png" alt="Shooting stall blockout" caption="My Blockout" aspect="16:9" />
-    <Media lightbox src="/images/kermis/VModel.png" alt="Shooting stall model" caption="Final Model" aspect="16:9" />
+    <Media lightbox src="/images/kermis/VModel.png" alt="Final shooting stall model" caption="Final Model" aspect="16:9" />
     <Media lightbox src="/images/kermis/earlyINGame.png" alt="Early in-game shooting stall" caption="Early In-game" aspect="16:9" />
 </Gallery>
 
+### Destructible Targets
+
 <Split ratio="1:1" align="center" reverse>
     <div>
-        ### Destructible targets
+        I prepared the star targets for destruction using Blender's
+        `Breakable` modifier, splitting the models into fragments
+        before integrating them into the shooting mechanic.
 
-        I also prepared the star targets for destruction.
-        Using Blender's `Breakable` modifier,
-        I split the models into fragments and integrated them into the shooting mechanic.
+        An `unexpected behavior` was that fragments could collide
+        with neighboring stars and break them too. I kept this
+        `accidental chain reaction.`
 
-        One unexpected behavior was that fragments could collide with neighboring stars and break them too.
-        I kept this accidental chain reaction.
-        Larger stars were worth more points,
-        and could lead to more destructive reactions.
+        Larger stars were worth more points and could trigger
+        `more destructive` reactions.
     </div>
-        <div>
-            <Media
-            src="/videos/kermis/StarBreak.mp4"
-            aspect="16:9"
-            alt="Clip of a chain reaction of stars breaking"
-            autoPlay={true} muted={true} loop={true}
-            caption="Chain reaction of stars breaking"
-            />
-        </div>
+    <Media
+        src="/videos/kermis/StarBreak.mp4"
+        aspect="16:9"
+        alt="Chain reaction of destructible stars breaking"
+        autoPlay={true}
+        muted={true}
+        loop={true}
+        caption="Chain reaction of stars breaking"
+    />
 </Split>
 
 ## Gameplay & Systems
 
 <Split ratio="1:1" align="start">
     <div>
-        ### Target readability
+        ### Target Readability
 
-        The targets needed a clearer visual hierarchy.
-        Larger stars received brighter emissive materials,
-        and were worth more points to reward players for prioritizing them.
+        The targets needed a clearer `visual hierarchy.`
+        Larger stars received brighter `emissive materials`
+        and were worth more points, encouraging players
+        to prioritize them.
     </div>
     <div>
-        ### Aiming and hit detection
+        ### Aiming & Hit Detection
 
-        I experimented with different collider configurations and camera angles.
-        Eventually, I settled on sphere colliders to make hits more consistent.
-        I also set the camera's `FOV` to `80°`.
+        I experimented with different collider configurations
+        and camera angles. Eventually, I settled on sphere colliders
+        for more consistent hits and set the camera's `FOV` to `80°`.
     </div>
 </Split>
 
@@ -208,18 +202,19 @@ including its `URP` decals.
 
 <Split ratio="1:1" align="start">
     <div>
-        ### Reusable responses
+        ### Reusable Responses
 
-        I didn't make the entire environment shootable.
-        Instead, I developed a reusable hit-response component.
+        Instead of making the entire environment shootable,
+        I developed a reusable `hit-response component.`
+        To allow for `more interaction` as the players suggested.
     </div>
     <div>
-        ### Gameplay feedback
+        ### Gameplay Feedback
 
-        I implemented the result screen and projectile trail.
-        Different objects could react to shots with optional score,
-        sound and visual feedback,
-        without needing a separate implementation for each one.
+        I implemented the result screen and `projectile trail.`
+        Objects could respond to hits with optional scoring,
+        `auditive and visual feedback` without requiring
+        a separate implementation for each one.
     </div>
 </Split>
 
@@ -227,28 +222,34 @@ including its `URP` decals.
     <div>
         ### Interaction
 
-        The interaction system lets players engage with objects in the environment.
-        At the shooting stall, it switches the player from exploration into the minigame,
-        without requiring another scene or loading screen.
+        The interaction system lets players engage with objects
+        in the environment. At the shooting stall, it switches
+        the player from exploration into the minigame
+        `without requiring another scene or loading screen.`
 
         <Media
             src="/videos/kermis/cameraTransition.mp4"
-            alt="Caamera interaction gif"
+            alt="Transition from exploration into the shooting gallery"
             aspect="16:9"
-            autoPlay={true} muted={true} loop={true}
+            autoPlay={true}
+            muted={true}
+            loop={true}
             caption="Camera transition into shooting perspective."
         />
     </div>
     <div>
-        ### Camera transitions
+        ### Camera Transitions
 
-        Cinemachine handles the transition between the exploration and shooting cameras.
-        A `Cinemachine Brain` on the main camera blends between the virtual cameras,
-        framing the targets when the player enters the stall.
+        Cinemachine handles the transition between exploration
+        and shooting cameras. A `Cinemachine Brain` on the main camera
+        blends between virtual cameras, framing the targets
+        when the player enters the stall.
 
         <Media
-            lightbox aspect="16:9"
-            src="/images/kermis/result.png" alt="End results screen"
+            lightbox
+            aspect="16:9"
+            src="/images/kermis/result.png"
+            alt="Shooting gallery end results screen"
             caption="Result screen"
         />
     </div>
@@ -256,18 +257,18 @@ including its `URP` decals.
 
 ## Final Experience
 
-<Center width="md">
-    The shooting gallery became the main playable attraction,
-    but I still wanted the introduction and ending to frame it as one last visit to a place that's about to disappear.
-</Center>
+The shooting gallery became the main playable attraction.
+I also wanted the introduction and ending to frame it as
+one last visit to a place that was about to disappear.
 
 <Split ratio="1:1" align="center">
     <div>
-        ### Ferris wheel
+        ### Ferris Wheel
 
-        I created a top-down blockout of the park and storyboarded a Ferris wheel ride as the transition into the ending.
+        I created a top-down blockout of the park and storyboarded
+        a Ferris wheel ride as the transition into the ending.
 
-        I supplied these references and the sequence to a collaborator,
+        I supplied the references and sequence to a collaborator,
         who created the environment and pre-rendered cutscene.
         I directed the sequence and provided feedback throughout production.
     </div>
@@ -275,35 +276,39 @@ including its `URP` decals.
         src="/videos/kermis/kermisRender.mp4"
         aspect="16:9"
         alt="Pre-rendered Ferris wheel cutscene"
-        autoPlay={true} muted={true} loop={true}
+        autoPlay={true}
+        muted={true}
+        loop={true}
         caption="Ferris wheel sequence"
     />
 </Split>
 
 <Split ratio="1:1" align="center">
     <div>
-        ### Narrative framing
+        ### Narrative Framing
 
-        The opening establishes the player's return to a place they remember from childhood,
-        but no longer quite recognize.
+        The opening establishes the player's return to a place
+        they remember from childhood, but no longer quite recognize.
+
         The ending shifts from that sense of loss towards appreciation:
 
         > "You will be missed."
         >
         > "Yet I'm glad you happened."
 
-        It then reflects on the lights, laughter and games that will be gone by tomorrow,
-        ending with the thought that the memories remain.
+        It reflects on the lights, laughter and games that will
+        be gone by tomorrow, ending with the thought that
+        the memories remain.
     </div>
-    <div>
-        <Media
-            src="/videos/kermis/endSequence.mp4"
-            aspect="16:9"
-            alt="Ending scene"
-            autoPlay={true} muted={true} loop={true}
-            caption="Final Scene of the game"
-        />
-    </div>
+    <Media
+        src="/videos/kermis/endSequence.mp4"
+        aspect="16:9"
+        alt="The Kermis ending sequence"
+        autoPlay={true}
+        muted={true}
+        loop={true}
+        caption="Final scene of the game"
+    />
 </Split>
 
 <Split ratio="1:1" align="center" reverse>
@@ -312,129 +317,95 @@ including its `URP` decals.
             id="D2BGo7aahJI"
             title="The Kermis - Trailer"
             start={0}
-            caption="Game Trailer - edited with carnival SFX to invoke nostalgia"
+            caption="Game Trailer"
         />
     </div>
     <div>
         ### Trailer
 
-        I also edited a short trailer combining gameplay,
+        I edited a short trailer combining gameplay,
         the introduction and the Ferris wheel sequence.
 
-        I sourced carnival sound effects from `kermisgeluiden.nl`
-        and edited them into the trailer to reinforce its setting.
+        I sourced carnival sound effects from `Kermisgeluiden.nl`
+        to reinforce the setting and nostalgic atmosphere.
     </div>
 </Split>
 
 ## Reflection
 
-The biggest challenge with The Kermis was translating an abstract fascination into an experience that actually communicated it.
-
-Following earlier feedback that Weather Report felt more like a tech demo,
-I deliberately prioritized making The Kermis a playable and enjoyable game.
-
-That focus paid off in the shooting gallery: playtesting helped me improve target readability, aiming and gameplay feedback.
-However, I put considerably more attention into validating the mechanics than the intended emotional experience.
-The final result apparently communicated something closer to anti-nostalgia than the ephemeral splendor I originally envisioned.
-
-Looking back, I'd spend more time observing and analyzing the subject before committing to production,
-and validate the intended experience just as deliberately as the gameplay itself.
-
-Another valuable takeaway was learning to collaborate with external creators to realize parts of my vision.
-Outsourcing the shooting stall model and Ferris wheel cutscene helped me move beyond the limitations of producing everything myself.
-Providing references, requirements and feedback became an important part of that process.
-
-Ultimately, this project reminded me how much I value working on something I can personally connect with.
-When a project starts from an externally assigned, abstract brief,
-finding that personal point of interest early on is something I'd approach more deliberately next time.
+{/*The Kermis succeeded in becoming a playable game,*/}
+{/*but communicating its intended emotional experience*/}
+{/*proved considerably harder. I had tested whether the gameplay worked,*/}
+{/*but not whether the intended experience came across.*/}
 
 {/*<Center width="md">*/}
-{/*    The biggest challenge with `The Kermis` was translating an abstract fascination*/}
-{/*    into an experience that actually communicated it.*/}
+
 {/*</Center>*/}
 
-{/*<Split ratio="1:1" align="start">*/}
-{/*    <div>*/}
-{/*        ### *What worked**/}
+<Split ratio="1:1" align="start">
+    <div>
+        Following earlier feedback that Weather Report felt
+        more like a `tech demo,` I deliberately `prioritized`
+        making The Kermis `playable and enjoyable.`
+        The shooting gallery became a functional attraction,
+        and playtesting helped refine its readability,
+        aiming and feedback.
+    </div>
+    <div>
+        `I moved from concept to production too quickly`
+        and focused more on validating the mechanics
+        than the intended `emotional experience.`
+        The final result apparently communicated something
+        closer to `anti-nostalgia` than the ephemeral splendor
+        I originally envisioned.
+    </div>
+</Split>
 
-{/*        I turned the original concept into a short, playable game.*/}
-{/*        The playtests also helped me improve the shooting gallery's usability,*/}
-{/*        from target readability to aiming and feedback.*/}
-{/*    </div>*/}
-{/*    <div>*/}
-{/*        ### *What I missed**/}
+<Split ratio="1:1" align="start">
+    <div>
+        `Outsourcing` allowed me to realize
+        parts of the project I couldn't produce myself.
+        Providing references, model requirements and feedback
+        became an important part of bringing those contributions
+        into the game.
+    </div>
+    <div>
+        I'd spend more time observing and analyzing the subject
+        before committing to production.
+        I'd also validate the intended experience alongside
+        the gameplay, and look for a personal point of interest
+        when working from an abstract brief.
+    </div>
+</Split>
 
-{/*        During the final review,*/}
-{/*        one question stood out:*/}
-{/*        was the project actually about `anti-nostalgia`,*/}
-{/*        rather than the ephemeral splendor I had intended?*/}
-
-{/*        The reviewer also felt I had moved from concept to production too quickly,*/}
-{/*        without deeply analyzing the kermis experience itself.*/}
-{/*    </div>*/}
-{/*</Split>*/}
-
-{/*<Center width="md">*/}
-{/*    > I had tested whether the gameplay worked,*/}
-{/*    > but not whether the intended emotional experience came across.*/}
-{/*</Center>*/}
-
-{/*<Split ratio="1:1" align="start">*/}
-{/*    <div>*/}
-{/*        ### *Looking back**/}
-
-{/*        Part of that focus came from earlier feedback on `Weather Report`.*/}
-{/*        I had been challenged to give players more control*/}
-{/*        and move beyond building a `tech demo.`*/}
-
-{/*        With `The Kermis`, I responded by putting more attention into readability,*/}
-{/*        aiming and feedback.*/}
-{/*        The playtests showed that the shooting gallery was enjoyable,*/}
-{/*        but I didn't give the wider emotional experience the same attention.*/}
-{/*    </div>*/}
-{/*    <div>*/}
-{/*         ### *Next time**/}
-
-{/*        I'd spend more time observing and analyzing the subject before committing to production.*/}
-{/*        I'd also make room for testing the intended feeling of the experience,*/}
-{/*        alongside its mechanics and usability.*/}
-{/*    </div>*/}
-{/*</Split>*/}
+<Center width="md">
+    The Kermis succeeded in becoming `a playable game,`
+    but communicating its intended `emotional experience`
+    proved considerably harder. I had tested whether the gameplay worked,
+    but **`not`** whether the `intended experience came across.`
+</Center>
 
 ## Credits & Resources
 
 <Split ratio="1:1" align="start">
     <div>
-        The game was primarily developed individually,
-        with selected assets and the pre-rendered Ferris wheel sequence contributed by other creators.
-        I handled the concept, design, programming, gameplay systems and integration.
-
-        <Media
-            lightbox
-            src="/images/kermis/dandelion.jpg"
-            aspect="16:9"
-            position="center 12%"
-            alt="Dandelion artwork"
-            caption="Ephemeral Beauty artwork - by Floral Abstractions"
-        />
-    </div>
-    <div>
-        ### External contributions
+        ### External Contributions
 
         - Shooting stall model: [Vincent, ArtStation](https://www.artstation.com/vincentzzzvvv)
         - Ferris wheel cutscene: [@kwasi.me](https://www.tiktok.com/@kwasi.me)
-        - UI, teddy bear model: [Julia, ArtStation](https://www.artstation.com/kniebeschermer)
+        - UI and teddy bear model: [Julia, ArtStation](https://www.artstation.com/kniebeschermer)
+    </div>
+    <div>
+        ### References & Audio
 
-        ### Audio
-
-        - [Kenney: Impact Sounds (CC0)](https://www.kenney.nl/assets/impact-sounds)
-        - [Pixabay](https://pixabay.com/): SFX & Audio used in game
-        - [Kermisgeluiden.nl](https://kermisgeluiden.nl): SFX used in the trailer
-
-        ### References
-
-        - The Code Otter: [Interaction System](https://www.youtube.com/watch?v=FE0lJljavAM)
-        - Afterlato: [How to break stuff](https://youtu.be/O9CU4G5i84s?si=uR6HBzj9K8lSLnx-)
-        - Sven&Koen: [€100 Schieten Op De Kermis](https://www.youtube.com/watch?v=4Yv4QXjN-mM)
+        - [Sven & Koen - €100 Schieten Op De Kermis](https://www.youtube.com/watch?v=4Yv4QXjN-mM)
+        - [Kermisgeluiden.nl](https://kermisgeluiden.nl) - Trailer sound effects
     </div>
 </Split>
+
+{/*<br></br>*/}
+{/*<Center width="sm">*/}
+{/*    The game was primarily developed individually.*/}
+{/*    I handled the concept, design, programming,*/}
+{/*    gameplay systems and integration.*/}
+{/*</Center>*/}
