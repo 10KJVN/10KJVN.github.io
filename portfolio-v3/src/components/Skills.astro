@@ -1,8 +1,9 @@
 ---
 /**
-    * Skills section: capabilities as larger cards, toolbox as one compact strip.
+    * Skills section: two capability cards, then one compact toolbox strip.
     * Data lives in src/data/skills.ts.
     */
+import Term from "./Term.astro";
 import type { SkillGroup } from "../data/skills";
 
 interface Props {
@@ -17,12 +18,23 @@ const { capabilities, toolbox }: Props = Astro.props;
     <div class="grid gap-4 sm:grid-cols-2">
         {capabilities.map((group) => (
                 <section class="rounded-frame border border-border bg-surface p-5">
-                    <h3 class="label mb-4 text-accent">{group.title}</h3>
-                    <ul class="flex flex-col gap-2">
+                    <h3 class="label mb-5 text-accent">{group.title}</h3>
+                    <ul class="flex flex-col gap-5">
                         {group.entries.map((entry) => (
-                                <li class="flex items-baseline justify-between gap-3">
-                                    <span class="text-base font-medium text-text">{entry.name}</span>
-                                    {entry.note && <span class="label shrink-0 tracking-wider">{entry.note}</span>}
+                                <li>
+                                    <p class="text-base font-semibold text-text">
+                                        {entry.tip ? <Term tip={entry.tip}>{entry.name}</Term> : entry.name}
+                                    </p>
+                                    {entry.details && (
+                                            <ul class="mt-1.5 flex flex-col gap-1">
+                                                {entry.details.map((line) => (
+                                                        <li class="flex gap-2 text-sm leading-snug text-text/70">
+                                                            <span aria-hidden="true" class="text-accent/60">›</span>
+                                                            <span>{line}</span>
+                                                        </li>
+                                                ))}
+                                            </ul>
+                                    )}
                                 </li>
                         ))}
                     </ul>
@@ -31,15 +43,27 @@ const { capabilities, toolbox }: Props = Astro.props;
     </div>
 
     <section class="rounded-frame border border-border bg-surface p-5">
-        <div class="grid gap-6 sm:grid-cols-3">
+        <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
             {toolbox.map((group) => (
                     <div>
                         <h3 class="label mb-3 text-accent">{group.title}</h3>
-                        <ul class="flex flex-col gap-1">
+                        <ul class="flex flex-col gap-2">
                             {group.entries.map((entry) => (
-                                    <li class="flex items-baseline justify-between gap-3">
+                                    <li class="flex items-center gap-2">
+                                        {entry.icon && (
+                                                <img
+                                                        src={entry.icon}
+                                                        alt=""
+                                                        width="16"
+                                                        height="16"
+                                                        loading="lazy"
+                                                        class="h-4 w-4 shrink-0 object-contain opacity-80"
+                                                />
+                                        )}
                                         <span class="text-sm font-medium text-text">{entry.name}</span>
-                                        {entry.note && <span class="label shrink-0 tracking-wider">{entry.note}</span>}
+                                        {entry.duration && (
+                                                <span class="label ml-auto shrink-0 tracking-wider">{entry.duration}</span>
+                                        )}
                                     </li>
                             ))}
                         </ul>
