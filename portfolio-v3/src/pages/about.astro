@@ -166,21 +166,21 @@ const timeline = [
         description="Who I am and how I got here."
         width="wide"
 >
-    <!-- A dedicated page, not an article: it uses the wide canvas (like the project pages) with its own gutters.
-         Three parts: who I am, how I got here, what I work with. -->
+     <!-- Three parts: who I am, how I got here, what I work with. -->
     <div class="mx-auto max-w-[1400px] px-6 py-14 md:px-10 md:py-20 lg:px-16">
 
         <section>
-            <Split ratio="1:1" align="start">
-                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
-                    <SectionHeader as="h1" title="About Me" centered="true" />
-                    <SectionHeader as="h1" title="Jahvairo Monkau" centered="true" />
-                    <!-- Underbrow ? -->
-                    <span class="relative z-10 text-sm sm:text-sm uppercase tracking-wider sm:tracking-widest px-2 py-2 rounded-full border border-chrome/50 bg-background/85 text-text w-fit">
-                        Game Developer ❖ Technical Artist
-                    </span>
+            <Split ratio="1:1" align="center">
+                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70">
+                    <header class="space-y-3">
+                        <SectionHeader as="h1" title="Jahvairo Monkau" class="mb-0! pb-4" centered />
+                        <!-- Underbrow -->
+                        <p class="relative z-10 mx-auto w-fit rounded-full border border-chrome/50 bg-background/85 px-6 py-1.5 text-xs uppercase tracking-wide text-text sm:px-8 sm:text-sm sm:tracking-widest">
+                            Game Developer ❖ Technical Artist
+                        </p>
+                    </header>
                     <p>
-                        Wassup! I'm Jahvairo Monkau, a 21-year-old Game Developer from Amsterdam, The Netherlands.
+                        Wassup! I'm Jahvairo Monkau, a <span class="text-accent">21</span>-year-old Game Developer from Amsterdam, The Netherlands.
                     </p>
                     <p>
                         A generalist by nature, I specialize in
@@ -195,29 +195,33 @@ const timeline = [
                     </p>
                 </div>
                 <div>
-                    <Media alt="Portrait of me" src="/images/abtme.jpg"></Media>
+                    <Media src="/images/abtme.jpg" alt="Portrait of me" aspect="4:3" lightbox></Media>
                 </div>
             </Split>
 
-            <Split ratio="1:1" align="start">
+            <Split ratio="1:1" align="center">
                 <div>
                     <Gallery cols={2}>
                         <Media
                             src="/images/champloo.webp"
                             alt="Favorite anime"
                             caption="My favorite anime"
+                            aspect="5:7"
+                            lightbox
                         >
                         </Media>
                         <Media
                             src="/images/Nier.jpg"
                             alt="Favorite game"
                             caption="My favorite game"
+                            aspect="5:7"
+                            lightbox
                         >
                         </Media>
                     </Gallery>
                 </div>
                 <div>
-                    <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 l:text-l l:leading-relaxed">
+                    <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70">
                         <h4><b>Why I Make Games</b></h4>
 
                         <div class="priority priority--gold space-y-2">
@@ -255,7 +259,6 @@ const timeline = [
                 </div>
             </Split>
         </section>
-
 
         <section class="mt-16 border-t border-border-strong pt-12 md:mt-20">
             <SectionHeader title="Skills"/>

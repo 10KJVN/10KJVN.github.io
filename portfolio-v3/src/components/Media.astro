@@ -22,7 +22,7 @@ interface Props {
     /** Video only. Shows the play/pause bar. Defaults to on, unless `autoPlay` is set. */
     controls?: boolean;
     /** Thumbnail crop (CSS only). The lightbox still opens the full, uncropped image. */
-    aspect?: "16:9" | "4:3" | "1:1";
+    aspect?: "16:9" | "4:3" | "1:1" | "5:7";
     /** CSS object-position for the crop, e.g. "center 20%". Empty means centered. */
     position?: string;
     /** Rendered width hint so the browser can pick a smaller file. Default assumes a full-width image. */
@@ -45,10 +45,11 @@ const video = /\.(mp4|gif)$/i.test(src) ? await resolveVideo(src) : null;
 const lazyClip: boolean = Boolean(video && (video.fromGif || autoPlay));
 const clipLightbox: boolean = lightbox && Boolean(video?.fromGif);
 
-const aspectClasses: Record<"16:9" | "4:3" | "1:1", string> = {
+const aspectClasses: Record<"16:9" | "4:3" | "1:1" | "5:7", string> = {
     "16:9": "aspect-video",
     "4:3": "aspect-[4/3]",
     "1:1": "aspect-square",
+    "5:7": "aspect-[5/7]",
 };
 
 const cropClass: string = aspect ? `${aspectClasses[aspect]} object-cover` : "";

@@ -15,7 +15,7 @@ const { tip }: Props = Astro.props;
 const id: string = `tip-${randomUUID().slice(0, 8)}`;
 ---
 
-<span class="group/term relative">
+<span class="group/term relative inline-flex">
     <span
             tabindex="0"
             aria-describedby={id}
@@ -26,7 +26,8 @@ const id: string = `tip-${randomUUID().slice(0, 8)}`;
     <span
             id={id}
             role="tooltip"
-            class="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-72 max-w-[80vw] rounded-frame border border-border-strong bg-surface p-3 text-sm font-normal leading-snug text-text opacity-0 shadow-lg transition-opacity duration-150 group-hover/term:visible group-hover/term:opacity-100 group-focus-within/term:visible group-focus-within/term:opacity-100"
+            class="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-72 max-w-[80vw] rounded-frame border border-border-strong bg-surface p-3 text-sm font-normal leading-snug text-text opacity-0
+             shadow-lg transition-opacity duration-150 group-hover/term:visible group-hover/term:opacity-100 group-focus-within/term:visible group-focus-within/term:opacity-100 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-4 max-sm:top-auto max-sm:mt-0 max-sm:w-auto max-sm:max-w-none"
     >
         {tip}
     </span>

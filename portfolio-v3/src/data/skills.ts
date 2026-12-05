@@ -72,7 +72,7 @@ export const toolbox: SkillGroup[] = [
         title: "Engines",
         entries: [
             { name: "Unity", icon: "/icons/Unity.svg", mono: true, duration: "⭐ 4 years" },
-            { name: "Unreal Engine", icon: "/icons/UE5.svg", mono: true, duration: "2 years" },
+            { name: "Unreal", icon: "/icons/UE5.svg", mono: true, duration: "2 years" },
             { name: "Godot", icon: "/icons/Godot.svg", duration: "1 month" },
         ],
     },
