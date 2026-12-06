@@ -7,6 +7,7 @@
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
 import ProjectConsole from "../../components/ProjectConsole.astro";
+import FinishCompare from "../../components/dev/FinishCompare.astro";
 import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
 
 export function getStaticPaths() {
@@ -97,4 +98,5 @@ const consoleNavs: ResolvedNav[] = await Promise.all(
                 </section>
         ))}
     </div>
+    <FinishCompare />
 </Layout>

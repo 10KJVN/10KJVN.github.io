@@ -1,0 +1,84 @@
+---
+/**
+    * DEV ONLY. Shows the four console finishes side by side, each on a stage that forces its own theme.
+    * Delete this file, console-finishes.css and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    *
+    * Every stage uses the same SAMPLE content, so only the finish differs.
+    * Edit SAMPLE to try other states: status "on-hold" or "completed", a YouTube link as `video`, no `video` for a still-only console.
+    */
+import ProjectConsole from "../ProjectConsole.astro";
+import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
+import "./console-finishes.css";
+
+interface Finish {
+    id: "A" | "B" | "C" | "D";
+    cls: string;
+    name: string;
+    scheme: "light" | "dark";
+}
+
+const FINISHES: Finish[] = [
+    { id: "A", cls: "finish finish-a", name: "Satin Brushed Aluminium", scheme: "light" },
+    { id: "B", cls: "finish finish-b", name: "Pearl Silver", scheme: "light" },
+    { id: "C", cls: "finish finish-c", name: "Liquid Chrome", scheme: "dark" },
+    { id: "D", cls: "finish finish-d", name: "Smoked Chrome", scheme: "dark" },
+];
+
+interface Sample {
+    thumbnail: string;
+    video?: string;
+    engine?: string;
+    status?: "ongoing" | "on-hold" | "completed";
+    heroNavigation?: { left?: string; right?: string; up?: string; down?: string };
+}
+
+const SAMPLE: Sample = {
+    thumbnail: "/images/thumbnails/octo-radialThumb.png",
+    video: "/videos/firstspark/first-light-720p.mp4",
+    engine: "Unity",
+    status: "ongoing",
+    heroNavigation: { left: "operation-starfall", right: "octodrone" },
+};
+
+const navigation: ResolvedNav = await resolveHeroNav(SAMPLE.heroNavigation, "/dev/media-prototype");
+---
+
+<section class="mx-auto mt-16 max-w-[1440px] px-8 pb-24">
+    <h2 class="label">Finish comparison</h2>
+    <p class="mt-2 text-sm text-muted">
+        A and B always show the light theme and C and D the dark one, whatever the site toggle says.
+        The media inside every display is untouched.
+    </p>
+
+    {FINISHES.map((finish: Finish) => (
+            <div class={`stage stage--${finish.scheme}`}>
+                <p class="label stage__label">
+                    {finish.id} · {finish.name} · {finish.scheme} theme · class "{finish.cls}"
+                </p>
+                <ProjectConsole
+                        class={finish.cls}
+                        thumbnail={SAMPLE.thumbnail}
+                        video={SAMPLE.video}
+                        engine={SAMPLE.engine}
+                        status={SAMPLE.status}
+                        navigation={navigation}
+                        alt="Finish comparison sample"
+                />
+            </div>
+    ))}
+</section>
+
+<style>
+    /* A stage paints its own theme background, so each finish is judged on the page colour it was designed for.
+       Stage padding: 1.5rem. Roomier: 2rem. */
+    .stage {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+    }
+    .stage--light { color-scheme: light; }
+    .stage--dark { color-scheme: dark; }
+    .stage__label { margin-bottom: 1rem; }
+</style>

@@ -1,0 +1,307 @@
+/* ============================================================================================
+   PROJECT CONSOLE FINISH EXPERIMENT (dev only).
+   Imported by src/components/dev/FinishCompare.astro and nothing else, so no production page loads it.
+   Delete this file together with src/components/dev/ when the experiment is over.
+
+   HOW TO USE
+   Put one of these classes on a <ProjectConsole> through its `class` prop:
+       class="finish finish-a"   Satin Brushed Aluminium (light theme)
+       class="finish finish-b"   Pearl Silver (light theme)
+       class="finish finish-c"   Liquid Chrome (dark theme)
+       class="finish finish-d"   Smoked Chrome (dark theme)
+   Light finishes assume the light colour tokens and dark finishes the dark ones.
+   FinishCompare.astro forces that with `color-scheme` on each stage.
+
+   WHAT IS NEVER TOUCHED
+   The display's media panel (.panel and everything inside it) has no rule in this file.
+   Decoration only goes on the shell, the borders, the controls and the screen BACKPLATE behind the media.
+
+   THE KNOBS (set per finish, further down in this file)
+   Intensity knobs take 0 to 1. Colour knobs take any CSS colour.
+
+   Surface:
+     --fin-base       the main surface colour of the shell.
+     --fin-hi         the metallic highlight colour. Used for the top of the surface, the sheen and light hairlines.
+     --fin-lo         the metallic shadow colour. Used for the bottom of the surface, the sheen and dark hairlines.
+     --fin-contrast   how far the surface travels from base towards hi (top) and lo (bottom). 0 = flat, 0.3 to 0.6 = safe.
+     --fin-brush      brushed-metal hairlines. 0 = none, 0.3 to 0.7 = visible but subtle, above 0.8 gets stripy.
+     --fin-sheen      the broad diagonal highlight bands across the shell. 0 = none, 0.2 to 0.5 = safe.
+     --fin-pearl      the soft tinted glow of pearlescent surfaces. 0 = none, 0.3 to 0.6 = safe.
+     --fin-pearl-a    pearl tint at the top left.
+     --fin-pearl-b    pearl tint at the bottom right.
+     --fin-edge       bevel highlight and shade along the shell and display edges. 0 = none, 0.5 to 1 = safe.
+
+   Chrome:
+     --fin-chrome     how contrasty the chrome rims are (shell outline, display border, D-pad rims, knob).
+                      0 = flat rim, 0.3 = understated, 0.9 to 1 = mirror-like.
+     --fin-chrome-hi  the bright reflection in the chrome rims.
+     --fin-chrome-lo  the dark reflection in the chrome rims.
+
+   Light:
+     --fin-led        the LED colour: the accent lines, the stripe, the screen edge and the D-pad hover rim.
+     --fin-glow       how strongly the LEDs glow and light the backplate. 0 = no glow, 0.3 to 0.6 = safe, above 1 is too much.
+     --fin-accent     the colour of hovered and pressed controls.
+     --fin-wash       the second illumination colour at the bottom of the screen backplate, behind the media only.
+     --fin-screen     the backplate base colour behind the media.
+
+   Colour roles:
+     --fin-ink        the colour of hairlines and neutral status. Dark on light finishes, light on dark ones.
+     --fin-ok         status ONGOING.
+     --fin-warn       status ON HOLD.
+   ============================================================================================ */
+
+
+/* ---- Derived values. Do not edit; they are built from the knobs. ---- */
+project-console.finish[data-active] {
+    --fin-surf-top: color-mix(in srgb, var(--fin-hi) calc(var(--fin-contrast) * 100%), var(--fin-base));
+    --fin-surf-bot: color-mix(in srgb, var(--fin-lo) calc(var(--fin-contrast) * 100%), var(--fin-base));
+    --fin-c-hi: color-mix(in srgb, var(--fin-chrome-hi) calc(var(--fin-chrome) * 100%), var(--fin-base));
+    --fin-c-lo: color-mix(in srgb, var(--fin-chrome-lo) calc(var(--fin-chrome) * 100%), var(--fin-base));
+    --fin-bezel: color-mix(in srgb, var(--fin-base) 72%, var(--fin-screen));
+    --fin-line: color-mix(in srgb, var(--fin-ink) 16%, transparent);
+    --fin-line-strong: color-mix(in srgb, var(--fin-ink) 30%, transparent);
+    --fin-edge-hi: color-mix(in srgb, var(--fin-hi) calc(var(--fin-edge) * 100%), transparent);
+    --fin-edge-lo: color-mix(in srgb, var(--fin-lo) calc(var(--fin-edge) * 100%), transparent);
+
+    /* The console already reads these three, so the status colours follow the finish. */
+    --status-ongoing: var(--fin-ok);
+    --status-on-hold: var(--fin-warn);
+    --status-completed: color-mix(in srgb, var(--fin-ink) 55%, var(--fin-base));
+}
+
+
+/* ---- Shell: the 1px outline that follows the cut corners becomes a chrome reflection ---- */
+project-console.finish .shell {
+    background: linear-gradient(135deg, var(--fin-c-hi), var(--fin-c-lo) 24%, var(--fin-c-hi) 46%, var(--fin-c-lo) 68%, var(--fin-c-hi));
+}
+
+/* ---- Shell surface. Layers, top to bottom:
+        pearl tints, broad sheen bands, four brushed hairline layers, then the base gradient.
+        The hairline layers use different periods (3, 5, 7 and 11px), so they never line up into visible stripes. ---- */
+project-console.finish .inner {
+    background:
+            radial-gradient(70% 55% at 10% 0%, color-mix(in srgb, var(--fin-pearl-a) calc(var(--fin-pearl) * 100%), transparent), transparent 70%),
+            radial-gradient(60% 50% at 96% 100%, color-mix(in srgb, var(--fin-pearl-b) calc(var(--fin-pearl) * 100%), transparent), transparent 70%),
+            linear-gradient(
+                    100deg,
+                    transparent 0%,
+                    color-mix(in srgb, var(--fin-hi) calc(var(--fin-sheen) * 100%), transparent) 18%,
+                    transparent 36%,
+                    color-mix(in srgb, var(--fin-lo) calc(var(--fin-sheen) * 55%), transparent) 52%,
+                    transparent 68%,
+                    color-mix(in srgb, var(--fin-hi) calc(var(--fin-sheen) * 70%), transparent) 84%,
+                    transparent 100%
+            ),
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--fin-hi) calc(var(--fin-brush) * 40%), transparent) 0 1px, transparent 1px 3px),
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--fin-lo) calc(var(--fin-brush) * 22%), transparent) 0 1px, transparent 1px 5px),
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--fin-hi) calc(var(--fin-brush) * 28%), transparent) 0 1px, transparent 1px 7px),
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--fin-lo) calc(var(--fin-brush) * 16%), transparent) 0 1px, transparent 1px 11px),
+            linear-gradient(180deg, var(--fin-surf-top), var(--fin-base) 42%, var(--fin-surf-bot));
+    box-shadow:
+            inset 0 1px 0 var(--fin-edge-hi),
+            inset 0 -1px 0 var(--fin-edge-lo);
+}
+
+project-console.finish .inner::after { background: var(--fin-line); }
+project-console.finish .right { border-left-color: var(--fin-line-strong); }
+
+/* ---- LEDs: the three accent lines along the top and the vertical stripe beside the display ---- */
+project-console.finish .display::before,
+project-console.finish .left::before,
+project-console.finish .right::before,
+project-console.finish .display::after {
+    background: color-mix(in srgb, var(--fin-led) 90%, transparent);
+    box-shadow: 0 0 calc(12px * var(--fin-glow)) color-mix(in srgb, var(--fin-led) calc(var(--fin-glow) * 70%), transparent);
+}
+
+/* ---- Display frame: chrome border and a darker bezel gutter around the screen ---- */
+project-console.finish .display {
+    background: var(--fin-bezel);
+    border-image: linear-gradient(135deg, var(--fin-c-hi), var(--fin-c-lo) 30%, var(--fin-c-hi) 55%, var(--fin-c-lo) 80%, var(--fin-c-hi)) 1;
+    box-shadow:
+            0 0 0 1px var(--fin-line),
+            inset 0 0 0 1px color-mix(in srgb, var(--fin-lo) calc(var(--fin-edge) * 60%), transparent);
+}
+
+/* ---- Screen backplate: scanlines, LED edge light and the wash. All BEHIND the media, as backgrounds. ---- */
+project-console.finish .screen {
+    background:
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--fin-led) 7%, transparent) 0 1px, transparent 1px 3px),
+            radial-gradient(80% 60% at 50% 100%, color-mix(in srgb, var(--fin-wash) calc(var(--fin-glow) * 40%), transparent), transparent 70%),
+            linear-gradient(180deg, color-mix(in srgb, var(--fin-led) calc(var(--fin-glow) * 28%), transparent), transparent 55%),
+            var(--fin-screen);
+    box-shadow:
+            inset 0 0 0 1px color-mix(in srgb, var(--fin-led) calc(var(--fin-glow) * 55%), transparent),
+            inset 0 0 28px color-mix(in srgb, var(--fin-led) calc(var(--fin-glow) * 28%), transparent);
+}
+
+/* ---- Media selector ---- */
+project-console.finish .choice { border-color: var(--fin-line-strong); }
+project-console.finish .choice[aria-checked="true"] {
+    background: linear-gradient(180deg, var(--fin-surf-top), var(--fin-surf-bot));
+    border-color: var(--fin-accent);
+    color: var(--color-text);
+    box-shadow:
+            inset 0 -2px 0 var(--fin-led),
+            inset 0 1px 0 var(--fin-edge-hi);
+}
+
+project-console.finish .stick {
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--fin-screen) 85%, white), var(--fin-screen) 80%);
+    box-shadow:
+            inset 0 3px 8px rgb(0 0 0 / 0.55),
+            0 0 0 1px var(--fin-line-strong),
+            0 1px 0 1px var(--fin-edge-hi);
+}
+project-console.finish .stick__knob {
+    background:
+            radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.2px) 0 0 / 6px 6px,
+            radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.35), transparent 55%),
+            linear-gradient(160deg, var(--fin-c-hi), var(--fin-c-lo));
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--fin-line-strong);
+}
+
+/* ---- Playback keys ---- */
+project-console.finish .tbtn {
+    background: linear-gradient(180deg, var(--fin-surf-top), var(--fin-surf-bot));
+    border-color: var(--fin-line-strong);
+    color: var(--color-text);
+    box-shadow: inset 0 1px 0 var(--fin-edge-hi);
+}
+project-console.finish .tbtn:hover:not(:disabled) { color: var(--fin-accent); border-color: var(--fin-accent); }
+project-console.finish .tbtn--primary {
+    border-color: var(--fin-accent);
+    box-shadow:
+            inset 0 -2px 0 var(--fin-led),
+            inset 0 1px 0 var(--fin-edge-hi);
+}
+project-console.finish .tbtn[aria-pressed="true"] { border-color: var(--fin-accent); color: var(--fin-accent); }
+
+project-console.finish :is(.choice, .tbtn):focus-visible {
+    outline: 2px solid var(--fin-accent);
+    outline-offset: 2px;
+}
+
+/* ---- D-pad: the buttons stay dark polymer in every finish. The well and the rims follow the finish. ---- */
+project-console.finish .dpad__well {
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--fin-screen) 88%, white), color-mix(in srgb, var(--fin-screen) 85%, black) 80%);
+    box-shadow:
+            inset 0 4px 12px rgb(0 0 0 / 0.75),
+            0 0 0 1px var(--fin-line-strong),
+            0 1px 0 1px var(--fin-edge-hi);
+}
+project-console.finish .pad { background: color-mix(in srgb, var(--fin-c-hi) 55%, transparent); }
+project-console.finish .pad--off { background: color-mix(in srgb, var(--fin-c-hi) 16%, transparent); }
+project-console.finish a.pad:hover,
+project-console.finish a.pad:focus-visible { background: var(--fin-led); }
+
+
+/* ============================================================================================
+   THE FOUR FINISHES. Each one only sets knobs. Tweak the numbers here.
+   Palette starting points: Night Transit #18211F, Acid Fluorescent #B9D94B, Cyan Glass #1A8E9B,
+   Sodium Amber #D8A345, Mint Spill #D6DDC5, Diffused Light #C6BDDA, Action / Chrome #55516D.
+   ============================================================================================ */
+
+/* A. Satin Brushed Aluminium (light). Understated, industrial. Visible hairlines, minimal chrome. */
+project-console.finish-a {
+    --fin-base: #cdd2d6;
+    --fin-hi: #f4f6f7;
+    --fin-lo: #8a949a;
+    --fin-ink: #18211f;
+    --fin-chrome-hi: #ffffff;
+    --fin-chrome-lo: #6f7a80;
+    --fin-screen: #18211f;        /* Night Transit: a dark screen set into the pale metal */
+    --fin-pearl-a: #c6bdda;
+    --fin-pearl-b: #d6ddc5;
+    --fin-accent: #1a8e9b;
+    --fin-led: #1a8e9b;           /* Cyan Glass */
+    --fin-wash: #d8a345;          /* Sodium Amber, a faint warm light low on the backplate */
+    --fin-ok: color-mix(in srgb, #b9d94b 70%, #18211f);    /* Acid Fluorescent, darkened so it reads on pale metal */
+    --fin-warn: color-mix(in srgb, #d8a345 82%, #18211f);
+
+    --fin-contrast: 0.45;
+    --fin-brush: 0.6;             /* the main character of this finish */
+    --fin-sheen: 0.35;
+    --fin-pearl: 0;
+    --fin-edge: 0.6;
+    --fin-chrome: 0.35;
+    --fin-glow: 0.3;
+}
+
+/* B. Pearl Silver (light). Brighter and more polished. Soft lilac and mint pearl, bold chrome rims. */
+project-console.finish-b {
+    --fin-base: #dcdee5;
+    --fin-hi: #ffffff;
+    --fin-lo: #a2a5b6;
+    --fin-ink: #262a38;
+    --fin-chrome-hi: #ffffff;
+    --fin-chrome-lo: #8d92a6;
+    --fin-screen: #18211f;
+    --fin-pearl-a: #c6bdda;       /* Diffused Light */
+    --fin-pearl-b: #d6ddc5;       /* Mint Spill */
+    --fin-accent: #55516d;        /* Action / Chrome */
+    --fin-led: #1a8e9b;
+    --fin-wash: #c6bdda;
+    --fin-ok: color-mix(in srgb, #b9d94b 70%, #18211f);
+    --fin-warn: color-mix(in srgb, #d8a345 82%, #18211f);
+
+    --fin-contrast: 0.6;
+    --fin-brush: 0.1;             /* almost smooth */
+    --fin-sheen: 0.5;
+    --fin-pearl: 0.6;             /* the main character of this finish */
+    --fin-edge: 0.9;
+    --fin-chrome: 0.9;
+    --fin-glow: 0.45;
+}
+
+/* C. Liquid Chrome (dark). The most expressive. Icy reflections, strong cyan light, acid green status. */
+project-console.finish-c {
+    --fin-base: #1b2523;          /* a lifted Night Transit */
+    --fin-hi: #4a5d61;
+    --fin-lo: #0a0e0e;
+    --fin-ink: #d6e6ea;
+    --fin-chrome-hi: #eaf6f8;
+    --fin-chrome-lo: #35484c;
+    --fin-screen: #0b1110;
+    --fin-pearl-a: #1a8e9b;
+    --fin-pearl-b: #55516d;
+    --fin-accent: #5cc9d6;        /* Cyan Glass, lifted for dark */
+    --fin-led: #25aab9;
+    --fin-wash: #d8a345;
+    --fin-ok: #b9d94b;            /* Acid Fluorescent */
+    --fin-warn: #d8a345;          /* Sodium Amber */
+
+    --fin-contrast: 0.55;
+    --fin-brush: 0;
+    --fin-sheen: 0.5;
+    --fin-pearl: 0;
+    --fin-edge: 1;
+    --fin-chrome: 1;              /* the main character of this finish */
+    --fin-glow: 0.9;
+}
+
+/* D. Smoked Chrome (dark). Graphite, restrained reflections, quiet cool highlights. */
+project-console.finish-d {
+    --fin-base: #1a1e1d;
+    --fin-hi: #394244;
+    --fin-lo: #090b0b;
+    --fin-ink: #cfdcdf;
+    --fin-chrome-hi: #b4c2c5;
+    --fin-chrome-lo: #2a3335;
+    --fin-screen: #090c0c;
+    --fin-pearl-a: #1a8e9b;
+    --fin-pearl-b: #55516d;
+    --fin-accent: #5fa9b3;
+    --fin-led: #1a8e9b;           /* plain Cyan Glass */
+    --fin-wash: #55516d;          /* Action / Chrome, a faint purple light low on the backplate */
+    --fin-ok: #b9d94b;
+    --fin-warn: #d8a345;
+
+    --fin-contrast: 0.4;
+    --fin-brush: 0.15;
+    --fin-sheen: 0.2;
+    --fin-pearl: 0;
+    --fin-edge: 0.55;
+    --fin-chrome: 0.45;
+    --fin-glow: 0.45;
+}
