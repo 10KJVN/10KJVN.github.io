@@ -13,6 +13,8 @@ language: "C#"
 teamSize: "Solo + 3 contributors"
 role: "Game Developer / Designer"
 
+heroStatus: "completed"
+
 links:
   - label: "GitHub Repo"
     url: "https://github.com/10KJVN/KermisGame"
@@ -47,8 +49,8 @@ import Term from "../../components/Term.astro";
 
 <Split ratio="1:1" align="start">
     <div>
-        The Kermis started with a broad fascination for `atmosphere.`
-        To turn that into a game concept, `I narrowed it down to memorable
+        The Kermis started with a broad fascination with `atmosphere.`
+        To turn that into a game concept, I narrowed it down to `memorable
         moments` and the feeling of wanting to experience them again.
     </div>
     <div>
@@ -60,7 +62,7 @@ import Term from "../../components/Term.astro";
 
 <Center width="md">
     An earlier project, `Weather Report`, explored atmosphere through
-    changing weather. For this one, I wanted to explore that interest
+    changing weather. For The Kermis, I wanted to explore that interest
     through a more interactive experience.
 </Center>
 
@@ -134,7 +136,6 @@ import Term from "../../components/Term.astro";
 I provided reference images, a blockout and model specifications
 for the stall, making sure there was enough room for the target board
 and shooting interaction.
-
 I integrated the delivered model and fixed several rendering issues,
 including its `URP` decals.
 
@@ -204,16 +205,17 @@ including its `URP` decals.
     <div>
         ### Reusable Responses
 
-        Instead of making the entire environment shootable,
+        Rather than making the entire environment shootable,
         I developed a reusable `hit-response component.`
-        To allow for `more interaction` as the players suggested.
+        So selected objects could react to player shots.
+        This addressed playtester feedback asking for more interactive elements.
     </div>
     <div>
         ### Gameplay Feedback
 
         I implemented the result screen and `projectile trail.`
         Objects could respond to hits with optional scoring,
-        `auditive and visual feedback` without requiring
+        `audio and visual feedback` without requiring
         a separate implementation for each one.
     </div>
 </Split>
@@ -259,18 +261,17 @@ including its `URP` decals.
 
 The shooting gallery became the main playable attraction.
 I also wanted the introduction and ending to frame it as
-one last visit to a place that was about to disappear.
+`one last visit to a place that was about to disappear.`
 
 <Split ratio="1:1" align="center">
     <div>
         ### Ferris Wheel
 
-        I created a top-down blockout of the park and storyboarded
+        `I created a top-down blockout` of the park and `storyboarded`
         a Ferris wheel ride as the transition into the ending.
-
         I supplied the references and sequence to a collaborator,
         who created the environment and pre-rendered cutscene.
-        I directed the sequence and provided feedback throughout production.
+        `I directed the sequence and provided feedback` throughout production.
     </div>
     <Media
         src="/videos/kermis/kermisRender.mp4"
@@ -287,9 +288,8 @@ one last visit to a place that was about to disappear.
     <div>
         ### Narrative Framing
 
-        The opening establishes the player's return to a place
-        they remember from childhood, but no longer quite recognize.
-
+        The opening establishes the player's `return to a place
+        they remember` from childhood, `but no longer quite recognize.`
         The ending shifts from that sense of loss towards appreciation:
 
         > "You will be missed."
@@ -323,27 +323,18 @@ one last visit to a place that was about to disappear.
     <div>
         ### Trailer
 
-        I edited a short trailer combining gameplay,
-        the introduction and the Ferris wheel sequence.
-
+        I made a short trailer combining gameplay,
+        and the Ferris wheel sequence.
         I sourced carnival sound effects from `Kermisgeluiden.nl`
-        to reinforce the setting and nostalgic atmosphere.
+        to `reinforce` the setting and `nostalgic atmosphere.`
     </div>
 </Split>
 
 ## Reflection
 
-{/*The Kermis succeeded in becoming a playable game,*/}
-{/*but communicating its intended emotional experience*/}
-{/*proved considerably harder. I had tested whether the gameplay worked,*/}
-{/*but not whether the intended experience came across.*/}
-
-{/*<Center width="md">*/}
-
-{/*</Center>*/}
-
 <Split ratio="1:1" align="start">
     <div>
+        ### Gameplay Focus
         Following earlier feedback that Weather Report felt
         more like a `tech demo,` I deliberately `prioritized`
         making The Kermis `playable and enjoyable.`
@@ -352,6 +343,7 @@ one last visit to a place that was about to disappear.
         aiming and feedback.
     </div>
     <div>
+        ### Conceptual Gap
         `I moved from concept to production too quickly`
         and focused more on validating the mechanics
         than the intended `emotional experience.`
@@ -363,6 +355,7 @@ one last visit to a place that was about to disappear.
 
 <Split ratio="1:1" align="start">
     <div>
+        ### Collaboration
         `Outsourcing` allowed me to realize
         parts of the project I couldn't produce myself.
         Providing references, model requirements and feedback
@@ -370,6 +363,7 @@ one last visit to a place that was about to disappear.
         into the game.
     </div>
     <div>
+        ### Next Time
         I'd spend more time observing and analyzing the subject
         before committing to production.
         I'd also validate the intended experience alongside
@@ -378,11 +372,9 @@ one last visit to a place that was about to disappear.
     </div>
 </Split>
 
-<Center width="md">
-    The Kermis succeeded in becoming `a playable game,`
-    but communicating its intended `emotional experience`
-    proved considerably harder. I had tested whether the gameplay worked,
-    but **`not`** whether the `intended experience came across.`
+<Center width="lg">
+    > I tested whether the gameplay worked,
+    > but not whether the intended experience came across.
 </Center>
 
 ## Credits & Resources
@@ -402,10 +394,3 @@ one last visit to a place that was about to disappear.
         - [Kermisgeluiden.nl](https://kermisgeluiden.nl) - Trailer sound effects
     </div>
 </Split>
-
-{/*<br></br>*/}
-{/*<Center width="sm">*/}
-{/*    The game was primarily developed individually.*/}
-{/*    I handled the concept, design, programming,*/}
-{/*    gameplay systems and integration.*/}
-{/*</Center>*/}
