@@ -57,6 +57,10 @@ project-console.finish[data-active] {
     --fin-surf-bot: color-mix(in srgb, var(--fin-lo) calc(var(--fin-contrast) * 100%), var(--fin-base));
     --fin-c-hi: color-mix(in srgb, var(--fin-chrome-hi) calc(var(--fin-chrome) * 100%), var(--fin-base));
     --fin-c-lo: color-mix(in srgb, var(--fin-chrome-lo) calc(var(--fin-chrome) * 100%), var(--fin-base));
+    --fin-cs-hi: color-mix(in srgb, var(--fin-chrome-hi) calc(var(--fin-chrome-shell, var(--fin-chrome)) * 100%), var(--fin-base));
+    --fin-cs-lo: color-mix(in srgb, var(--fin-chrome-lo) calc(var(--fin-chrome-shell, var(--fin-chrome)) * 100%), var(--fin-base));
+    --fin-cd-hi: color-mix(in srgb, var(--fin-chrome-hi) calc(var(--fin-chrome-display, var(--fin-chrome)) * 100%), var(--fin-base));
+    --fin-cd-lo: color-mix(in srgb, var(--fin-chrome-lo) calc(var(--fin-chrome-display, var(--fin-chrome)) * 100%), var(--fin-base));
     --fin-bezel: color-mix(in srgb, var(--fin-base) 72%, var(--fin-screen));
     --fin-line: color-mix(in srgb, var(--fin-ink) 16%, transparent);
     --fin-line-strong: color-mix(in srgb, var(--fin-ink) 30%, transparent);
@@ -72,7 +76,7 @@ project-console.finish[data-active] {
 
 /* ---- Shell: the 1px outline that follows the cut corners becomes a chrome reflection ---- */
 project-console.finish .shell {
-    background: linear-gradient(135deg, var(--fin-c-hi), var(--fin-c-lo) 24%, var(--fin-c-hi) 46%, var(--fin-c-lo) 68%, var(--fin-c-hi));
+    background: linear-gradient(135deg, var(--fin-cs-hi), var(--fin-cs-lo) 24%, var(--fin-cs-hi) 46%, var(--fin-cs-lo) 68%, var(--fin-cs-hi));
 }
 
 /* ---- Shell surface. Layers, top to bottom:
@@ -117,7 +121,7 @@ project-console.finish .display::after {
 /* ---- Display frame: chrome border and a darker bezel gutter around the screen ---- */
 project-console.finish .display {
     background: var(--fin-bezel);
-    border-image: linear-gradient(135deg, var(--fin-c-hi), var(--fin-c-lo) 30%, var(--fin-c-hi) 55%, var(--fin-c-lo) 80%, var(--fin-c-hi)) 1;
+    border-image: linear-gradient(135deg, var(--fin-cd-hi), var(--fin-cd-lo) 30%, var(--fin-cd-hi) 55%, var(--fin-cd-lo) 80%, var(--fin-cd-hi)) 1;
     box-shadow:
             0 0 0 1px var(--fin-line),
             inset 0 0 0 1px color-mix(in srgb, var(--fin-lo) calc(var(--fin-edge) * 60%), transparent);
@@ -236,6 +240,8 @@ project-console.finish-b {
     --fin-ink: #262a38;
     --fin-chrome-hi: #ffffff;
     --fin-chrome-lo: #8d92a6;
+    --fin-chrome-shell: #a2a5b6;
+    --fin-chrome-display: inherit;
     --fin-screen: #18211f;
     --fin-pearl-a: #c6bdda;       /* Diffused Light */
     --fin-pearl-b: #d6ddc5;       /* Mint Spill */
@@ -246,7 +252,7 @@ project-console.finish-b {
     --fin-warn: color-mix(in srgb, #d8a345 82%, #18211f);
 
     --fin-contrast: 0.6;
-    --fin-brush: 0.1;             /* almost smooth */
+    --fin-brush: 0;             /* almost smooth */
     --fin-sheen: 0.5;
     --fin-pearl: 0.6;             /* the main character of this finish */
     --fin-edge: 0.9;
@@ -278,6 +284,12 @@ project-console.finish-c {
     --fin-edge: 1;
     --fin-chrome: 1;              /* the main character of this finish */
     --fin-glow: 0.9;
+
+
+    /* Optional: to calm the reflective edges without touching the lighting, uncomment these.
+       Neither changes the glow, the wash or the screen. Try values from 0.6 to 0.9. */
+    --fin-chrome-shell: 0.8;
+    --fin-chrome-display: 0.9;
 }
 
 /* D. Smoked Chrome (dark). Graphite, restrained reflections, quiet cool highlights. */

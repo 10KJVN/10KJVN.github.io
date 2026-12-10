@@ -1,0 +1,119 @@
+/* ============================================================================================
+   D-PAD GEOMETRY EXPERIMENT (dev only).
+   Imported by src/components/dev/DpadCompare.astro and nothing else, so no production page loads it.
+   Delete this file together with src/components/dev/ when the experiment is over.
+
+   HOW TO USE
+   Add one class next to the finish class on a <ProjectConsole class="...">:
+       (no class)      the existing D-pad, unchanged
+       dpad-subtle     Subtle X: sharper segments, a restrained and even X opening
+       dpad-defined    Defined X: faceted segments, a stronger X that flares outward
+   Example: class="finish finish-c dpad-defined"
+
+   HOW IT WORKS
+   The component gives every button an inline clip-path, so this file overrides it with !important.
+   It draws ONE "up" segment and rotates the button to make the other three.
+   The arrows are children of the button, so they rotate with it.
+
+   THE SHAPE
+   Each segment is a hexagon: a flat inner tip, two sides, two cut corners and a flat outer edge.
+   The X-shaped opening is the space between neighbouring sides.
+   All sizes are percentages of the D-pad box. 50 is the box edge, which is the circular housing.
+   Use plain numbers, no units.
+
+   THE KNOBS
+   --dp-gap        width of the X opening at the centre.
+                   2 = hairline, 3 = safe, 5 = open.
+   --dp-gap-out    width of the X opening at the outer rim.
+                   Equal to --dp-gap = a parallel, even X. Bigger = the X flares outward.
+   --dp-tip        half width of the flat inner tip.
+                   0 = needle point, 4 = safe, 8 = blunt.
+   --dp-reach      how far the segments reach from the centre.
+                   40 = safe. Above about 44 the outer corners touch the housing.
+   --dp-cut        size of the 45 degree cut on the two outer corners (corner sharpness).
+                   0 = sharp points, 8 = subtle, 11 = defined.
+                   Keep it below (reach - gap-out) / 2.
+   --dp-rim        border thickness: the line that lights up on hover and focus.
+                   1 = thin, 1.4 = safe, 2.4 = thick. Keep it below --dp-cut.
+   --dp-gloss      brightness of the glossy band on each button face.
+                   0 = flat, 0.17 = safe, 0.3 = very shiny.
+   --dp-rim-light  brightness of the highlight along each button's outer edge.
+                   0 = none, 0.35 = safe, 0.7 = bright. It is white, so it only shows on dark rims.
+   ============================================================================================ */
+
+/* Subtle X: close to the existing proportions, but faceted and sharper. The X is an even, narrow opening. */
+project-console.dpad-subtle {
+    --dp-gap: 3;
+    --dp-gap-out: 3.4;
+    --dp-tip: 4;
+    --dp-reach: 40;
+    --dp-cut: 8;
+    --dp-rim: 1.4;
+    --dp-gloss: 0.17;
+    --dp-rim-light: 0.35;
+}
+
+/* Defined X: bigger corner cuts and an opening that widens towards the rim, so the X reads clearly. */
+project-console.dpad-defined {
+    --dp-gap: 6;
+    --dp-gap-out: 7;
+    --dp-tip: 0.8;
+    --dp-reach: 40;
+    --dp-cut: 11;
+    --dp-rim: 1.5;
+    --dp-gloss: 0.033;
+    --dp-rim-light: 0.9;
+}
+
+
+/* ---- Shared construction. You normally don't need to edit anything below this line. ---- */
+
+/* The button (the rim): the outer hexagon, rotated by the --turn the component already sets on it.
+   Point order: left tip, right tip, right side, right cut, left cut, left side. x = 50% + u, y = 50% - v. */
+project-console:is(.dpad-subtle, .dpad-defined) .pad {
+    --r: var(--dp-reach);
+    --c0: var(--dp-gap);
+    --c1: var(--dp-gap-out);
+    --k: var(--dp-cut);
+    transform: rotate(var(--turn));
+    clip-path: polygon(
+            calc(50% - var(--dp-tip) * 1%) calc(50% - (var(--dp-tip) + var(--c0)) * 1%),
+            calc(50% + var(--dp-tip) * 1%) calc(50% - (var(--dp-tip) + var(--c0)) * 1%),
+            calc(50% + (var(--r) - var(--c1) - var(--k)) * 1%) calc(50% - (var(--r) - var(--k)) * 1%),
+            calc(50% + (var(--r) - var(--c1) - 2 * var(--k)) * 1%) calc(50% - var(--r) * 1%),
+            calc(50% - (var(--r) - var(--c1) - 2 * var(--k)) * 1%) calc(50% - var(--r) * 1%),
+            calc(50% - (var(--r) - var(--c1) - var(--k)) * 1%) calc(50% - (var(--r) - var(--k)) * 1%)
+    ) !important;
+}
+
+/* The face: the same hexagon pulled in by the rim thickness, so the rim is an even line all round.
+   Its gloss now always starts at the outer edge, because the whole button is what rotates. */
+project-console:is(.dpad-subtle, .dpad-defined) .pad__face {
+    --r: calc(var(--dp-reach) - var(--dp-rim));
+    --c0: calc(var(--dp-gap) + var(--dp-rim) * 1.4142);
+    --c1: calc(var(--dp-gap-out) + var(--dp-rim) * 1.4142);
+    --k: calc(var(--dp-cut) - var(--dp-rim));
+    clip-path: polygon(
+            calc(50% - var(--dp-tip) * 1%) calc(50% - (var(--dp-tip) + var(--c0)) * 1%),
+            calc(50% + var(--dp-tip) * 1%) calc(50% - (var(--dp-tip) + var(--c0)) * 1%),
+            calc(50% + (var(--r) - var(--c1) - var(--k)) * 1%) calc(50% - (var(--r) - var(--k)) * 1%),
+            calc(50% + (var(--r) - var(--c1) - 2 * var(--k)) * 1%) calc(50% - var(--r) * 1%),
+            calc(50% - (var(--r) - var(--c1) - 2 * var(--k)) * 1%) calc(50% - var(--r) * 1%),
+            calc(50% - (var(--r) - var(--c1) - var(--k)) * 1%) calc(50% - (var(--r) - var(--k)) * 1%)
+    ) !important;
+    background:
+            linear-gradient(180deg, rgb(255 255 255 / var(--dp-gloss)) 0%, rgb(255 255 255 / calc(var(--dp-gloss) * 0.3)) 34%, transparent 35%),
+            linear-gradient(180deg, #252d49 0%, #171c31 55%, #0d101e 100%);
+}
+
+/* The button itself is rotated now, so the arrow must not rotate a second time. */
+project-console:is(.dpad-subtle, .dpad-defined) .pad__arrow { transform: none; }
+
+/* Outer-edge highlight: a soft light on the rim layer, behind the face. Active buttons only. */
+project-console:is(.dpad-subtle, .dpad-defined) a.pad::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / var(--dp-rim-light)), transparent 50%);
+}
