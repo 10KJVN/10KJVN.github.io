@@ -64,7 +64,12 @@
 
 
 /* ---- Identities ---- */
-project-console.dpad-motif-x { --dp-motif-color: #b9d94b; }
+project-console.dpad-motif-x { --dp-motif-color: #D83131; }
+/*
+* Y2K futurism
+* Hyper-Cherry - #FF002B <- My favorite / #E60026
+* Cyber Crimson (#9C0101 / Also a favorite -> #B8001F)
+*/
 
 project-console.dpad-motif-y {
     --dp-motif-color: #5fd9e8;
@@ -73,28 +78,17 @@ project-console.dpad-motif-y {
        --dp-motif-color: #0a4be0; // Deep Blue */
 }
 
-/*Default was at 0.14*/
-project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; }
+project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; } /*Default was at 0.14*/
 
+project-console.dpad-motif-break { --dp-motif-break: 1.5; } /* matches with the dp-rim width */
 
-/* Variant "broken" (design 4A): the "/" band is one continuous line.
-   The "\" arms stop short of it, with a small break.
-   --dp-motif-break is the size of that break, in percent of the D-pad box. 2 = tight, 3.5 = safe, 6 = wide. */
-project-console.dpad-motif-break { --dp-motif-break: 3.5; }
-
-/* Variant "short": the light only runs between the buttons and stops at the mouth of the gaps,
-   instead of running on to the housing edge. */
 project-console.dpad-motif-short { --dp-motif-clip: calc(var(--dp-motif-mouth) * 1%); }
-
 
 /* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
 project-console:where(.dpad-motif-x, .dpad-motif-y) {
     --dp-motif-opacity: 0.8;
     --dp-motif-spread: 0.6;
 
-    /* To use your first 1-3% experiment for the rims, set these two instead. They are very faint.
-       --dp-motif-rim1-opacity: 0.03;
-       --dp-motif-rim2-opacity: 0.02; */
     --dp-motif-rim1-opacity: 0.06; /* Yes, i like this value */
     --dp-motif-rim1-width: 2px; /* used to be 1.5, but i like 2 better */
     --dp-motif-rim2-opacity: 0.3; /* seems to be the inner GLOW ONLY, nice 'n subtle at 3% aka 0.3 */
@@ -107,17 +101,11 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
     --dp-motif-delay: 500ms; /*used to be: 0.7 might be, better but so is 500ms/600ms really pushing the discoverability rate? */
     --dp-motif-reveal: 1000ms; /* used to be 900ms, but i like 1000 too. */
     --dp-motif-fade: 1250ms; /* used to be 450ms */
-
     --dp-motif-spill-opacity: 0.4; /* used to be 0 */
     --dp-motif-inner-spill: 3.33; /* used to be 3 */
-
-
-    /* Light shape. Joined = the arms overlap the band by 0.4, so no hairline seam shows between them. */
     --dp-motif-break: -0.4;
-    --dp-motif-clip: 50%;
-    /* Where the gaps between the buttons end, in percent of the D-pad box. Derived from your geometry.
-       Used by dpad-motif-short. Positive reach-extra = the light runs a little further out. */
-    --dp-motif-reach-extra: 0.4;
+    --dp-motif-clip: 50%; /* I'm genuinely not seeing what this changes? no matter if i put it at 0 or 100% ?? */
+    --dp-motif-reach-extra: 0.4; /* 4px lowkey cool too */
     --dp-motif-mouth: min(50, calc((2 * var(--dp-reach, 40) - var(--dp-gap-out, 3) - 2 * var(--dp-cut, 8)) / 1.4142 + var(--dp-motif-reach-extra)));
 }
 
