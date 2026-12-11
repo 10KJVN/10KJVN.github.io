@@ -1,0 +1,135 @@
+---
+/**
+    * DEV ONLY. Shows the X and Y motifs on finishes B and C.
+    * Each finish has four small previews (the left panel of a real console, cropped) and one full console.
+    * Delete this file, console-dpad-motif.css and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    *
+    * Previews are real, working consoles, just cropped, so hover them like the real thing.
+    * Rest the cursor on the dark housing or the gaps between the buttons, and wait.
+    * The crop assumes a viewport of 1024px or wider, which is when the console uses its three-column layout.
+    */
+import ProjectConsole from "../ProjectConsole.astro";
+import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
+import "./console-finishes.css";
+import "./console-dpad.css";
+import "./console-dpad-motif.css";
+
+interface Finish {
+    id: "B" | "C";
+    name: string;
+    cls: string;
+    scheme: "light" | "dark";
+}
+
+interface Variant {
+    label: string;
+    cls: string;
+}
+
+const FINISHES: Finish[] = [
+    { id: "B", name: "Pearl Silver", cls: "finish finish-b", scheme: "light" },
+    { id: "C", name: "Liquid Chrome", cls: "finish finish-c", scheme: "dark" },
+];
+
+// Your hand-tuned geometry, defined in console-dpad.css.
+const GEOMETRY: string = "dpad-defined";
+
+// Identity x lighting. Each is just classes, so you can mix them freely on any console.
+const VARIANTS: Variant[] = [
+    { label: "Gen X · X · behind the buttons", cls: `${GEOMETRY} dpad-motif-x` },
+    { label: "Gen X · X · + inner spill", cls: `${GEOMETRY} dpad-motif-x dpad-spill` },
+    { label: "Y2K · Y · behind the buttons", cls: `${GEOMETRY} dpad-motif-y` },
+    { label: "Y2K · Y · + inner spill", cls: `${GEOMETRY} dpad-motif-y dpad-spill` },
+];
+
+// The two full consoles use this. Edit this line to try another identity, e.g. "dpad-motif-y dpad-spill".
+const FULL_IDENTITY: string = "dpad-motif-x";
+
+interface Sample {
+    thumbnail: string;
+    video: string;
+    engine: string;
+    status: "ongoing" | "on-hold" | "completed";
+    heroNavigation: { left?: string; right?: string; up?: string; down?: string };
+}
+
+// PLACEHOLDER slugs: all four directions are active, so every button is a real one.
+const SAMPLE: Sample = {
+    thumbnail: "/images/thumbnails/octo-radialThumb.png",
+    video: "/videos/firstspark/first-light-720p.mp4",
+    engine: "Unity",
+    status: "ongoing",
+    heroNavigation: { left: "operation-starfall", right: "octodrone", up: "operation-starfall",  },
+};
+
+const navigation: ResolvedNav = await resolveHeroNav(SAMPLE.heroNavigation, "/dev/media-prototype");
+---
+
+<section class="mx-auto mt-16 max-w-[1440px] px-8 pb-24">
+    <h2 class="label">D-pad X / Y motif</h2>
+    <p class="mt-2 text-sm text-muted">
+        Rest the cursor on the dark housing or the gaps between the buttons, and wait about a second.
+        Hovering a button does nothing.
+        B always shows the light theme and C the dark one, whatever the site toggle says.
+    </p>
+
+    {FINISHES.map((finish: Finish) => (
+            <div class={`stage stage--${finish.scheme}`}>
+                <p class="label stage__title">{finish.id} · {finish.name} · {finish.scheme} theme</p>
+
+                <div class="peeks">
+                    {VARIANTS.map((variant: Variant) => (
+                            <figure class="peek">
+                                <figcaption class="label peek__label">{finish.id} · {variant.label}</figcaption>
+                                <div class="peek__window">
+                                    <div class="peek__console">
+                                        <ProjectConsole
+                                                class={`${finish.cls} ${variant.cls}`}
+                                                thumbnail={SAMPLE.thumbnail}
+                                                engine={SAMPLE.engine}
+                                                status={SAMPLE.status}
+                                                navigation={navigation}
+                                                alt="Motif preview"
+                                        />
+                                    </div>
+                                </div>
+                            </figure>
+                    ))}
+                </div>
+
+                <p class="label stage__label">{finish.id} · full console · class "{`${finish.cls} ${GEOMETRY} ${FULL_IDENTITY}`}"</p>
+                <ProjectConsole
+                        class={`${finish.cls} ${GEOMETRY} ${FULL_IDENTITY}`}
+                        thumbnail={SAMPLE.thumbnail}
+                        video={SAMPLE.video}
+                        engine={SAMPLE.engine}
+                        status={SAMPLE.status}
+                        navigation={navigation}
+                        alt="Motif full console"
+                />
+            </div>
+    ))}
+</section>
+
+<style>
+    /* A stage paints its own theme background and forces its colour scheme, like in the earlier compare pages. */
+    .stage {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+    }
+    .stage--light { color-scheme: light; }
+    .stage--dark { color-scheme: dark; }
+    .stage__title { margin-bottom: 1.5rem; }
+    .stage__label { margin: 2rem 0 0.75rem; }
+
+    /* Four previews per row. Each window is 300px wide and shows the left panel of a 1440px console.
+       Window height 300px: raise it to see more of the left panel, lower it to crop tighter. */
+    .peeks { display: grid; grid-template-columns: repeat(auto-fit, 300px); gap: 1rem; justify-content: start; }
+    .peek { margin: 0; }
+    .peek__label { display: block; margin-bottom: 0.5rem; max-width: 300px; }
+    .peek__window { width: 300px; height: 300px; overflow: hidden; border: 1px solid var(--color-border); }
+    .peek__console { width: 1440px; }
+</style>

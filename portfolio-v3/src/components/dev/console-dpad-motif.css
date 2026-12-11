@@ -1,0 +1,196 @@
+/* ============================================================================================
+   D-PAD X / Y MOTIF (dev only).
+   Imported by src/components/dev/MotifCompare.astro and nothing else, so no production page loads it.
+   Delete this file together with src/components/dev/ when the experiment is over.
+
+   HOW TO USE
+   Add classes next to the finish and geometry classes on a <ProjectConsole class="...">:
+       dpad-motif-x    Gen X Soft Club: a green X
+       dpad-motif-y    Y2K Futurism: a cyan Y (the lower-right arm is left out)
+       dpad-spill      optional: also lets a little light bleed onto the inside edges of the buttons
+   Example: class="finish finish-c dpad-defined dpad-motif-x dpad-spill"
+   The symbol and lighting work with any D-pad. dpad-spill needs dpad-subtle or dpad-defined.
+   Your D-pad geometry (console-dpad.css) is not touched. The symbol width is derived from --dp-gap-out.
+
+   HOW IT BEHAVES
+   Nothing happens when the cursor enters the housing.
+   After --dp-motif-delay the symbol and the rims fade in over --dp-motif-reveal.
+   Then the two rims pulse in opposite phase. Leaving fades everything out over --dp-motif-fade.
+   The cursor must rest on the dark housing or the gaps. Hovering a button never triggers it.
+   Touch screens and prefers-reduced-motion: no hover reveal on touch, no pulse with reduced motion.
+
+   THE KNOBS (defaults are further down, you can override any of them in your own class)
+   Identity
+     --dp-motif-color          the light colour. X default #b9d94b (Acid Fluorescent), Y default #5fd9e8.
+   The symbol
+     --dp-motif-opacity        brightness of the lit X or Y once revealed. 0.03 = barely there, 0.8 = safe, 1 = full.
+     --dp-motif-spread         how much wider the light is than the gap, so it tints the button rims. 0 = exactly the gap, 0.6 = safe, 2 = clearly under the rims.
+   Rim 1 (crisp thin ring inside the housing edge)
+     --dp-motif-rim1-opacity   peak opacity. 0.03 = your first experiment, 0.16 = safe, 0.4 = bright.
+     --dp-motif-rim1-width     ring thickness. 1px to 2.5px.
+   Rim 2 (soft halo, inside and around the housing)
+     --dp-motif-rim2-opacity   peak opacity. 0.02 = your first experiment, 0.10 = safe, 0.3 = bright.
+     --dp-motif-halo-blur      how far the halo spreads. 12px = tight, 22px = safe, 40px = wide.
+     --dp-motif-halo-spread    extra size of the outer halo. 0 to 6px.
+   Pulse
+     --dp-motif-pulse          depth of the swing. 0 = steady, 0.5 = safe (each rim swings between 50% and 100% of its peak), 0.9 = strong.
+     --dp-motif-pulse-duration time for one swing. 1.6s = lively, 2.4s = safe, 4s = slow.
+   Timing
+     --dp-motif-delay          how long the cursor must rest before anything happens. 500ms to 1000ms.
+     --dp-motif-reveal         how long the fade-in takes. 600ms to 1400ms.
+     --dp-motif-fade           how long the fade-out takes after the cursor leaves.
+   Inner spill (needs the dpad-spill class to be on)
+     --dp-motif-spill-opacity  strength of the glow on the inside edges of the buttons. 0 = off, 0.14 = safe, 0.35 = strong.
+     --dp-motif-inner-spill    how far it reaches into each button, in percent of the D-pad box. 3 = your 3%, 1 to 6 is a sensible range.
+   ============================================================================================ */
+
+
+/* Registered so the pulse can be animated smoothly. 0 and 1 are the two ends of the swing. */
+@property --dp-p {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+@keyframes dp-motif-pulse {
+    from { --dp-p: 0; }
+    to { --dp-p: 1; }
+}
+
+
+/* ---- Identities ---- */
+project-console.dpad-motif-x { --dp-motif-color: #b9d94b; }
+
+project-console.dpad-motif-y {
+    --dp-motif-color: #5fd9e8;
+    /* Colours from the concept board, to try instead (the light Y on pale metal and the deep blue one):
+       --dp-motif-color: #7fd4ff; // Pale Metal
+       --dp-motif-color: #0a4be0; // Deep Blue */
+}
+
+/*Default was at 0.14*/
+project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; }
+
+
+/* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
+project-console:where(.dpad-motif-x, .dpad-motif-y) {
+    --dp-motif-opacity: 0.8;
+    --dp-motif-spread: 0.6;
+
+    /* To use your first 1-3% experiment for the rims, set these two instead. They are very faint.
+       --dp-motif-rim1-opacity: 0.03;
+       --dp-motif-rim2-opacity: 0.02; */
+    --dp-motif-rim1-opacity: 0.06; /* Yes, i like this value */
+    --dp-motif-rim1-width: 2px; /* used to be 1.5, but i like 2 better */
+    --dp-motif-rim2-opacity: 0.3; /* seems to be the inner GLOW ONLY, nice 'n subtle at 3% aka 0.3 */
+    --dp-motif-halo-blur: 24px; /* used to be 22, but i like Power-Of-Two values & 16 is nice too more subtle. */
+    --dp-motif-halo-spread: 1.4px; /* used to be 2 */
+
+    --dp-motif-pulse: 0.5; /* 0.6 ~ 0.8 is nice too, but defeats the 'calm' vibes */
+    --dp-motif-pulse-duration: 2.5s; /* 2 is a nice value too */
+
+    --dp-motif-delay: 500ms; /*used to be: 0.7 might be, better but so is 500ms/600ms really pushing the discoverability rate? */
+    --dp-motif-reveal: 1000ms; /* used to be 900ms, but i like 1000 too. */
+    --dp-motif-fade: 1250ms; /* used to be 450ms */
+
+    --dp-motif-spill-opacity: 0.4; /* used to be 0 */
+    --dp-motif-inner-spill: 3.33; /* used to be 3 */
+}
+
+
+/* ---- Buttons that are switched off are still buttons. Resting on one must not light the symbol. ---- */
+/*project-console:is(.dpad-motif-x, .dpad-motif-y) .pad--off { pointer-events: auto; cursor: default; }*/
+/* I commented it out because this is the most likely discovery of the feature, if my prediction and assumption is right. Less obscure way to find out about it i think */
+
+
+/* ---- The symbol: four arms of light behind the buttons.
+        Each arm is one gradient stripe drawn in one quarter of the housing, so the Y can simply leave one out.
+        The stripe half-width is --w, taken from your gap setting. Only the gaps (and the translucent rims) show. ---- */
+project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well {
+    --w: calc(var(--dp-gap-out, 3) + var(--dp-motif-spread));
+}
+
+project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dp-motif-fade) ease;
+
+    --l-ul: linear-gradient(45deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 0 0 / 50% 50% no-repeat;
+    --l-ur: linear-gradient(135deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 100% 0 / 50% 50% no-repeat;
+    --l-ll: linear-gradient(135deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 0 100% / 50% 50% no-repeat;
+    --l-lr: linear-gradient(45deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 100% 100% / 50% 50% no-repeat;
+    background: var(--l-ul), var(--l-ur), var(--l-ll), var(--l-lr);
+}
+
+/* The Y: the same four arms, minus the lower-right one. Keep this rule below the one above. */
+project-console.dpad-motif-y .dpad__well::before { --l-lr: none; }
+
+
+/* ---- The rims: a thin ring inside the housing edge (Rim 1) and a soft halo inside and around it (Rim 2).
+        The pulse swings them in opposite phase: when Rim 1 is at its peak, Rim 2 is at its lowest. ---- */
+project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dp-motif-fade) ease;
+
+    --rim1: color-mix(in srgb, var(--dp-motif-color) calc(var(--dp-motif-rim1-opacity) * (1 - var(--dp-motif-pulse) * var(--dp-p)) * 100%), transparent);
+    --rim2: color-mix(in srgb, var(--dp-motif-color) calc(var(--dp-motif-rim2-opacity) * (1 - var(--dp-motif-pulse) * (1 - var(--dp-p))) * 100%), transparent);
+    box-shadow:
+            inset 0 0 0 var(--dp-motif-rim1-width) var(--rim1),
+            inset 0 0 var(--dp-motif-halo-blur) var(--rim2),
+            0 0 var(--dp-motif-halo-blur) var(--dp-motif-halo-spread) var(--rim2);
+}
+
+
+/* ---- Inner spill: light bleeding onto the inside edges of each button (only with dpad-spill).
+        Each button is a rotated copy of the "up" segment, so one pair of gradients covers all four.
+        The glow starts at the button's slanted edge and fades inward over --dp-motif-inner-spill. ---- */
+project-console:is(.dpad-motif-x, .dpad-motif-y) .pad::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dp-motif-fade) ease;
+
+    --sp: color-mix(in srgb, var(--dp-motif-color) calc(var(--dp-motif-spill-opacity) * 100%), transparent);
+    --edge: calc(50% + (var(--dp-gap, 3) + var(--dp-gap-out, 3)) / 4 * 1%);
+    --reach: calc(var(--edge) + var(--dp-motif-inner-spill) / 1.4142 * 1%);
+    background:
+            linear-gradient(315deg, var(--sp) var(--edge), transparent var(--reach)),
+            linear-gradient(45deg, var(--sp) var(--edge), transparent var(--reach));
+}
+
+
+/* ---- The reveal. Hover only, and only on devices that really hover.
+        .dpad__well:hover is true over the housing and the gaps, and false over a button,
+        because the buttons are siblings of the housing, not its children. ---- */
+@media (hover: hover) and (pointer: fine) {
+    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover {
+        /* The pulse starts once the reveal has finished. */
+        animation: dp-motif-pulse var(--dp-motif-pulse-duration) ease-in-out calc(var(--dp-motif-delay) + var(--dp-motif-reveal)) infinite alternate;
+    }
+
+    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover::before {
+        opacity: var(--dp-motif-opacity);
+        transition: opacity var(--dp-motif-reveal) ease var(--dp-motif-delay);
+    }
+
+    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover::after,
+    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover ~ .pad::after {
+        opacity: 1;
+        transition: opacity var(--dp-motif-reveal) ease var(--dp-motif-delay);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover { animation: none; }
+}
