@@ -34,13 +34,31 @@ const FINISHES: Finish[] = [
 // Your hand-tuned geometry, defined in console-dpad.css.
 const GEOMETRY: string = "dpad-defined";
 
-// Identity x lighting. Each is just classes, so you can mix them freely on any console.
-const VARIANTS: Variant[] = [
-    { label: "Gen X · X · behind the buttons", cls: `${GEOMETRY} dpad-motif-x` },
-    { label: "Gen X · X · + inner spill", cls: `${GEOMETRY} dpad-motif-x dpad-spill` },
-    { label: "Y2K · Y · behind the buttons", cls: `${GEOMETRY} dpad-motif-y` },
-    { label: "Y2K · Y · + inner spill", cls: `${GEOMETRY} dpad-motif-y dpad-spill` },
+interface Identity {
+    label: string;
+    cls: string;
+}
+
+const IDENTITIES: Identity[] = [
+    { label: "Gen X · X", cls: "dpad-motif-x" },
+    { label: "Y2K · Y", cls: "dpad-motif-y" },
 ];
+
+// Shape of the light: full length or short (only between the buttons), joined or broken (design 4A).
+const SHAPES: Variant[] = [
+    { label: "full · joined", cls: "" },
+    { label: "full · broken (4A)", cls: "dpad-motif-break" },
+    { label: "short · joined", cls: "dpad-motif-short" },
+    { label: "short · broken", cls: "dpad-motif-break dpad-motif-short" },
+];
+
+// Eight previews per finish: every identity with every shape. Each is just classes, so you can mix them freely on any console.
+const VARIANTS: Variant[] = IDENTITIES.flatMap((identity: Identity): Variant[] =>
+    SHAPES.map((shape: Variant): Variant => ({
+        label: `${identity.label} · ${shape.label}`,
+        cls: `${GEOMETRY} ${identity.cls} ${shape.cls}`.replace(/\s+/g, " ").trim(),
+    })),
+);
 
 // The two full consoles use this. Edit this line to try another identity, e.g. "dpad-motif-y dpad-spill".
 const FULL_IDENTITY: string = "dpad-motif-x";

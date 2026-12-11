@@ -25,6 +25,11 @@
    The symbol
      --dp-motif-opacity        brightness of the lit X or Y once revealed. 0.03 = barely there, 0.8 = safe, 1 = full.
      --dp-motif-spread         how much wider the light is than the gap, so it tints the button rims. 0 = exactly the gap, 0.6 = safe, 2 = clearly under the rims.
+
+     --dp-motif-break          the gap between the "\" arms and the "/" band. -0.4 = joined (safe), 3.5 = broken (design 4A), 6 = wide. The dpad-motif-break class sets it.
+     --dp-motif-clip           how far the light runs. 50% = to the housing edge, or the circle the dpad-motif-short class sets (only the gaps between the buttons).
+     --dp-motif-reach-extra    fine-tunes where dpad-motif-short stops. -2 = shorter, 0.4 = safe, 3 = further out.
+
    Rim 1 (crisp thin ring inside the housing edge)
      --dp-motif-rim1-opacity   peak opacity. 0.03 = your first experiment, 0.16 = safe, 0.4 = bright.
      --dp-motif-rim1-width     ring thickness. 1px to 2.5px.
@@ -72,6 +77,16 @@ project-console.dpad-motif-y {
 project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; }
 
 
+/* Variant "broken" (design 4A): the "/" band is one continuous line.
+   The "\" arms stop short of it, with a small break.
+   --dp-motif-break is the size of that break, in percent of the D-pad box. 2 = tight, 3.5 = safe, 6 = wide. */
+project-console.dpad-motif-break { --dp-motif-break: 3.5; }
+
+/* Variant "short": the light only runs between the buttons and stops at the mouth of the gaps,
+   instead of running on to the housing edge. */
+project-console.dpad-motif-short { --dp-motif-clip: calc(var(--dp-motif-mouth) * 1%); }
+
+
 /* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
 project-console:where(.dpad-motif-x, .dpad-motif-y) {
     --dp-motif-opacity: 0.8;
@@ -95,6 +110,15 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
 
     --dp-motif-spill-opacity: 0.4; /* used to be 0 */
     --dp-motif-inner-spill: 3.33; /* used to be 3 */
+
+
+    /* Light shape. Joined = the arms overlap the band by 0.4, so no hairline seam shows between them. */
+    --dp-motif-break: -0.4;
+    --dp-motif-clip: 50%;
+    /* Where the gaps between the buttons end, in percent of the D-pad box. Derived from your geometry.
+       Used by dpad-motif-short. Positive reach-extra = the light runs a little further out. */
+    --dp-motif-reach-extra: 0.4;
+    --dp-motif-mouth: min(50, calc((2 * var(--dp-reach, 40) - var(--dp-gap-out, 3) - 2 * var(--dp-cut, 8)) / 1.4142 + var(--dp-motif-reach-extra)));
 }
 
 
@@ -102,12 +126,13 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
 /*project-console:is(.dpad-motif-x, .dpad-motif-y) .pad--off { pointer-events: auto; cursor: default; }*/
 /* I commented it out because this is the most likely discovery of the feature, if my prediction and assumption is right. Less obscure way to find out about it i think */
 
-
-/* ---- The symbol: four arms of light behind the buttons.
-        Each arm is one gradient stripe drawn in one quarter of the housing, so the Y can simply leave one out.
-        The stripe half-width is --w, taken from your gap setting. Only the gaps (and the translucent rims) show. ---- */
+/* ---- The symbol: light behind the buttons, drawn in a frame turned 45 degrees.
+        In that frame the "/" line is a plain horizontal band and the "\" arms are plain vertical bars.
+        So the "/" line is ONE continuous band (X and Y alike) and each "\" arm is its own bar.
+        Only the gaps (and the translucent rims) show, because the buttons cover the rest. ---- */
 project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well {
-    --w: calc(var(--dp-gap-out, 3) + var(--dp-motif-spread));
+    /* Half the thickness of every bar, in percent of the D-pad box. Taken from your gap setting. */
+    --hw: calc((var(--dp-gap-out, 3) + var(--dp-motif-spread)) / 1.4142);
 }
 
 project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
@@ -118,17 +143,19 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
     pointer-events: none;
     opacity: 0;
     transition: opacity var(--dp-motif-fade) ease;
+    transform: rotate(-45deg);
+    /* Where the light stops: 50% = the housing edge, a smaller circle = only between the buttons. */
+    clip-path: circle(var(--dp-motif-clip) at 50% 50%);
 
-    --l-ul: linear-gradient(45deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 0 0 / 50% 50% no-repeat;
-    --l-ur: linear-gradient(135deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 100% 0 / 50% 50% no-repeat;
-    --l-ll: linear-gradient(135deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 0 100% / 50% 50% no-repeat;
-    --l-lr: linear-gradient(45deg, transparent calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% - var(--w) * 1%), var(--dp-motif-color) calc(50% + var(--w) * 1%), transparent calc(50% + var(--w) * 1%)) 100% 100% / 50% 50% no-repeat;
-    background: var(--l-ul), var(--l-ur), var(--l-ll), var(--l-lr);
+    --bar: linear-gradient(var(--dp-motif-color), var(--dp-motif-color));
+    --l-bar: var(--bar) 0 50% / 100% calc(var(--hw) * 2%) no-repeat;
+    --l-ul: var(--bar) 50% 0 / calc(var(--hw) * 2%) calc(50% - (var(--hw) + var(--dp-motif-break)) * 1%) no-repeat;
+    --l-lr: var(--bar) 50% 100% / calc(var(--hw) * 2%) calc(50% - (var(--hw) + var(--dp-motif-break)) * 1%) no-repeat;
+    background: var(--l-bar), var(--l-ul), var(--l-lr);
 }
 
-/* The Y: the same four arms, minus the lower-right one. Keep this rule below the one above. */
+/* The Y: the same bars minus the lower-right arm. The "/" band stays whole. Keep this rule below the one above. */
 project-console.dpad-motif-y .dpad__well::before { --l-lr: none; }
-
 
 /* ---- The rims: a thin ring inside the housing edge (Rim 1) and a soft halo inside and around it (Rim 2).
         The pulse swings them in opposite phase: when Rim 1 is at its peak, Rim 2 is at its lowest. ---- */
