@@ -201,8 +201,8 @@ project-console.dpad-ds {
     --dp-cut: 20; /* Top 2 edges. Used to be 16 */
     --ds-round: 0; /* 0, i like it sharp, but 6 is the rounded edge fallback for me */
     --ds-shoulder: 0;
-    --ds-rim-w: 1.25;
-    --ds-groove-w: 0.8; /* used to be 1, but still doesn't feel right as of rn. */
+    --ds-rim-w: 1;
+    --ds-groove-w: 0.4; /* 0 for no groove (Wii), or 0.4 for Winamp/PS2 styled grooves! */
     --ds-bevel-w: 1.6;
     --ds-gloss: 0.14;
     --ds-sheen: 0.15;
@@ -220,7 +220,6 @@ project-console.dpad-ds {
             color-mix(in srgb, var(--color-muted) 35%, white),     /* Soft airy drop-bevel */
             color-mix(in srgb, var(--color-surface) 80%, black)    /* Deep recessed shadow */
     );
-
 }
 
 /* ---- B. Clean futuristic: the same shape with fewer layers, flatter and quieter. ---- */
