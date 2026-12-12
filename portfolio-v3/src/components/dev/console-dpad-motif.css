@@ -89,6 +89,10 @@ project-console.dpad-motif-short { --dp-motif-reach-mix: 0; }
 project-console.dpad-motif-hybrid { --dp-motif-reach-mix: 0.5; }
 project-console.dpad-motif-full { --dp-motif-reach-mix: 1; }
 
+/* ---- Tip shape: flat (Y2K sharp) vs. smooth (Gen X Soft Club curved). Flat is default. ---- */
+project-console.dpad-motif-flat   { --dp-motif-tip-round: 0px; }
+project-console.dpad-motif-smooth { --dp-motif-tip-round: 50%; }
+
 /* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
 project-console:where(.dpad-motif-x, .dpad-motif-y) {
     --dp-motif-opacity: 0.8;
@@ -121,6 +125,8 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
     /* The circle the light is cut to. Normally leave this alone and use reach-mix.
        To override everything, set a fixed size here, such as 50% (the housing edge) or 30%. */
     --dp-motif-clip: calc(var(--dp-motif-mouth) * 1%);
+
+    --dp-motif-tip-round: 0%; /* 0px (or %) = flat Y2K cut, 50% = curved Soft Club arc */
 }
 
 
@@ -149,7 +155,7 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
     /* Where the light stops: 50% = the housing edge, a smaller circle = only between the buttons. */
     /*clip-path: circle(var(--dp-motif-clip) at 50% 50%);*/
     --dp-motif-inset: calc(50% - var(--dp-motif-clip));
-    clip-path: inset(var(--dp-motif-inset));
+    clip-path: inset(calc(50% - var(--dp-motif-clip)) round var(--dp-motif-tip-round));
 
     --bar: linear-gradient(var(--dp-motif-color), var(--dp-motif-color));
     --l-bar: var(--bar) 0 50% / 100% calc(var(--hw) * 2%) no-repeat;
