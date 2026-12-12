@@ -207,8 +207,20 @@ project-console.dpad-ds {
     --ds-gloss: 0.14;
     --ds-sheen: 0.15;
 
-    --ds-rim-hi: #5c6b68; /* Cool Granite */
-    --ds-rim-lo: #0d1211; /* Deep Charcoal */
+    /*--ds-rim-hi: #5c6b68; !* Cool Granite *!*/
+    /*--ds-rim-lo: #0d1211; !* Deep Charcoal *!*/
+
+    /* Matches your cool slate-blue/granite dark theme & crisp Wii/Soft Club light theme */
+    --ds-rim-hi: light-dark(
+            color-mix(in srgb, var(--color-surface) 85%, white),   /* Crisp pearl highlight */
+            color-mix(in srgb, var(--color-muted) 45%, #1b2523)    /* Muted granite-slate edge */
+    );
+
+    --ds-rim-lo: light-dark(
+            color-mix(in srgb, var(--color-muted) 35%, white),     /* Soft airy drop-bevel */
+            color-mix(in srgb, var(--color-surface) 80%, black)    /* Deep recessed shadow */
+    );
+
 }
 
 /* ---- B. Clean futuristic: the same shape with fewer layers, flatter and quieter. ---- */
