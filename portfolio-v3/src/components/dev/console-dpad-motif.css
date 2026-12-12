@@ -64,7 +64,7 @@
 
 
 /* ---- Identities ---- */
-project-console.dpad-motif-x { --dp-motif-color: #D83131; }
+project-console.dpad-motif-x { --dp-motif-color: #FF002B; }
 /*
 * Y2K futurism
 * Hyper-Cherry - #FF002B <- My favorite / #E60026
@@ -80,9 +80,13 @@ project-console.dpad-motif-y {
 
 project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; } /*Default was at 0.14*/
 
-project-console.dpad-motif-break { --dp-motif-break: 1.5; } /* matches with the dp-rim width */
+project-console.dpad-motif-break { --dp-motif-break: 1.4; } /* use 1.4 to match with the dp-rim width, but break is no longer preffered. */
 
-project-console.dpad-motif-short { --dp-motif-clip: calc(var(--dp-motif-mouth) * 1%); }
+/* How far the light runs. Short is the default, so these only change it.
+   They set --dp-motif-reach-mix: 0 = short (stops at the mouth of the gaps), 0.5 = hybrid, 1 = full (to the housing edge). */
+project-console.dpad-motif-short { --dp-motif-reach-mix: 0; }
+project-console.dpad-motif-hybrid { --dp-motif-reach-mix: 0.5; }
+project-console.dpad-motif-full { --dp-motif-reach-mix: 1; }
 
 /* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
 project-console:where(.dpad-motif-x, .dpad-motif-y) {
@@ -104,9 +108,18 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
     --dp-motif-spill-opacity: 0.4; /* used to be 0 */
     --dp-motif-inner-spill: 3.33; /* used to be 3 */
     --dp-motif-break: -0.4;
-    --dp-motif-clip: 50%; /* I'm genuinely not seeing what this changes? no matter if i put it at 0 or 100% ?? */
-    --dp-motif-reach-extra: 0.4; /* 4px lowkey cool too */
-    --dp-motif-mouth: min(50, calc((2 * var(--dp-reach, 40) - var(--dp-gap-out, 3) - 2 * var(--dp-cut, 8)) / 1.4142 + var(--dp-motif-reach-extra)));
+
+    /* How far the light runs: 0 = short (default), 0.5 = hybrid, 1 = full. The dpad-motif-short / -hybrid / -full classes set it.
+       Any value between works, for example 0.25 for a little past the mouth. */
+    --dp-motif-reach-mix: 0;
+    --dp-motif-reach-extra: 0.4; /* 4px lowkey cool too. Added on top of the mix, in percent of the D-pad box. */
+    /* Where the gaps between the buttons end. Derived from the geometry, in percent of the D-pad box. */
+    --dp-motif-mouth-base: calc((2 * var(--dp-reach, 40) - var(--dp-gap-out, 3) - 2 * var(--dp-cut, 8)) / 1.4142);
+    /* The mouth, plus the mix of the way to the housing edge (50), plus the extra. Never past the housing edge. */
+    --dp-motif-mouth: min(50, calc(var(--dp-motif-mouth-base) + (50 - var(--dp-motif-mouth-base)) * var(--dp-motif-reach-mix) + var(--dp-motif-reach-extra)));
+    /* The circle the light is cut to. Normally leave this alone and use reach-mix.
+       To override everything, set a fixed size here, such as 50% (the housing edge) or 30%. */
+    --dp-motif-clip: calc(var(--dp-motif-mouth) * 1%);
 }
 
 

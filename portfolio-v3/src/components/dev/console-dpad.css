@@ -117,3 +117,217 @@ project-console:is(.dpad-subtle, .dpad-defined) a.pad::before {
     pointer-events: none;
     background: linear-gradient(180deg, rgb(255 255 255 / var(--dp-rim-light)), transparent 50%);
 }
+
+
+
+/* ============================================================================================
+   D-PAD BUTTON REDESIGN (dev only): four separate, sculpted buttons inspired by the DualSense.
+   Everything below is NEW. The dpad-subtle and dpad-defined blocks above are untouched, so you can still compare.
+
+   HOW TO USE
+   Put one shape class on a <ProjectConsole class="...">, optionally plus the material class:
+       dpad-ds      A. DualSense-inspired: chrome rim, dark groove, raised bevel, glossy plate
+       dpad-clean   B. Clean futuristic: the same shape, a thin rim, no groove, a subtle bevel
+       dpad-pale    C. DualSense material study. Add it NEXT TO dpad-ds or dpad-clean:
+                    milky grey faces, silver rims, a darker recessed arrow
+   Example: class="finish finish-c dpad-ds dpad-pale dpad-motif-x"
+   The X / Y motif classes keep working unchanged.
+
+   THE SHAPE
+   Each button is a "home plate": a narrow tip pointing at the centre of the D-pad, slanted sides that follow
+   the X-shaped gap, a shoulder, then straight sides and soft outer corners.
+   It is drawn once as an "up" button and rotated for the other three, like before.
+   All sizes are percentages of the D-pad box. Plain numbers, no units.
+   Four numbers you already know, with the same meaning:
+     --dp-gap        width of the X opening at the centre.
+     --dp-gap-out    width of the X opening at the shoulders.
+     --dp-tip        half width of the flat tip. 0 = needle point.
+     --dp-reach      how far the outer edge is from the centre. 40 = safe, above 44 touches the housing.
+   --dp-cut works differently here, it sets the BODY WIDTH:
+     body half width = --dp-reach - --dp-gap-out - --dp-cut
+     So a bigger --dp-cut = narrower buttons. 16 gives a half width of 17 (buttons about as wide as tall).
+     The X / Y motif derives where its light ends from the same numbers, so "short" always stops at the shoulders.
+   New:
+     --ds-round      how soft the two outer corners are. 0 = sharp, 6 = safe, 10 = very round.
+     --ds-shoulder   how soft the shoulder is, where the slanted side meets the straight side. 0 = sharp, 3 = safe, 6 = very soft.
+     Keep --dp-cut larger than --ds-round + --ds-shoulder, or the straight sides vanish and the shape breaks.
+
+   DEPTH, BEVEL AND EDGES (thickness, 1 = about 1.8px at the normal D-pad size)
+     --ds-rim-w      outer rim, the chrome ring. 0.8 = hairline, 1.3 = safe, 2 = bold.
+     --ds-groove-w   dark groove between the rim and the raised part. 0 = none, 1 = safe, 1.6 = deep.
+     --ds-bevel-w    raised edge ring around the plate. 0.7 = subtle, 1.6 = safe, 2.4 = chunky.
+
+   LIGHT
+     --ds-gloss        shine on the plate. 0 = none, 0.14 = safe, 0.35 = very glossy.
+     --ds-sheen        soft diagonal highlight across the plate. 0 = none, 0.10 = safe.
+     --ds-light-angle  where the light comes from. 180deg = the top, 135deg = the top right.
+     --ds-sheen-angle  direction of the sheen. 125deg = safe.
+
+   MATERIAL (colours)
+     --ds-rim-hi / --ds-rim-lo       the rim, lit side and shaded side. They follow the finish chrome by default.
+     --ds-rim-opacity                1 = solid rim. Lower it to let the motif light show through the rim.
+     --ds-groove-c                   the groove.
+     --ds-bevel-hi / --ds-bevel-lo   the raised edge ring, lit side and shaded side.
+     --ds-face-hi / -mid / -lo       the plate, top to bottom.
+     --ds-arrow, --ds-arrow-shadow   arrow colour, and a light edge under it (the pale material uses it to look engraved).
+     --ds-arrow-y                    arrow position from the top of the button. 26% = safe.
+   ============================================================================================ */
+
+/* ---- Material defaults. :where() keeps them at zero specificity, so any class of yours overrides them. ---- */
+project-console:where(.dpad-ds, .dpad-clean) {
+    --ds-body: calc(var(--dp-reach) - var(--dp-gap-out) - var(--dp-cut));
+    --ds-rim-hi: var(--fin-c-hi, #cfe3e8);
+    --ds-rim-lo: var(--fin-c-lo, #3d4e53);
+    --ds-rim-opacity: 1;
+    --ds-groove-c: #05070d;
+    --ds-bevel-hi: #4b5679;
+    --ds-bevel-lo: #151a2d;
+    --ds-face-hi: #2d3658;
+    --ds-face-mid: #1b2137;
+    --ds-face-lo: #0e1122;
+    --ds-arrow: #e6eaf4;
+    --ds-arrow-shadow: transparent;
+    --ds-light-angle: 180deg;
+    --ds-sheen-angle: 125deg;
+    --ds-arrow-y: 26%;
+}
+
+/* ---- A. DualSense-inspired: more layers, more depth. ---- */
+project-console.dpad-ds {
+    --dp-gap: 6;
+    --dp-gap-out: 7;
+    --dp-tip: 0.8; /* sharp, but slightly rounded tip */
+    --dp-reach: 42;
+    --dp-cut: 20; /* Top 2 edges. Used to be 16 */
+    --ds-round: 0; /* 0, i like it sharp, but 6 is the rounded edge fallback for me */
+    --ds-shoulder: 0;
+    --ds-rim-w: 1.25;
+    --ds-groove-w: 0.8; /* used to be 1, but still doesn't feel right as of rn. */
+    --ds-bevel-w: 1.6;
+    --ds-gloss: 0.14;
+    --ds-sheen: 0.15;
+
+    --ds-rim-hi: #5c6b68; /* Cool Granite */
+    --ds-rim-lo: #0d1211; /* Deep Charcoal */
+}
+
+/* ---- B. Clean futuristic: the same shape with fewer layers, flatter and quieter. ---- */
+project-console.dpad-clean {
+    --dp-gap: 6;
+    --dp-gap-out: 7;
+    --dp-tip: 0.8;
+    --dp-reach: 40;
+    --dp-cut: 16;
+    --ds-round: 6;
+    --ds-shoulder: 3;
+    --ds-rim-w: 1;
+    --ds-groove-w: 0;
+    --ds-bevel-w: 0.7;
+    --ds-gloss: 0.06;
+    --ds-sheen: 0.04;
+    --ds-bevel-hi: #3a4366;
+    --ds-bevel-lo: #1a2038;
+}
+
+/* ---- C. DualSense material study: only colours and shine, so it works on top of A or B. ---- */
+project-console.dpad-pale {
+    --ds-rim-hi: #f6f9fa;
+    --ds-rim-lo: #98a5aa;
+    --ds-groove-c: #3a4044;
+    --ds-bevel-hi: #ffffff;
+    --ds-bevel-lo: #cdd3d6;
+    --ds-face-hi: #e3e7e9;
+    --ds-face-mid: #cfd5d8;
+    --ds-face-lo: #b8c0c4;
+    --ds-arrow: #59646a;
+    --ds-arrow-shadow: rgb(255 255 255 / 0.7);
+    --ds-gloss: 0.45;
+    --ds-sheen: 0.35;
+}
+
+
+/* ---- Shared construction. You normally don't need to edit anything below this line. ---- */
+
+/* Each layer is the same polygon pulled in by its own thickness --t.
+   Layers: the rim (.pad, t = 0), the groove (.pad__face), the raised bevel (::before), the plate (::after). */
+project-console:is(.dpad-ds, .dpad-clean) .pad { --t: 0; }
+project-console:is(.dpad-ds, .dpad-clean) .pad__face { --t: var(--ds-rim-w); }
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::before { --t: calc(var(--ds-rim-w) + var(--ds-groove-w)); }
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::after { --t: calc(var(--ds-rim-w) + var(--ds-groove-w) + var(--ds-bevel-w)); }
+
+/* The outline: tip, slanted side, shoulder, straight side, then a four-point soft corner on each outer corner.
+   x = 50% + u, y = 50% - v, where u goes right and v goes up from the centre of the box. */
+project-console:is(.dpad-ds, .dpad-clean) .pad,
+project-console:is(.dpad-ds, .dpad-clean) .pad__face,
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::before,
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::after {
+    --R: calc(var(--dp-reach) - var(--t));
+    --C0: calc(var(--dp-gap) + var(--t) * 1.4142);
+    --C1: calc(var(--dp-gap-out) + var(--t) * 1.4142);
+    --A: var(--dp-tip);
+    --W: calc(var(--ds-body) - var(--t));
+    --RO: max(0.01, calc(var(--ds-round) - var(--t)));
+    --SS: var(--ds-shoulder);
+    clip-path: polygon(
+            calc(50% - var(--A) * 1%) calc(50% - (var(--A) + var(--C0)) * 1%),
+            calc(50% + var(--A) * 1%) calc(50% - (var(--A) + var(--C0)) * 1%),
+            calc(50% + (var(--W) - 0.7071 * var(--SS)) * 1%) calc(50% - (var(--W) + var(--C1) - 0.7071 * var(--SS)) * 1%),
+            calc(50% + var(--W) * 1%) calc(50% - (var(--W) + var(--C1) + var(--SS)) * 1%),
+            calc(50% + var(--W) * 1%) calc(50% - (var(--R) - var(--RO)) * 1%),
+            calc(50% + (var(--W) - 0.134 * var(--RO)) * 1%) calc(50% - (var(--R) - 0.5 * var(--RO)) * 1%),
+            calc(50% + (var(--W) - 0.5 * var(--RO)) * 1%) calc(50% - (var(--R) - 0.134 * var(--RO)) * 1%),
+            calc(50% + (var(--W) - var(--RO)) * 1%) calc(50% - var(--R) * 1%),
+            calc(50% - (var(--W) - var(--RO)) * 1%) calc(50% - var(--R) * 1%),
+            calc(50% - (var(--W) - 0.5 * var(--RO)) * 1%) calc(50% - (var(--R) - 0.134 * var(--RO)) * 1%),
+            calc(50% - (var(--W) - 0.134 * var(--RO)) * 1%) calc(50% - (var(--R) - 0.5 * var(--RO)) * 1%),
+            calc(50% - var(--W) * 1%) calc(50% - (var(--R) - var(--RO)) * 1%),
+            calc(50% - var(--W) * 1%) calc(50% - (var(--W) + var(--C1) + var(--SS)) * 1%),
+            calc(50% - (var(--W) - 0.7071 * var(--SS)) * 1%) calc(50% - (var(--W) + var(--C1) - 0.7071 * var(--SS)) * 1%)
+    ) !important;
+}
+
+/* The button turns by --turn, as before. Every gradient below is turned back by the same amount,
+   so the light comes from the same side (--ds-light-angle) on all four buttons. */
+project-console:is(.dpad-ds, .dpad-clean) .pad {
+    transform: rotate(var(--turn));
+    color: var(--ds-arrow);
+    background: linear-gradient(
+            calc(var(--ds-light-angle) - var(--turn)),
+            color-mix(in srgb, var(--ds-rim-hi) calc(var(--ds-rim-opacity) * 100%), transparent),
+            color-mix(in srgb, var(--ds-rim-lo) calc(var(--ds-rim-opacity) * 100%), transparent)
+    );
+}
+
+project-console:is(.dpad-ds, .dpad-clean) .pad__face { background: var(--ds-groove-c); }
+
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::before,
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* The raised edge ring: lit on the light side, shaded on the other. */
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::before {
+    background: linear-gradient(calc(var(--ds-light-angle) - var(--turn)), var(--ds-bevel-hi), var(--ds-bevel-lo));
+}
+
+/* The plate: base gradient, a glossy band on the lit edge, and a soft diagonal sheen. */
+project-console:is(.dpad-ds, .dpad-clean) .pad__face::after {
+    background:
+            linear-gradient(calc(var(--ds-sheen-angle) - var(--turn)), rgb(255 255 255 / var(--ds-sheen)) 0%, transparent 45%),
+            linear-gradient(calc(var(--ds-light-angle) - var(--turn)), rgb(255 255 255 / var(--ds-gloss)) 0%, rgb(255 255 255 / calc(var(--ds-gloss) * 0.25)) 36%, transparent 38%),
+            linear-gradient(calc(var(--ds-light-angle) - var(--turn)), var(--ds-face-hi), var(--ds-face-mid) 55%, var(--ds-face-lo));
+}
+
+/* The button is rotated now, so the arrow must not rotate a second time. */
+project-console:is(.dpad-ds, .dpad-clean) .pad__arrow { transform: none; }
+project-console:is(.dpad-ds, .dpad-clean) .pad__arrow svg {
+    top: var(--ds-arrow-y);
+    filter: drop-shadow(0 0.6px 0 var(--ds-arrow-shadow));
+}
+
+/* A button that is switched off: the same shape, flat and dim. */
+project-console:is(.dpad-ds, .dpad-clean) .pad.pad--off { background: rgb(190 205 240 / 0.12); }
+project-console:is(.dpad-ds, .dpad-clean) .pad--off .pad__face::before { background: #131830; }
+project-console:is(.dpad-ds, .dpad-clean) .pad--off .pad__face::after { background: #0e1226; }

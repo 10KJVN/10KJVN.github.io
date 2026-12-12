@@ -10,6 +10,7 @@ import ProjectConsole from "../../components/ProjectConsole.astro";
 import FinishCompare from "../../components/dev/FinishCompare.astro";
 import DpadCompare from "../../components/dev/DpadCompare.astro";
 import MotifCompare from "../../components/dev/MotifCompare.astro";
+import ButtonCompare from "../../components/dev/ButtonCompare.astro";
 import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
 
 export function getStaticPaths() {
@@ -102,5 +103,6 @@ const consoleNavs: ResolvedNav[] = await Promise.all(
     <!--</div>-->
     <!--<DpadCompare />-->
     <!--<FinishCompare />-->
-    <MotifCompare />
+    <!--<MotifCompare />-->
+    <ButtonCompare />
 </Layout>

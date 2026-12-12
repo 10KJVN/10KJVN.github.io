@@ -1,0 +1,139 @@
+---
+/**
+    * DEV ONLY. Compares the D-pad button designs on the Liquid Chrome finish, with the X and Y motifs.
+    * Five button designs x two motifs = ten small previews, plus one full console.
+    * The previews are real, working consoles, just cropped to the left panel. Hover the dark housing and wait.
+    * Delete this file and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    * The crop assumes a viewport of 1024px or wider.
+    */
+import ProjectConsole from "../ProjectConsole.astro";
+import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
+import "./console-finishes.css";
+import "./console-dpad.css";
+import "./console-dpad-motif.css";
+
+interface Variant {
+    label: string;
+    cls: string;
+}
+
+const FINISH: string = "finish finish-c";
+
+const BUTTONS: Variant[] = [
+    { label: "Original (your Defined X)", cls: "dpad-defined" },
+    { label: "A · DualSense-inspired", cls: "dpad-ds" },
+    { label: "B · Clean futuristic", cls: "dpad-clean" },
+    { label: "C · DualSense material, on A", cls: "dpad-ds dpad-pale" },
+    { label: "C · DualSense material, on B", cls: "dpad-clean dpad-pale" },
+];
+
+// Short is the default reach now. To change it everywhere, add "dpad-motif-hybrid" or "dpad-motif-full" to these classes.
+const MOTIFS: Variant[] = [
+    { label: "X motif", cls: "dpad-motif-x" },
+    { label: "Y motif", cls: "dpad-motif-y" },
+];
+
+// Reach comparison, on the button design chosen in FULL_BUTTONS.
+const REACHES: Variant[] = [
+    { label: "Short (default)", cls: "dpad-motif-short" },
+    { label: "Hybrid", cls: "dpad-motif-hybrid" },
+    { label: "Full", cls: "dpad-motif-full" },
+];
+
+// The full console at the bottom.
+const FULL_BUTTONS: string = "dpad-ds";
+const FULL_MOTIF: string = "dpad-motif-x";
+
+// PLACEHOLDER slugs: all four directions are active, so every button is a real one.
+const heroNavigation = { left: "operation-starfall", right: "octodrone", up: "operation-starfall", down: "octodrone" };
+const navigation: ResolvedNav = await resolveHeroNav(heroNavigation, "/dev/media-prototype");
+const THUMBNAIL: string = "/images/thumbnails/octo-radialThumb.png";
+const VIDEO: string = "/videos/firstspark/first-light-720p.mp4";
+---
+
+<section class="mx-auto mt-16 max-w-[1440px] px-8 pb-24">
+    <h2 class="label">D-pad button designs</h2>
+    <p class="mt-2 text-sm text-muted">
+        All previews use the Liquid Chrome finish.
+        Rest the cursor on the dark housing or a gap between the buttons, and wait for the motif.
+    </p>
+
+    <div class="stage">
+        {MOTIFS.map((motif: Variant) => (
+                <div>
+                    <p class="label stage__title">{motif.label}</p>
+                    <div class="peeks">
+                        {BUTTONS.map((button: Variant) => (
+                                <figure class="peek">
+                                    <figcaption class="label peek__label">{button.label}</figcaption>
+                                    <div class="peek__window">
+                                        <div class="peek__console">
+                                            <ProjectConsole
+                                                    class={`${FINISH} ${button.cls} ${motif.cls}`}
+                                                    thumbnail={THUMBNAIL}
+                                                    engine="Unity"
+                                                    status="ongoing"
+                                                    navigation={navigation}
+                                                    alt="Button design preview"
+                                            />
+                                        </div>
+                                    </div>
+                                </figure>
+                        ))}
+                    </div>
+                </div>
+        ))}
+
+        <p class="label stage__title">Reach · short, hybrid and full, on the "{FULL_BUTTONS}" buttons</p>
+        <div class="peeks">
+            {MOTIFS.flatMap((motif: Variant) => REACHES.map((reach: Variant) => (
+                    <figure class="peek">
+                        <figcaption class="label peek__label">{motif.label} · {reach.label}</figcaption>
+                        <div class="peek__window">
+                            <div class="peek__console">
+                                <ProjectConsole
+                                        class={`${FINISH} ${FULL_BUTTONS} ${motif.cls} ${reach.cls}`}
+                                        thumbnail={THUMBNAIL}
+                                        engine="Unity"
+                                        status="ongoing"
+                                        navigation={navigation}
+                                        alt="Reach preview"
+                                />
+                            </div>
+                        </div>
+                    </figure>
+            )))}
+        </div>
+
+        <p class="label stage__title">Full console · class "{`${FINISH} ${FULL_BUTTONS} ${FULL_MOTIF}`}"</p>
+        <ProjectConsole
+                class={`${FINISH} ${FULL_BUTTONS} ${FULL_MOTIF}`}
+                thumbnail={THUMBNAIL}
+                video={VIDEO}
+                engine="Unity"
+                status="ongoing"
+                navigation={navigation}
+                alt="Button design full console"
+        />
+    </div>
+</section>
+
+<style>
+    /* The stage forces the dark theme, like the earlier compare pages. */
+    .stage {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+        color-scheme: dark;
+    }
+    .stage__title { margin: 2rem 0 0.75rem; }
+
+    /* Each window is 300px wide and shows the left panel of a 1440px console. Window height 300px: raise it to see more. */
+    .peeks { display: grid; grid-template-columns: repeat(auto-fit, 300px); gap: 1rem; justify-content: start; }
+    .peek { margin: 0; }
+    .peek__label { display: block; margin-bottom: 0.5rem; max-width: 300px; }
+    .peek__window { width: 300px; height: 300px; overflow: hidden; border: 1px solid var(--color-border); }
+    .peek__console { width: 1440px; }
+</style>
