@@ -179,6 +179,7 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
     --l-ul: var(--bar) 50% 0 / calc(var(--hw) * 2%) calc(50% - (var(--hw) + var(--dp-motif-break)) * 1%) no-repeat;
     --l-lr: var(--bar) 50% 100% / calc(var(--hw) * 2%) calc(50% - (var(--hw) + var(--dp-motif-break)) * 1%) no-repeat;
     background: var(--l-bar), var(--l-ul), var(--l-lr);
+    will-change: opacity; /* gives the beam its own layer from the start, so it isn't swapped for a sharper copy mid-fade */
 }
 
 /* The Y: the same bars minus the lower-right arm. The "/" band stays whole. Keep this rule below the one above. */
