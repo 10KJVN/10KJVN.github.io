@@ -147,7 +147,9 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
     transition: opacity var(--dp-motif-fade) ease;
     transform: rotate(-45deg);
     /* Where the light stops: 50% = the housing edge, a smaller circle = only between the buttons. */
-    clip-path: circle(var(--dp-motif-clip) at 50% 50%);
+    /*clip-path: circle(var(--dp-motif-clip) at 50% 50%);*/
+    --dp-motif-inset: calc(50% - var(--dp-motif-clip));
+    clip-path: inset(var(--dp-motif-inset));
 
     --bar: linear-gradient(var(--dp-motif-color), var(--dp-motif-color));
     --l-bar: var(--bar) 0 50% / 100% calc(var(--hw) * 2%) no-repeat;
