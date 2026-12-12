@@ -44,15 +44,14 @@ const IDENTITIES: Identity[] = [
     { label: "Y2K · Y", cls: "dpad-motif-y" },
 ];
 
-// Shape of the light: full length or short (only between the buttons), joined or broken (design 4A).
+// How far the light runs. Short is the default, so it needs no class.
 const SHAPES: Variant[] = [
-    { label: "full · joined", cls: "" },
-    { label: "full · broken (4A)", cls: "dpad-motif-break" },
-    { label: "short · joined", cls: "dpad-motif-short" },
-    { label: "short · broken", cls: "dpad-motif-break dpad-motif-short" },
+    { label: "short (default)", cls: "" },
+    { label: "hybrid", cls: "dpad-motif-hybrid" },
+    { label: "full", cls: "dpad-motif-full" },
 ];
 
-// Eight previews per finish: every identity with every shape. Each is just classes, so you can mix them freely on any console.
+// Eight previews per finish", change it to "Six previews per finish: every identity with every reach.
 const VARIANTS: Variant[] = IDENTITIES.flatMap((identity: Identity): Variant[] =>
     SHAPES.map((shape: Variant): Variant => ({
         label: `${identity.label} · ${shape.label}`,

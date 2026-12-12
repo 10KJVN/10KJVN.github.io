@@ -27,10 +27,10 @@ const BUTTONS: Variant[] = [
     { label: "C · DualSense material, on B", cls: "dpad-clean dpad-pale" },
 ];
 
-// Short is the default reach now. To change it everywhere, add "dpad-motif-hybrid" or "dpad-motif-full" to these classes.
+// The two identities: a symbol, a color and a tip shape each. Both on Finish C.
 const MOTIFS: Variant[] = [
-    { label: "X motif", cls: "dpad-motif-x" },
-    { label: "Y motif", cls: "dpad-motif-y" },
+    { label: "Dark · X · Hyper-Cherry · Flat", cls: "dpad-motif-x dpad-motif-flat" },
+    { label: "Light · Y · Medium Turquoise · Smooth", cls: "dpad-motif-y dpad-motif-smooth" },
 ];
 
 // Reach comparison, on the button design chosen in FULL_BUTTONS.
@@ -42,7 +42,7 @@ const REACHES: Variant[] = [
 
 // The full console at the bottom.
 const FULL_BUTTONS: string = "dpad-ds";
-const FULL_MOTIF: string = "dpad-motif-x";
+const FULL_MOTIF: string = "dpad-motif-x dpad-motif-flat";
 
 // PLACEHOLDER slugs: all four directions are active, so every button is a real one.
 const heroNavigation = { left: "operation-starfall", right: "octodrone", up: "operation-starfall", down: "octodrone" };
