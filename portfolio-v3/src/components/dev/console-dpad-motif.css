@@ -72,10 +72,11 @@ project-console.dpad-motif-x { --dp-motif-color: #FF002B; }
 */
 
 project-console.dpad-motif-y {
-    --dp-motif-color: #5fd9e8;
+    --dp-motif-color: #5FD9E8FF;
     /* Colours from the concept board, to try instead (the light Y on pale metal and the deep blue one):
        --dp-motif-color: #7fd4ff; // Pale Metal
-       --dp-motif-color: #0a4be0; // Deep Blue */
+       --dp-motif-color: #0a4be0; // Deep Blue
+       --dp-motif-color: #5FD9E8FF // Medium Turquoise */
 }
 
 project-console.dpad-spill { --dp-motif-spill-opacity: 0.25; } /*Default was at 0.14*/
