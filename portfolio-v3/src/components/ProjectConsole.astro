@@ -836,6 +836,9 @@ const STATUS_LABEL: Record<Status, string> = {
 
         private async play(): Promise<void> {
             if (!this.video) return;
+            // A video that arrived with a page transition failed to load in the parsed page (see Layout.astro).
+            // This runs while the console connects, before the layout's after-swap retry, so retry here first.
+            if (this.video.error) this.video.load();
             try {
                 await this.video.play();
             } catch {

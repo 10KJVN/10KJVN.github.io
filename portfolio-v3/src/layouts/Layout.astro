@@ -57,6 +57,17 @@ const mainWidth = {
 		</script>
 
 		<noscript><style>[data-theme-toggle] { display: none; }</style></noscript>
+		<script>
+			// Page transitions build the next page with DOMParser. A <video src> parsed there tries to load inside
+			// that inert document, fails with MEDIA_ERR_SRC_NOT_SUPPORTED, and the browser never retries once the
+			// element is moved into the live page, so it stays dead until a full reload. Restart those loads.
+			// (ProjectConsole retries its own video earlier, while it connects, so its autoplay still works.)
+			document.addEventListener("astro:after-swap", () => {
+				document.querySelectorAll<HTMLVideoElement>("video").forEach((video) => {
+					if (video.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) video.load();
+				});
+			});
+		</script>
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
