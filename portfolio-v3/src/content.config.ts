@@ -22,9 +22,11 @@ const cardFields = {
 
 // Project Information stats + quick links
 const infoFields = {
+    // Shown exactly as written. A year is full (2025) or abbreviated ('25); a range joins two with a dash:
+    //   2025 · "2023–2024" · "'25" · "'23 – '24"
     year: z.union([
         z.number().int(),
-        z.string().regex(/^\d{4}(?:\s*[-–—]\s*\d{4})?$/)
+        z.string().regex(/^(?:\d{4}|['’]\d{2})(?:\s*[-–—]\s*(?:\d{4}|['’]\d{2}))?$/)
     ]).optional(),
     duration: z.string().optional(),
     engine: z.string().optional(),
