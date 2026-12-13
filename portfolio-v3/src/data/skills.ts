@@ -87,7 +87,7 @@ export const toolbox: SkillGroup[] = [
         title: "Shader Languages",
         entries: [
             { name: "HLSL", duration: "4 months" },
-            { name: "GLSL", duration: "2 months" }
+            { name: "GLSL", duration: "1 month" }
         ],
     },
     {
@@ -95,7 +95,7 @@ export const toolbox: SkillGroup[] = [
         entries: [
             { name: "Git", icon: "/icons/Git.svg", duration: "5 years" },
             { name: "Rider", icon: "/icons/Rider.svg", duration: "4 years" },
-            { name: "Figma", icon: "/icons/Figma.svg", duration: "1 month" },
+            { name: "Figma", icon: "/icons/Figma.svg", duration: "2 months" },
         ],
     },
 ];
