@@ -15,7 +15,7 @@ interface LinkItem {
 interface Props {
     tags?: string[];
     links?: LinkItem[];
-    year?: number;
+    year?: number | string;
     maxTags?: number;
     class?: string;
 }
@@ -23,6 +23,10 @@ interface Props {
 const { tags = [], links = [], year, maxTags = 5, class: className = "" } = Astro.props;
 const shownTags: string[] = tags.slice(0, maxTags);
 const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undefined;
+
+const yearRange = typeof year === "string"
+    ? year.match(/^(\d{4})\s*([-–—])\s*(\d{4})$/)
+    : null;
 ---
 
 {show && (
@@ -38,13 +42,18 @@ const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undef
                     </div>
                 )}
 
-                <!-- Year: quiet on purpose, it is context rather than a control.
-                     The side borders turn it into its own small segment between the two groups. -->
-                {year !== undefined && (
-                        <p class="flex items-center lg:col-start-2 lg:self-stretch lg:border-x lg:border-border lg:px-6">
-                            <span class="sr-only"> Year </span>
-                            <time datetime={String(year)} class="year">{year}</time>
-                        </p>
+                {yearRange ? (
+                        <span class="year-range" aria-label={`${yearRange[1]} to ${yearRange[3]}`}>
+                            <time datetime={yearRange[1]} class="year">{yearRange[1]}</time>
+                            <span class="year-separator" aria-hidden="true">
+                                {yearRange[2]}
+                            </span>
+                            <time datetime={yearRange[3]} class="year">{yearRange[3]}</time>
+                        </span>
+                ) : typeof year === "number" ? (
+                        <time datetime={String(year)} class="year">{year}</time>
+                ) : (
+                        <span class="year">{year}</span>
                 )}
 
                 {links.length > 0 && (
@@ -61,16 +70,40 @@ const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undef
        Softer or brighter silver: edit the two dark values (#d5deec at the top, #9faec6 at the bottom).
        Bigger or smaller year: change font-size (1.25rem = 20px). */
     .year {
+        display: inline-block;
         font-family: var(--font-display);
-        font-size: 1.25rem;
+        font-size: 1.5rem;
         font-weight: 500;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
         color: light-dark(#475a75, #9faec6);
-        background: linear-gradient(180deg, light-dark(#5f7089, #d5deec), light-dark(#475a75, #9faec6));
+        background: linear-gradient(
+                180deg,
+                light-dark(#5f7089, #d5deec),
+                light-dark(#475a75, #9faec6)
+        );
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
+    }
+
+    .year-range {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.18em;
+        white-space: nowrap;
+    }
+
+    .year-separator {
+        position: relative;
+        top: -0.10em;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1;
+        color: light-dark(#64758d, #aebbd0);
+        opacity: 0.75;
     }
 </style>

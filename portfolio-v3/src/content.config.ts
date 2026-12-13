@@ -22,7 +22,10 @@ const cardFields = {
 
 // Project Information stats + quick links
 const infoFields = {
-    year: z.number().optional(),
+    year: z.union([
+        z.number().int(),
+        z.string().regex(/^\d{4}(?:\s*[-–—]\s*\d{4})?$/)
+    ]).optional(),
     duration: z.string().optional(),
     engine: z.string().optional(),
     language: z.string().optional(),
