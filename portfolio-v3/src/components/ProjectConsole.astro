@@ -47,6 +47,8 @@ interface Props {
     alt: string;
     /** Finished-gameplay video: a YouTube link or an .mp4 path. Empty = still only. */
     video?: string;
+    /** YouTube only: start position in seconds when the visitor presses play. MP4 ignores it. */
+    videoStart?: number;
     loop?: boolean;
     /** Free text from the front matter, e.g. "Unity". A comma means several engines. */
     engine?: string;
@@ -59,7 +61,7 @@ interface Props {
     class?: string;
 }
 
-const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
+const { thumbnail, alt, video = "", videoStart, loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
 
 // Same detection as HeroMedia.astro, so every component agrees on what counts as YouTube / MP4.
 const youtubeId: string | null =
@@ -229,7 +231,7 @@ const STATUS_LABEL: Record<Status, string> = {
 
                     {kind === "youtube" && youtubeId && (
                             <div class="panel" data-panel="video">
-                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
+                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} start={videoStart} />
                             </div>
                     )}
 

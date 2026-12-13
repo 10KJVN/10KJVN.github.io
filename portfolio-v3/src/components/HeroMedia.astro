@@ -15,11 +15,13 @@ interface Props {
     alt: string;
     /** Finished-gameplay video: a YouTube link or an .mp4 path. Empty = use the thumbnail. */
     video?: string;
+    /** YouTube only: start position in seconds when the visitor presses play. MP4 ignores it. */
+    videoStart?: number;
     size?: "bounded" | "full";
     class?: string;
 }
 
-const { thumbnail, alt, video = "", size = "bounded", class: className = "" } = Astro.props;
+const { thumbnail, alt, video = "", videoStart, size = "bounded", class: className = "" } = Astro.props;
 
 const youtubeId: string | null =
     video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
@@ -29,7 +31,7 @@ const clip = !youtubeId && /\.mp4$/i.test(video) ? await resolveVideo(video) : n
 <div class={`hero-media ${size === "full" ? "hero-media--full" : ""} ${className}`}>
     {youtubeId ? (
             <div class="hero-media__embed">
-                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
+                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} start={videoStart} />
             </div>
     ) : clip ? (
             <video

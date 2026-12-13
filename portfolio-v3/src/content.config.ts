@@ -56,6 +56,10 @@ const heroFields = {
     // Empty = the hero uses `thumbnail`.
     heroVideo: z.string().optional(),
 
+    // YouTube heroVideo only: where playback starts when the visitor presses play, in seconds.
+    // Empty = from the beginning. Ignored for .mp4 videos.
+    heroVideoStart: z.number().int().nonnegative().optional(),
+
     // "bounded" = height-capped (default). "full" = full content width, no height cap.
     // The media is never cropped, so "full" makes the hero taller.
     heroSize: z.enum(["bounded", "full"]).default("bounded"),
