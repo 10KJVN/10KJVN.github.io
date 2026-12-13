@@ -13,6 +13,11 @@ language: "GDScript, GDShader, GLSL"
 teamSize: "Solo"
 role: "Graphics Programmer"
 
+heroStatus: "completed"
+heroNavigation:
+    left: first-spark
+    down: urp
+
 links:
   - label: "GitHub Repo"
     url: "https://github.com/10KJVN/Godot-Terrain/tree/develop"
@@ -20,6 +25,17 @@ links:
     url: "https://10kjvn.itch.io/way2terrain"
   - label: "Technical PRs"
     url: "https://github.com/10KJVN/Godot-Terrain/pulls?q=is%3Apr+is%3Aclosed"
+
+about:
+  Way2Terrain was my solo entry for Acerola's Dirt Jam, a month-long graphics
+  and shader challenge. Using Godot 4.4's Compositor Effects, I developed a stylized procedural
+  terrain environment inspired by cloud rap's hazy visuals,
+  exploring custom shaders, lighting and post-processing.
+
+learned:
+    - "I learned why CPU and GPU data layouts must align."
+    - "Complex shader problems taught me to iterate and seek help."
+    - "I turned musical references into a cohesive visual direction."
 ---
 
 import Split from "../../components/Split.astro";
@@ -27,11 +43,6 @@ import Gallery from "../../components/Gallery.astro";
 import ComparisonSlider from "../../components/ComparisonSlider.astro";
 import Media from "../../components/Media.astro";
 import YoutubeEmbed from "../../components/YoutubeEmbed.astro";
-
-## Overview
-
-Acerola's `Dirt Jam` is a community event encouraging participants to explore graphics and shader programming.
-For this project, I started with the provided reference code and a list of suggested ideas to experiment with.
 
 ## Creative Direction
 
