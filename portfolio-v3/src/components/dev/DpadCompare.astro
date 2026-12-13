@@ -1,0 +1,101 @@
+---
+/**
+    * DEV ONLY. Finishes B and C, each shown with all three D-pad geometries (six consoles).
+    * Delete this file, console-dpad.css and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    *
+    * Every console uses the same SAMPLE content, so only the finish and the D-pad differ.
+    * Edit SAMPLE to try other states. Click Still on any console to check the still-image backlight.
+    */
+import ProjectConsole from "../ProjectConsole.astro";
+import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
+import "./console-finishes.css";
+import "./console-dpad.css";
+
+interface Finish {
+    id: "B" | "C";
+    name: string;
+    cls: string;
+    scheme: "light" | "dark";
+}
+
+interface Geometry {
+    name: string;
+    cls: string;
+}
+
+const FINISHES: Finish[] = [
+    { id: "B", name: "Pearl Silver", cls: "finish finish-b", scheme: "light" },
+    { id: "C", name: "Liquid Chrome", cls: "finish finish-c", scheme: "dark" },
+];
+
+const GEOMETRIES: Geometry[] = [
+    { name: "Existing D-pad", cls: "" },
+    { name: "Subtle X", cls: "dpad-subtle" },
+    { name: "Defined X", cls: "dpad-defined" },
+];
+
+interface Sample {
+    thumbnail: string;
+    video?: string;
+    engine?: string;
+    status?: "ongoing" | "on-hold" | "completed";
+    heroNavigation?: { left?: string; right?: string; up?: string; down?: string };
+}
+
+// PLACEHOLDER slugs: all four directions are active, so you can judge every button.
+const SAMPLE: Sample = {
+    thumbnail: "/images/thumbnails/octo-radialThumb.png",
+    video: "/videos/firstspark/first-light-720p.mp4",
+    engine: "Unity",
+    status: "ongoing",
+    heroNavigation: { left: "operation-starfall", right: "octodrone", up: "operation-starfall", down: "octodrone" },
+};
+
+const navigation: ResolvedNav = await resolveHeroNav(SAMPLE.heroNavigation, "/dev/media-prototype");
+---
+
+<section class="mx-auto mt-16 max-w-[1440px] px-8 pb-24">
+    <h2 class="label">Finish + D-pad comparison</h2>
+    <p class="mt-2 text-sm text-muted">
+        B always shows the light theme and C the dark one, whatever the site toggle says.
+        The media inside every display is untouched.
+    </p>
+
+    {FINISHES.map((finish: Finish) => (
+            <div class={`stage stage--${finish.scheme}`}>
+                <p class="label stage__title">{finish.id} · {finish.name} · {finish.scheme} theme</p>
+
+                {GEOMETRIES.map((geometry: Geometry) => (
+                        <div class="stage__row">
+                            <p class="label stage__label">{finish.id} + {geometry.name} · class "{`${finish.cls} ${geometry.cls}`.trim()}"</p>
+                            <ProjectConsole
+                                    class={`${finish.cls} ${geometry.cls}`.trim()}
+                                    thumbnail={SAMPLE.thumbnail}
+                                    video={SAMPLE.video}
+                                    engine={SAMPLE.engine}
+                                    status={SAMPLE.status}
+                                    navigation={navigation}
+                                    alt="Finish and D-pad comparison sample"
+                            />
+                        </div>
+                ))}
+            </div>
+    ))}
+</section>
+
+<style>
+    /* A stage paints its own theme background and forces its colour scheme, like in FinishCompare.
+       Space between the three consoles: 2.5rem. Tighter: 1.5rem. */
+    .stage {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+    }
+    .stage--light { color-scheme: light; }
+    .stage--dark { color-scheme: dark; }
+    .stage__title { margin-bottom: 1.5rem; }
+    .stage__row + .stage__row { margin-top: 2.5rem; }
+    .stage__label { margin-bottom: 0.75rem; }
+</style>

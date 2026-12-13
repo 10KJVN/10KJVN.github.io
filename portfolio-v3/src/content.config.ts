@@ -22,7 +22,10 @@ const cardFields = {
 
 // Project Information stats + quick links
 const infoFields = {
-    year: z.number().optional(),
+    year: z.union([
+        z.number().int(),
+        z.string().regex(/^\d{4}(?:\s*[-–—]\s*\d{4})?$/)
+    ]).optional(),
     duration: z.string().optional(),
     engine: z.string().optional(),
     language: z.string().optional(),
@@ -40,11 +43,69 @@ const infoFields = {
         .default([]),
 };
 
+// Hero + overview composition for project and feature pages.
+// All optional, so existing pages keep working without changes.
+const heroFields = {
+    // Which intro layout the page uses.
+    // Always set per page in the front matter, never inferred from slug or parent.
+    heroLayout: z.enum(["stacked", "stacked-left"]).default("stacked"),
+
+    // Finished-gameplay video for the hero (mp4 path or YouTube URL).
+    // Empty = the hero uses `thumbnail`.
+    heroVideo: z.string().optional(),
+
+    // "bounded" = height-capped (default). "full" = full content width, no height cap.
+    // The media is never cropped, so "full" makes the hero taller.
+    heroSize: z.enum(["bounded", "full"]).default("bounded"),
+
+    // "About this Project" block. Empty = the block is not rendered.
+    about: z.string().optional(),
+
+    // "What I Learned / TL;DR" bullets. Empty = the block is not rendered.
+    learned: z.array(z.string()).default([]),
+
+    // Explicit directional neighbors for the Project Console.
+    // Each value is the slug (file name) of a project OR a standalone feature.
+    // Never inferred from the homepage grid or from `order`.
+    // A missing direction means no link that way.
+    // Whether the target exists is checked by a build-time validator, not here.
+    heroNavigation: z
+        .object({
+            left: z.string().min(1).optional(),
+            right: z.string().min(1).optional(),
+            up: z.string().min(1).optional(),
+            down: z.string().min(1).optional(),
+        })
+        .strict()
+        .optional(),
+
+    // Project state. Missing = nothing is shown and nothing is inferred.
+    heroStatus: z.enum(["ongoing", "on-hold", "completed"]).optional(),
+
+    // Up to 2 logos beside the hero. `image` follows the same /public path convention as `thumbnail`.
+    // `alt` is required, so a logo is never unlabeled.
+    // A missing `type` stays missing. "other" is only used when written explicitly.
+    heroBranding: z
+        .array(
+            z
+                .object({
+                    image: z.string(),
+                    alt: z.string().min(1),
+                    label: z.string().optional(),
+                    type: z.enum(["project", "company", "studio", "school", "other"]).optional(),
+                })
+                .strict(),
+        )
+        .max(2)
+        .default([]),
+};
+
 const projects = defineCollection({
     loader: glob({ pattern: "**/*.mdx", base: "./src/content/projects" }),
     schema: z.object({
         ...cardFields,
         ...infoFields,
+        ...heroFields,
     }),
 });
 
@@ -54,6 +115,7 @@ const features = defineCollection({
     schema: z.object({
         ...cardFields,
         ...infoFields,
+        ...heroFields,
 
         externalUrl: z.string().url().optional(),
         projectSlug: z.string().optional(),

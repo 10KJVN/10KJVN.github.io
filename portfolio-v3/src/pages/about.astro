@@ -3,26 +3,15 @@ import Layout from "../layouts/Layout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import Timeline from "../components/Timeline.astro";
 import Skills from "../components/Skills.astro";
-import PhotoTrio from "../components/PhotoTrio.astro";
-import { skills } from "../data/skills";
+import { capabilities, toolbox } from "../data/skills";
+import Split from "../components/Split.astro";
+import Gallery from "../components/Gallery.astro";
+import Media from "../components/Media.astro";
+import Term from "../components/Term.astro";
 
-/*
- * The three images beside the intro. They are independent of the timeline: photos of me, work imagery,
- * or a mix. Order matters: [tall, wide, small].
- * Until a slot has a `src` it shows an "Image placeholder" frame. To fill one: put the file in
- * public/images/about/, add  src: "/images/about/<file>.jpg"  and write a real `alt`.
- * A `position` such as "center 20%" sets the focal point of the crop.
- */
-const aboutImages: [
-    { src?: string; alt: string; caption?: string; position?: string },
-    { src?: string; alt: string; caption?: string; position?: string },
-    { src?: string; alt: string; caption?: string; position?: string },
-] = [
-    { src: "/images/abtme.jpg", alt: "Portrait of me" }, // tall
-    { alt: "Me working on a project" }, // wide
-    { alt: "Work or project imagery" }, // small
-];
-
+// Yet to add 2 entries to 2026, the Dutch Game Week - Game Showcasing of Z0NE.
+// And Second Game Jam, with Japanese students from Kyushu university, over 3 days
+// Also maybe rename project labels to See Project, but i like explicitly stating their names better.
 const timeline = [
     {
         year: "2026",
@@ -40,10 +29,11 @@ const timeline = [
             {
                 title: "HKU",
                 description:
-                    "Applied last-minute after realizing I was dealing with serious imposter syndrome and didn't feel ready to job-hunt yet. Decided to start over with more passion and motivation, and shape my path on my own terms this time.",
+                    "Applied last-minute after realizing I was dealing with serious imposter syndrome and didn't feel ready to job-hunt yet. Decided to start over with more passion and motivation, and shape my path on my own terms this time around.",
+                link: { label: "First Spark", url: "/projects/first-spark" },
             },
             {
-                title: "First Game Jam — The Dirt Jam",
+                title: "Acerola's Dirt Jam",
                 description:
                     "After receiving feedback that my portfolio didn't show enough solo work to properly assess my individual capabilities, I took it as a personal challenge. I entered Acerola's Dirt Jam during the summer break, using the opportunity to explore terrain generation and graphics programming independently.",
                 link: { label: "Way2Terrain", url: "/projects/dirt-jam" },
@@ -51,14 +41,9 @@ const timeline = [
             {
                 title: "MBO Diploma",
                 description:
-                    "Passed after a resit — the first round of user testing didn't meet the exam criteria, so I ran more sessions and got proper footage. Somewhere in my 3rd year I'd started \"vibe coding,\" believing it would speed up production and teach me more. It did neither — I could put games together, but without real meaning, passion, or design intent behind them.",
-            },
-            {
-                title: "MBO Exams",
-                description:
-                    "Three companies pitched real assignments — Linx Interactive, Azerion, and the Dutch Navy. Got my preferred client.",
+                    "Graduated with my MBO-4 Diploma in Software Development. My final client assignment was Candy Dandy, a Match-3 game with an additional metacognitive gameplay layer developed for Azerion.",
                 link: { label: "Candy Dandy", url: "/projects/candy-dandy" },
-            },
+            }
         ],
     },
     {
@@ -67,13 +52,14 @@ const timeline = [
             {
                 title: "Veldboom Studios Internship",
                 description:
-                    "Focused on Game Mechanics and Architectural Visualization. Introduced SCRUM alongside a colleague at the same studio. Learned 3D scanning, Photoshop texturing, and did UI programming for a Shopify feature inside Unreal Engine.",
+                    "Focused on Game Mechanics and Digital Twins. I Introduced Scrum alongside a colleague. Learned 3D scanning, Photoshop texturing, and designed the UI for an v-commerce feature inside Unreal Engine.",
                 link: { label: "Shopify API", url: "/features/shopify-api" },
             },
             {
-                title: "Aspekt Internship — Loznica, Serbia",
+                title: "Aspekt Internship - Loznica, Serbia",
                 description:
-                    "My first internship abroad, working with Media Designers on an iteration of the Bee Project — a game raising awareness of bees' role in the ecosystem. Also freelancing and job-hunting on the side, while building cultural and social self-sufficiency.",
+                    "My first internship abroad, working with Graphic Designers on an early iteration of 'I Bee Xploring'. A game raising awareness of bees' role in the ecosystem. Building cultural and social self-sufficiency on the side." ,
+                links: [ { label: "Aspekt website", url: "https://www.aspektlo.com/" } ]
             },
         ],
     },
@@ -81,11 +67,11 @@ const timeline = [
         year: "2023",
         entries: [
             {
-                title: "Freelance Work — The Ensemble",
+                title: "Freelance Work @ Veldboom Studios",
                 description:
-                    "Referred by a friend, starting with a website, then game mechanics, and eventually a real client project called The Ensemble — worked on and off for about 2 years.",
+                    "Referred by a friend, starting with a website, then game mechanics, and eventually a Architectural Visualization project called The Ensemble. Worked with this studio on and off for about 2.5 years.",
                 links: [
-                    { label: "Project page", url: "/projects/the-ensemble" },
+                    { label: "The Ensemble", url: "/projects/the-ensemble" },
                     { label: "LinkedIn post", url: "https://lnkd.in/p/gtaNGvJG" },
                 ]
 
@@ -96,7 +82,7 @@ const timeline = [
                     "A hybrid learning environment where I truly honed my game development skills over the course of a year.",
                 links: [
                     { label: "Operation Starfall", url: "/projects/operation-starfall" },
-                    { label: "NeoN Origins", url: "https://www.neonorigins.com/" },
+                    { label: "URP", url: "/projects/urp" },
                 ]
             },
         ],
@@ -119,49 +105,168 @@ const timeline = [
                 description:
                     "Started as a Software Development course covering Python and basic web development. From the 2nd semester, students could specialize into Game Development or Fullstack Development.",
             },
-            {
-                title: "First Game — Pac-Man Clone",
-                description:
-                    "Built a barely-functional Pac-Man clone on Scratch in a day — no wall collision, but you could actually win or lose. Used it to enroll at Media College Amsterdam.",
-            },
         ],
     },
 ];
 ---
+
+<style>
+    /* Gold = first priority, silver = second.
+       Each colour is a light-dark(light, dark) pair, the same pattern as global.css.
+       To retune the light theme later, edit only the first colour in each pair.
+       The light values are a starting point and untested. */
+    .priority {
+        --medal-gold-hi: light-dark(#8A6620, #E3C77F);
+        --medal-gold-lo: light-dark(#6E5016, #B8934A);
+        --medal-silver-hi: light-dark(#5F7089, #D5DEEC);
+        --medal-silver-lo: light-dark(#475A75, #9FAEC6);
+    }
+
+    /* Size is the main hierarchy cue.
+       To make the gap between gold and silver bigger or smaller, change the two num-size values. */
+    .priority--gold {
+        --medal-hi: var(--medal-gold-hi);
+        --medal-lo: var(--medal-gold-lo);
+        --medal-num-size: 1.9rem;
+        --medal-name-size: 1.25rem;
+    }
+
+    .priority--silver {
+        --medal-hi: var(--medal-silver-hi);
+        --medal-lo: var(--medal-silver-lo);
+        --medal-num-size: 1.9rem;
+        --medal-name-size: 1.25rem;
+    }
+
+    /* The gradient is a soft top-to-bottom shift, not chrome.
+       The solid colour first is the fallback if text clipping isn't supported. */
+    .medal {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        font-family: var(--font-display);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--medal-lo);
+        background: linear-gradient(180deg, var(--medal-hi), var(--medal-lo));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .medal__num { font-size: var(--medal-num-size); }
+    .medal__dash,
+    .medal__name { font-size: var(--medal-name-size); }
+</style>
 
 <Layout
         title="About | Jahva's Portfolio"
         description="Who I am and how I got here."
         width="wide"
 >
-    <!-- A dedicated page, not an article: it uses the wide canvas (like the project pages) with its own gutters.
-         Three parts: who I am, how I got here, what I work with. -->
+     <!-- Three parts: who I am, how I got here, what I work with. -->
     <div class="mx-auto max-w-[1400px] px-6 py-14 md:px-10 md:py-20 lg:px-16">
 
-        <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-            <div>
-                <SectionHeader as="h1" title="About Me" />
-                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70 xl:text-xl xl:leading-relaxed">
+        <section>
+            <Split ratio="1:1" align="center">
+                <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70">
+                    <header class="space-y-3">
+                        <SectionHeader as="h1" title="Jahvairo Monkau" class="mb-0! pb-4" centered />
+                        <!-- Underbrow -->
+                        <p class="relative z-10 mx-auto w-fit rounded-full border border-chrome/50 bg-background/85 px-6 py-1.5 text-xs uppercase tracking-wide text-text sm:px-8 sm:text-sm sm:tracking-widest">
+                            Game Developer ❖ Technical Artist
+                        </p>
+                    </header>
                     <p>
-                        I'm a 21-year-old game developer from Amsterdam, The Netherlands.
+                        Wassup! I'm Jahvairo Monkau, a <span class="text-accent">21</span>-year-old Game Developer from Amsterdam, The Netherlands.
                     </p>
                     <p>
-                        At the core, I'm a generalist Game Developer with expertise in gameplay and UI programming - games are meant to be played first, which is why gameplay comes before graphics for me.
-                        That said, I'm working toward a specialization somewhere between Technical Artist and Graphics Programmer, drawn in by shaders and the visual side of rendering.
+                        A generalist by nature, I specialize in
+                        <Term tip="Technical Art: the bridge between art and code. Shaders, VFX, tools and pipelines.">Tech Art</Term>,
+                        working across gameplay &
+                        UI programming, and the technical side of visual presentation.
+                    </p>
+                    <p>
+                        At 11, I got into Roblox Studio wanting to become a 'Builder'.
+                        Someone who creates game worlds and environments.
+                        Eventually, I realized I could pursue that same interest through code.
                     </p>
                 </div>
-            </div>
+                <div>
+                    <Media src="/images/abtme.jpg" alt="Portrait of me" aspect="4:3" lightbox></Media>
+                </div>
+            </Split>
 
-            <PhotoTrio images={aboutImages} />
+            <Split ratio="1:1" align="center">
+                <div>
+                    <Gallery cols={2}>
+                        <Media
+                            src="/images/champloo.webp"
+                            alt="Favorite anime"
+                            caption="My favorite anime"
+                            aspect="5:7"
+                            lightbox
+                        >
+                        </Media>
+                        <Media
+                            src="/images/Nier.jpg"
+                            alt="Favorite game"
+                            caption="My favorite game"
+                            aspect="5:7"
+                            lightbox
+                        >
+                        </Media>
+                    </Gallery>
+                </div>
+                <div>
+                    <div class="max-w-xl space-y-4 text-lg leading-relaxed text-text/70">
+                        <h4><b>Why I Make Games</b></h4>
+
+                        <div class="priority priority--gold space-y-2">
+                            <h5 class="medal">
+                                <span class="medal__num">01</span>
+                                <span class="medal__dash" aria-hidden="true">//</span>
+                                <span class="medal__name">Gameplay ></span>
+                            </h5>
+                        </div>
+
+                        <p>
+                            I love building a mechanic,
+                            putting them into players' hands,
+                            and iterating until it feels right.
+                            Seeing people genuinely enjoy something I've built
+                            is one of the most rewarding feelings as a developer.
+                            That's the fuel that keeps me going!
+                        </p>
+
+                        <div class="priority priority--silver space-y-2">
+                            <h5 class="medal">
+                                <span class="medal__num">02</span>
+                                <span class="medal__dash" aria-hidden="true">//</span>
+                                <span class="medal__name">Graphics</span>
+                            </h5>
+                        </div>
+
+                        <p>
+                            I'm drawn to distinctive visual identities,
+                            unique art styles and the visual effects that make games memorable.
+                            I enjoy contributing to that side of games through shaders and VFX,
+                            while collaborating with the artists who bring those visuals to life.
+                        </p>
+                    </div>
+                </div>
+            </Split>
         </section>
 
         <section class="mt-16 border-t border-border-strong pt-12 md:mt-20">
-            <SectionHeader title="Skills" subtitle="What I work with, and for how long." />
-            <Skills skills={skills} />
+            <SectionHeader title="Skills"/>
+            <Skills capabilities={capabilities} toolbox={toolbox} />
         </section>
 
         <section class="mt-24 border-t border-border-strong pt-12 md:mt-28">
-            <SectionHeader title="My Story" class="!mb-10" />
+            <SectionHeader title="My Story" class="mb-10!" />
             <Timeline groups={timeline} />
         </section>
 
