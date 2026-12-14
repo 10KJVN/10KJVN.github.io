@@ -2,30 +2,26 @@
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import {getCollection} from "astro:content";
+import { getCollection } from "astro:content";
 import ProjectCard from "../components/ProjectCard.astro";
-import { resolveFeatureHref } from "../lib/resolveFeatureHref";
 import { isPublic } from "../lib/content";
 
 // isPublic: a preview project can never reach the homepage, even if its slug is added below.
-const allProjects = (await getCollection("projects", isPublic))
-    .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const publicProjects = await getCollection("projects", isPublic);
 
-// Left to right on the homepage. Independent of `order`, so the Projects page is unaffected.
+// The three homepage cards, left to right. The middle one is drawn wide.
+// Chosen here by slug, independent of `order`, so the Projects page is unaffected.
+// A slug that doesn't exist (or isn't public) is skipped.
 const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "the-kermis"];
-const featuredProjects = featuredSlugs.flatMap((slug) =>
-    allProjects.filter((project) => project.id === slug)
-);
+const featuredProjects = featuredSlugs
+    .map((slug) => publicProjects.find((project) => project.id === slug))
+    .filter((project) => project !== undefined);
 
 // Optional short card text for the homepage only. Key = project slug.
 // No entry (or an empty string) = the card shows the project's normal description.
 const homeDescriptions: Partial<Record<string, string>> = {
   // "dirt-jam": "Your short card description goes here.",
 };
-
-const extraProjects = allProjects
-    .filter((project) => !project.data.highlight)
-    .slice(0, 2);
 ---
 
 <Layout

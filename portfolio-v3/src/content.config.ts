@@ -2,7 +2,7 @@
  * Defines the structure and validation rules for portfolio content.
  *
  * Projects and features are loaded from MDX files and validated
- * against these schemas when Astro builds the site.c
+ * against these schemas when Astro builds the site.
  */
 
 import { defineCollection, z } from "astro:content";
@@ -62,10 +62,6 @@ const heroFields = {
     // YouTube heroVideo only: where playback starts when the visitor presses play, in seconds.
     // Empty = from the beginning. Ignored for .mp4 videos.
     heroVideoStart: z.number().int().nonnegative().optional(),
-
-    // "bounded" = height-capped (default). "full" = full content width, no height cap.
-    // The media is never cropped, so "full" makes the hero taller.
-    heroSize: z.enum(["bounded", "full"]).default("bounded"),
 
     // "About this Project" block. Empty = the block is not rendered.
     about: z.string().optional(),

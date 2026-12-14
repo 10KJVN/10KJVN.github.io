@@ -7,9 +7,11 @@ interface Props {
     /** Start time in seconds. 0 or omitted starts from the beginning. */
     start?: number;
     caption?: string;
+    /** Above the fold (the console hero): load the thumbnail right away instead of lazily. */
+    priority?: boolean;
 }
 
-const { id, title, start = 0, caption = "" } = Astro.props;
+const { id, title, start = 0, caption = "", priority = false } = Astro.props;
 
 const startAt: number = Math.max(0, Math.floor(start));
 const watchUrl: string = `https://www.youtube.com/watch?v=${id}${startAt > 0 ? `&t=${startAt}s` : ""}`;
@@ -30,7 +32,8 @@ const thumb: string = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
             <img
                     src={thumb}
                     alt=""
-                    loading="lazy"
+                    loading={priority ? "eager" : "lazy"}
+                    fetchpriority={priority ? "high" : undefined}
                     decoding="async"
                     width="1280"
                     height="720"

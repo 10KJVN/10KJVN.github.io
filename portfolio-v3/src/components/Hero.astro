@@ -46,7 +46,7 @@
     <!-- The caustics SVG has its own dark base. Screen blending drops that out so the panel's gradient shows
          through and only the light rays add brightness: the light variant's own colours in light (src/styles/light-theme.css), a distant blue glow in dark. -->
     <div class="chrome-edge relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12] flex items-start p-8">
-      <img loading="lazy" decoding="async" src="/images/caustics.svg" alt="" class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-90 dark:opacity-55 pointer-events-none" />
+      <img loading="eager" decoding="async" src="/images/caustics.svg" alt="" class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-90 dark:opacity-55 pointer-events-none" />
     </div>
 
   </div>
