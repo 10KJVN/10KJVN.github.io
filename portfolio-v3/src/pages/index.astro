@@ -12,7 +12,7 @@ const publicProjects = await getCollection("projects", isPublic);
 // The three homepage cards, left to right. The middle one is drawn wide.
 // Chosen here by slug, independent of `order`, so the Projects page is unaffected.
 // A slug that doesn't exist (or isn't public) is skipped.
-const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "the-kermis"];
+const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "first-spark"];
 const featuredProjects = featuredSlugs
     .map((slug) => publicProjects.find((project) => project.id === slug))
     .filter((project) => project !== undefined);

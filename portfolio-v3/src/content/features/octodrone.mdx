@@ -121,10 +121,11 @@ The attack state inherits from the existing `AttackState` and coordinates the an
             base.Attack();
             EnemyAI.TargetLookAt(stepToPlayer);
             EnemyAI.forceBody.onCollisionEvent.AddListener(OnLand);
+
             var moveDirection = movementForce.Direction;
             moveDirection.x = stepToPlayer.x;
             movementForce.Duration = attackForce.Duration * 2;
-            movmentForce.Direction = moveDirection;
+            movementForce.Direction = moveDirection;
 
             EnemyAI.forceBody.Add(attackForce, new CallbackConfig()
             {
