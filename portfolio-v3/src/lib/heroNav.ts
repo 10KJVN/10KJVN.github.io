@@ -1,7 +1,8 @@
 /**
  * Turns a page's `heroNavigation` (explicit directional slugs) into destinations the console can link to.
  *
- * Valid targets: published projects (/projects/<id>) and standalone features (/features/<id>).
+ * Valid targets: projects (/projects/<id>) and standalone features (/features/<id>) that are built in this build
+ * (see isInBuild in ./content.ts): a public page pointing at a preview page fails the production build.
  * "Standalone" means the same rule as src/pages/features/[slug].astro:
  * no externalUrl, and not (projectSlug + anchorId), because only those get a page of their own.
  *
@@ -10,7 +11,7 @@
  * A set direction that points nowhere valid throws, so a typo fails the build instead of shipping a dead button.
  */
 import { getCollection, type CollectionEntry } from "astro:content";
-import { isPublished } from "./content";
+import { isInBuild } from "./content";
 
 export type Direction = "left" | "right" | "up" | "down";
 
@@ -41,8 +42,8 @@ export async function resolveHeroNav(navigation: HeroNavigation, selfHref: strin
     const hasAny: boolean = DIRECTIONS.some((direction: Direction): boolean => navigation[direction] !== undefined);
     if (!hasAny) return result;
 
-    const projects: CollectionEntry<"projects">[] = await getCollection("projects", isPublished);
-    const features: CollectionEntry<"features">[] = await getCollection("features", isPublished);
+    const projects: CollectionEntry<"projects">[] = await getCollection("projects", isInBuild);
+    const features: CollectionEntry<"features">[] = await getCollection("features", isInBuild);
 
     const standalone: CollectionEntry<"features">[] = features.filter(
         (feature: CollectionEntry<"features">): boolean =>

@@ -30,7 +30,7 @@ interface Props {
 
 const { still, video = "", alt, loop = false, ratio, class: className = "" } = Astro.props;
 
-// Same detection as HeroMedia.astro, so both components agree on what counts as YouTube / MP4.
+// Same YouTube detection as ProjectConsole.astro.
 const youtubeId: string | null =
     video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
 const clip = !youtubeId && /\.mp4$/i.test(video) ? await resolveVideo(video) : null;

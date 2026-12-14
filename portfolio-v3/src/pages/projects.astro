@@ -1,29 +1,80 @@
 ---
+/**
+ * The Projects page: work grouped into sections. Which entry goes in which section, the order and the headings
+ * are all set in src/data/projectSections.ts. Visibility rules: src/lib/content.ts.
+ * In `npm run dev` a Work in Progress section at the bottom lists every preview entry; a production build has none.
+ */
 import Layout from "../layouts/Layout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import FilterBar from "../components/FilterBar.astro";
 import ProjectsGrid from "../components/ProjectsGrid.astro";
-import { getCollection } from "astro:content";
-import { isPublished } from "../lib/content";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { isPublic, isPreview } from "../lib/content";
+import { resolveFeatureHref } from "../lib/resolveFeatureHref";
+import { projectSections, workInProgress, type SectionItem } from "../data/projectSections";
 
-const allProjects = await getCollection("projects", isPublished);
+type Entry = CollectionEntry<"projects"> | CollectionEntry<"features">;
 
-const sorted = [...allProjects].sort(
-    (a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity)
-);
+interface Card {
+    title: string;
+    description: string;
+    image: string;
+    href: string;
+    tags: string[];
+    highlight: boolean;
+    preview: boolean;
+}
 
-const projects = sorted.map((entry) => ({
+const projects: CollectionEntry<"projects">[] = await getCollection("projects");
+const features: CollectionEntry<"features">[] = await getCollection("features");
+
+/** A section item -> its entry. A slug that doesn't exist fails the build, so a typo can't drop a card silently. */
+function lookup(item: SectionItem): Entry {
+    const entry: Entry | undefined = "project" in item
+        ? projects.find((project) => project.id === item.project)
+        : features.find((feature) => feature.id === item.feature);
+    if (!entry) {
+        const [kind, slug] = "project" in item ? ["project", item.project] : ["feature", item.feature];
+        throw new Error(`[projectSections] ${kind} "${slug}" does not exist (src/data/projectSections.ts).`);
+    }
+    return entry;
+}
+
+const toCard = (entry: Entry): Card => ({
     title: entry.data.title,
     description: entry.data.description,
     image: entry.data.thumbnail,
-    href: `/projects/${entry.id}`,
+    href: entry.collection === "projects" ? `/projects/${entry.id}` : resolveFeatureHref(entry as CollectionEntry<"features">),
     tags: entry.data.tags,
     highlight: entry.data.highlight,
-}));
+    preview: isPreview(entry),
+});
 
-// Order here = order of the filter pills. Every tag still shows on cards.
+// Public sections: preview entries are always left out here. Empty sections are dropped.
+const sections = projectSections
+    .map((section) => ({ ...section, cards: section.items.map(lookup).filter(isPublic).map(toCard) }))
+    .filter((section) => section.cards.length > 0);
+
+// Work in Progress: dev only. Every preview project, plus preview features that aren't part of a project
+// (a feature with a projectSlug shows up on that project's own page instead).
+const byOrder = (a: Entry, b: Entry): number => (a.data.order ?? Infinity) - (b.data.order ?? Infinity);
+const wipCards: Card[] = import.meta.env.DEV
+    ? [
+        ...projects.filter(isPreview),
+        ...features.filter((feature) => isPreview(feature) && !projects.some((project) => project.id === feature.data.projectSlug)),
+    ].sort(byOrder).map(toCard)
+    : [];
+
+// A public project in no section would vanish from this page: say so at build time.
+const listed = new Set(projectSections.flatMap((section) => section.items.map((item) => ("project" in item ? item.project : ""))));
+projects
+    .filter((project) => isPublic(project) && !listed.has(project.id))
+    .forEach((project) => console.warn(`[projectSections] public project "${project.id}" is in no section, so it is not on the Projects page.`));
+
+// Order here = order of the filter pills. Only tags that appear on a card on this page become pills.
 const FILTER_TAGS: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"];
-const allTags: string[] = FILTER_TAGS.filter((tag) => projects.some((p) => p.tags.includes(tag)));
+const shownCards: Card[] = [...sections.flatMap((section) => section.cards), ...wipCards];
+const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => card.tags.includes(tag)));
 ---
 
 <Layout
@@ -36,14 +87,28 @@ const allTags: string[] = FILTER_TAGS.filter((tag) => projects.some((p) => p.tag
 
             <FilterBar tags={allTags} />
 
-            <ProjectsGrid projects={projects} />
+            <!-- Gap between sections: space-y-16 = 4rem. Tighter: space-y-12. Looser: space-y-20. -->
+            <div class="space-y-16">
+                {sections.map((section, index) => (
+                        <section id={section.id} aria-labelledby={`${section.id}-title`} data-filter-section class="scroll-mt-24">
+                            <p class="label text-accent">{String(index + 1).padStart(2, "0")}</p>
+                            <h2 id={`${section.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">
+                                {section.title}
+                            </h2>
+                            <ProjectsGrid projects={section.cards} eager={index === 0 ? 3 : 0} cardHeading="h3" />
+                        </section>
+                ))}
+
+                {wipCards.length > 0 && (
+                        <section id={workInProgress.id} aria-labelledby={`${workInProgress.id}-title`} data-filter-section class="scroll-mt-24 border-t border-dashed border-border-strong pt-10">
+                            <p class="label">Dev only · not built for the public site</p>
+                            <h2 id={`${workInProgress.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">
+                                {workInProgress.title}
+                            </h2>
+                            <ProjectsGrid projects={wipCards} eager={0} cardHeading="h3" />
+                        </section>
+                )}
+            </div>
         </div>
     </section>
 </Layout>
-
-<!--<style>-->
-<!--    * {-->
-<!--        background-color: var(&#45;&#45;color-warm);-->
-<!--    }-->
-<!--</style>-->
-

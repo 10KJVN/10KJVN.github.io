@@ -24,9 +24,14 @@ const { tags = [], links = [], year, maxTags = 5, class: className = "" } = Astr
 const shownTags: string[] = tags.slice(0, maxTags);
 const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undefined;
 
-const yearRange = typeof year === "string"
-    ? year.match(/^(\d{4})\s*([-–—])\s*(\d{4})$/)
-    : null;
+// A year is full ("2025") or abbreviated ("'25"), and is shown exactly as written.
+// The machine-readable `datetime` always gets the full year ('25 -> 2025).
+const YEAR: string = String.raw`(\d{4}|['’]\d{2})`;
+const fullYear = (token: string): string => (token.length === 4 ? token : `20${token.slice(1)}`);
+
+const yearText: string = year === undefined ? "" : String(year).trim();
+const yearRange = yearText.match(new RegExp(`^${YEAR}\\s*([-–—])\\s*${YEAR}$`));
+const singleYear: string | null = new RegExp(`^${YEAR}$`).test(yearText) ? yearText : null;
 ---
 
 {show && (
@@ -43,15 +48,15 @@ const yearRange = typeof year === "string"
                 )}
 
                 {yearRange ? (
-                        <span class="year-range" aria-label={`${yearRange[1]} to ${yearRange[3]}`}>
-                            <time datetime={yearRange[1]} class="year">{yearRange[1]}</time>
+                        <span class="year-range" aria-label={`${fullYear(yearRange[1])} to ${fullYear(yearRange[3])}`}>
+                            <time datetime={fullYear(yearRange[1])} class="year">{yearRange[1]}</time>
                             <span class="year-separator" aria-hidden="true">
                                 {yearRange[2]}
                             </span>
-                            <time datetime={yearRange[3]} class="year">{yearRange[3]}</time>
+                            <time datetime={fullYear(yearRange[3])} class="year">{yearRange[3]}</time>
                         </span>
-                ) : typeof year === "number" ? (
-                        <time datetime={String(year)} class="year">{year}</time>
+                ) : singleYear ? (
+                        <time datetime={fullYear(singleYear)} class="year">{singleYear}</time>
                 ) : (
                         <span class="year">{year}</span>
                 )}
@@ -77,11 +82,11 @@ const yearRange = typeof year === "string"
         letter-spacing: 0.06em;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
-        color: light-dark(#475a75, #9faec6);
+        color: light-dark(#434c5b, #9faec6);
         background: linear-gradient(
                 180deg,
-                light-dark(#5f7089, #d5deec),
-                light-dark(#475a75, #9faec6)
+                light-dark(#69727f, #d5deec),
+                light-dark(#434c5b, #9faec6)
         );
         -webkit-background-clip: text;
         background-clip: text;
@@ -103,7 +108,7 @@ const yearRange = typeof year === "string"
         font-weight: 400;
         letter-spacing: 0;
         line-height: 1;
-        color: light-dark(#64758d, #aebbd0);
+        color: light-dark(#6a7280, #aebbd0);
         opacity: 0.75;
     }
 </style>

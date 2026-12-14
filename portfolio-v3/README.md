@@ -1,32 +1,32 @@
-# Astro Starter Kit: Basics
+# Portfolio V3
 
-```sh
-npm create astro@latest -- --template basics
-```
+Jahvairo Monkau's portfolio, built with Astro, Tailwind CSS v4 and MDX. Static site, deployed to GitHub Pages.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## 🗂️ Where things live
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── pages/          one file per route (index, about, projects, features, contact)
+│   ├── projects/   [slug].astro: one page per project MDX file
+│   ├── features/   [slug].astro: one page per standalone feature
+│   └── dev/        dev-only test pages (never built for the live site)
+├── content/        the case studies: projects/*.mdx and features/*.mdx
+├── content.config.ts   the front matter fields each MDX file can use (validated at build time)
+├── components/     reusable Astro components (ProjectConsole, Media, Carousel, ...)
+│   └── dev/        dev-only tools (Theme lab, console comparisons)
+├── layouts/        Layout.astro: the page shell (head, navbar, footer, theme)
+├── lib/            build-time helpers: visibility, links between pages, media lookup, the lightbox script
+├── data/           plain lists to edit: Projects page sections, nav links, skills
+├── styles/         global.css, light-theme.css, and console/ (the Project Console's finish and D-pad looks)
+└── config.ts       site-wide switches (see below)
+public/             images, videos, fonts, icons and documents, served as-is
+scripts/            optimize-media.mjs (see Media pipeline)
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Good starting points:
+- **Add a project:** a new `src/content/projects/<slug>.mdx`, then list it in `src/data/projectSections.ts`.
+- **Unfinished work:** `visibility: "preview"` in its front matter keeps it out of the live site (see `src/lib/content.ts`).
+- **Homepage cards:** `featuredSlugs` in `src/pages/index.astro`.
 
 ## 🧞 Commands
 
@@ -65,7 +65,3 @@ node scripts/optimize-media.mjs --only=images                  # skip video
 ```
 
 Run it after adding images or videos. Originals are never modified. GIFs with real transparency are skipped and stay GIFs. Videos load only when they come near the viewport; images use `<picture>` with WebP and a size hint (`sizes` prop on `Media`).
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

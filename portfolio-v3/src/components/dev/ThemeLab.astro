@@ -1,0 +1,143 @@
+---
+/**
+ * DEV ONLY. The floating "Theme lab" panel: switch the light-theme variant and the console's light housing
+ * while browsing the real site. Rendered by Layout.astro only when `import.meta.env.DEV`, so it is not in a build.
+ *
+ * The choice is kept in localStorage (dev:light-variant, dev:console-housing), separate from the visitor's
+ * "theme" key, and survives navigation and reloads. "Reset" goes back to the defaults in src/config.ts.
+ * The panel is persisted across page transitions, so it stays open while you navigate.
+ */
+import { siteConfig } from "../../config";
+
+interface Option {
+    value: string;
+    label: string;
+}
+
+const VARIANTS: Option[] = [
+    { value: "soft-club", label: "A · Soft Club Core" },
+    { value: "wii-mineral", label: "B · Wii Mineral" },
+    { value: "dream-pop", label: "C · Dream Pop Haze" },
+];
+
+const HOUSINGS: Option[] = [
+    { value: "wii-pearl", label: "A · Clean Wii Pearl" },
+    { value: "psp-grain", label: "B · PSP Grain / Pearl" },
+];
+
+const { variant, consoleHousing } = siteConfig.lightTheme;
+---
+
+<aside
+        class="theme-lab"
+        aria-label="Theme lab (development only)"
+        data-theme-lab
+        data-default-light-variant={variant}
+        data-default-console-housing={consoleHousing}
+        transition:persist="theme-lab"
+>
+    <details>
+        <summary>Theme lab <span class="theme-lab__tag">dev</span></summary>
+
+        <fieldset>
+            <legend>Light theme variant</legend>
+            {VARIANTS.map((option: Option) => (
+                    <label><input type="radio" name="lightVariant" value={option.value} /> {option.label}</label>
+            ))}
+        </fieldset>
+
+        <fieldset>
+            <legend>Console housing (light)</legend>
+            {HOUSINGS.map((option: Option) => (
+                    <label><input type="radio" name="consoleHousing" value={option.value} /> {option.label}</label>
+            ))}
+        </fieldset>
+
+        <p class="theme-lab__hint" data-theme-lab-dark-hint hidden>
+            The dark theme is on. These only change the light theme: switch with the sun/moon button.
+        </p>
+        <button type="button" class="theme-lab__reset" data-theme-lab-reset>Reset to config defaults</button>
+    </details>
+</aside>
+
+<script>
+    type Key = "lightVariant" | "consoleHousing";
+    const STORAGE: Record<Key, string> = { lightVariant: "dev:light-variant", consoleHousing: "dev:console-housing" };
+    const root: HTMLElement = document.documentElement;
+
+    const panel = (): HTMLElement | null => document.querySelector<HTMLElement>("[data-theme-lab]");
+
+    // Radios and hint follow whatever <html> currently says, so the panel is never out of step with the page.
+    const sync = (): void => {
+        const box = panel();
+        if (!box) return;
+        (Object.keys(STORAGE) as Key[]).forEach((key: Key): void => {
+            box.querySelectorAll<HTMLInputElement>(`input[name="${key}"]`).forEach((input: HTMLInputElement): void => {
+                input.checked = input.value === root.dataset[key];
+            });
+        });
+        const hint = box.querySelector<HTMLElement>("[data-theme-lab-dark-hint]");
+        if (hint) hint.hidden = root.dataset.theme !== "dark";
+    };
+
+    document.addEventListener("change", (event: Event): void => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.closest("[data-theme-lab]")) return;
+        const key = input.name as Key;
+        if (!(key in STORAGE)) return;
+        root.dataset[key] = input.value;
+        try { localStorage.setItem(STORAGE[key], input.value); } catch { /* storage blocked: lasts until the next page */ }
+    });
+
+    document.addEventListener("click", (event: MouseEvent): void => {
+        const button = (event.target as Element).closest("[data-theme-lab-reset]");
+        const box = panel();
+        if (!button || !box) return;
+        root.dataset.lightVariant = box.dataset.defaultLightVariant ?? "";
+        root.dataset.consoleHousing = box.dataset.defaultConsoleHousing ?? "";
+        (Object.values(STORAGE) as string[]).forEach((name: string): void => {
+            try { localStorage.removeItem(name); } catch { /* nothing stored */ }
+        });
+        sync();
+    });
+
+    // The theme toggle and page transitions both change <html>: keep the radios and the hint in step.
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-light-variant", "data-console-housing"] });
+    sync();
+    document.addEventListener("astro:page-load", sync);
+</script>
+
+<style>
+    /* Deliberately plain and theme-neutral, so it doesn't colour the comparison. Bottom-left, away from Back to top. */
+    .theme-lab {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        z-index: 60;
+        max-width: 17rem;
+        border: 1px solid rgb(128 128 128 / 0.45);
+        border-radius: 0.5rem;
+        background: rgb(24 26 32 / 0.92);
+        color: #e8e8e8;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        line-height: 1.4;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+    }
+    summary { cursor: pointer; padding: 0.5rem 0.75rem; list-style-position: inside; }
+    .theme-lab__tag { margin-left: 0.25rem; padding: 0 0.35rem; border-radius: 9999px; background: #f0b429; color: #1a1a1a; font-size: 0.625rem; }
+    fieldset { margin: 0 0.75rem 0.75rem; padding: 0; border: 0; }
+    legend { margin-bottom: 0.35rem; color: #a8a8a8; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.625rem; }
+    label { display: flex; gap: 0.5rem; align-items: center; padding: 0.2rem 0; cursor: pointer; }
+    input { accent-color: #5fd9e8; }
+    .theme-lab__hint { margin: 0 0.75rem 0.75rem; color: #f0b429; }
+    .theme-lab__reset {
+        margin: 0 0.75rem 0.75rem;
+        padding: 0.3rem 0.6rem;
+        border: 1px solid rgb(128 128 128 / 0.6);
+        border-radius: 0.25rem;
+        color: inherit;
+        cursor: pointer;
+    }
+    .theme-lab__reset:hover { border-color: #5fd9e8; }
+</style>

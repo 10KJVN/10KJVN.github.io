@@ -1,8 +1,9 @@
 ---
 /**
-    * Everything above the narrative on a project or feature page ("Stacked introduction"):
-    * breadcrumb, title, description, info strip, hero media, tags + links.
-    * Overview block (step 3b) and layout variants (step 4) get added here.
+    * Everything above the narrative on a project or feature page:
+    * breadcrumb, title, description, info strip, the Project Console, tags + year + links,
+    * then the optional Project Overview block (`about` / `learned` in the front matter).
+    * `heroLayout: "stacked-left"` left-aligns the title block; the default "stacked" centres it.
     *
     * Spacing: mt-8 (info strip), mt-6 (console) and mt-5 (tags / year / links rail) are Tailwind steps (1 step = 0.25rem).
     * mt-8 = 2rem, mt-6 = 1.5rem, mt-5 = 1.25rem.
@@ -71,6 +72,7 @@ const railTags: string[] = data.tags.filter((tag: string): boolean => !engineNam
             class="mx-auto mt-6 max-w-[1440px]"
             thumbnail={data.thumbnail}
             video={data.heroVideo}
+            videoStart={data.heroVideoStart}
             alt={data.title}
             engine={data.engine}
             status={data.heroStatus}

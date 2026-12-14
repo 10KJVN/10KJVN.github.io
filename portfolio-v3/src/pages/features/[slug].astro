@@ -1,20 +1,18 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import HeroMedia from "../../components/HeroMedia.astro";
-import HeroMeta from "../../components/HeroMeta.astro";
-import ProjectInfo from "../../components/ProjectInfo.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import HeadingLinks from "../../components/HeadingLinks.astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
 import PageHero from "../../components/PageHero.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BackToTop from "../../components/BackToTop.astro";
 import PageEndNav from "../../components/PageEndNav.astro";
 import { getPageNav } from "../../lib/pageNav";
-import { isPublished } from "../../lib/content";
+import { isInBuild, isPreview } from "../../lib/content";
+import PreviewBanner from "../../components/PreviewBanner.astro";
 
 export async function getStaticPaths() {
-    const features = await getCollection("features");
+    // Preview features only get a page in `npm run dev`.
+    const features = await getCollection("features", isInBuild);
 
     // Only standalone features get a real page — anchored and external ones resolve elsewhere.
     const standalone = features.filter(
@@ -34,7 +32,7 @@ interface Props {
 const { feature } = Astro.props;
 const { Content, headings } = await render(feature);
 
-const projects = await getCollection("projects", isPublished);
+const projects = await getCollection("projects", isInBuild);
 
 const parentProject = feature.data.projectSlug
     ? projects.find((project) => project.id === feature.data.projectSlug)
@@ -60,6 +58,7 @@ const nav = await getPageNav("feature", feature.id);
         width="wide"
 >
     <article class="mx-auto max-w-[1600px] px-8 py-16 lg:px-12 xl:px-16">
+        {isPreview(feature) && <PreviewBanner />}
 
         <PageHero trail={trail} data={feature.data} />
 
