@@ -2,7 +2,7 @@
 /**
     * DEV ONLY. Shows the X and Y motifs on finishes B and C.
     * Each finish has four small previews (the left panel of a real console, cropped) and one full console.
-    * Delete this file, console-dpad-motif.css and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    * Delete this file and the two lines in src/pages/dev/[tool].astro when the experiment is over.
     *
     * Previews are real, working consoles, just cropped, so hover them like the real thing.
     * Rest the cursor on the dark housing or the gaps between the buttons, and wait.
@@ -10,9 +10,9 @@
     */
 import ProjectConsole from "../ProjectConsole.astro";
 import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
-import "./console-finishes.css";
-import "./console-dpad.css";
-import "./console-dpad-motif.css";
+import "../../styles/console/finish.css";
+import "../../styles/console/dpad.css";
+import "../../styles/console/dpad-motif.css";
 
 interface Finish {
     id: "B" | "C";
@@ -31,7 +31,7 @@ const FINISHES: Finish[] = [
     { id: "C", name: "Liquid Chrome", cls: "finish finish-c", scheme: "dark" },
 ];
 
-// Your hand-tuned geometry, defined in console-dpad.css.
+// Your hand-tuned geometry, defined in src/styles/console/dpad.css.
 const GEOMETRY: string = "dpad-defined";
 
 interface Identity {

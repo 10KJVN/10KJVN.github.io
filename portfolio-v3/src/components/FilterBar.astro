@@ -29,7 +29,10 @@ const button =
 
     const init = (): void => {
     const buttons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
-    const cards = document.querySelectorAll<HTMLElement>("#projects-grid > a");
+    // Every card in every grid on the page. A page with sections marks each one with data-filter-section,
+    // and a section whose cards are all filtered out is hidden, heading included.
+    const cards = document.querySelectorAll<HTMLElement>(".projects-grid > a");
+    const sections = document.querySelectorAll<HTMLElement>("[data-filter-section]");
 
     buttons.forEach((btn: HTMLButtonElement) => {
         if (btn.dataset.bound) return;
@@ -48,6 +51,12 @@ const button =
                 const show: boolean = selected === "all" || tags.includes(selected);
                 card.style.display = show ? "" : "none";
                 if (show) visible += 1;
+            });
+
+            sections.forEach((section: HTMLElement) => {
+                const shown: boolean = Array.from(section.querySelectorAll<HTMLElement>(".projects-grid > a"))
+                    .some((card: HTMLElement) => card.style.display !== "none");
+                section.hidden = !shown;
             });
 
             const status = document.getElementById("filter-status");

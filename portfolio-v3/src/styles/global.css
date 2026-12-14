@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The light-theme palette (the --lt-* variables) and its light-only touches: three variants to compare. */
+@import "./light-theme.css";
 
 /* Self-hosted fonts (Latin subset, variable weights). Files are in public/fonts and preloaded in Layout.astro,
    so there is no third-party request and no render-blocking @import chain. */
@@ -36,37 +38,40 @@
   --font-display: "Oswald", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  /* Each color: light-dark(LIGHT, DARK). Edit a theme by editing one line. */
+  /* Each color: light-dark(LIGHT, DARK).
+     LIGHT is a --lt-* variable, set per light-theme variant in src/styles/light-theme.css.
+     DARK is written here, so the dark theme is edited on this line and can never be changed by a light variant. */
 
-  /* Surfaces */
-  /* Light: ice / white / blue-black ink, cobalt structure, electric cyan atmosphere.
-     Dark: midnight / night panel / blue shadow. */
-  --color-background:  light-dark(#F0F6FC, #090B12);
-  --color-surface:     light-dark(#FFFFFF, #121522);
-  --color-surface-alt: light-dark(#E3EDF8, #1A2338);
+  /* Surfaces. Dark: midnight / night panel / blue shadow. */
+  --color-background:  light-dark(var(--lt-background), #090B12);
+  --color-surface:     light-dark(var(--lt-surface), #121522);
+  --color-surface-alt: light-dark(var(--lt-surface-alt), #1A2338);
 
   /* Text */
-  --color-text:  light-dark(#14243B, #E6EAF4);
-  --color-muted: light-dark(#475B76, #9AA3B8);
+  --color-text:  light-dark(var(--lt-text), #E6EAF4);
+  --color-muted: light-dark(var(--lt-muted), #9AA3B8);
 
   /* Interactive accent: links, CTAs, focus ring.
-     Light: cobalt. Dark: a lifted dusty cobalt, since #526DAA itself is only ~3.6:1 on midnight. */
-  --color-accent:    light-dark(#1648D8, #8FA8E0);
-  --color-on-accent: light-dark(#FFFFFF, #090B12);
+     Dark: a lifted dusty cobalt, since #526DAA itself is only ~3.6:1 on midnight. */
+  --color-accent:    light-dark(var(--lt-accent), #8FA8E0);
+  --color-on-accent: light-dark(var(--lt-on-accent), #090B12);
+
+  /* Hover treatment for links and outline buttons. Light: the warm sunset ink. Dark: the same as accent. */
+  --color-hover: light-dark(var(--lt-hover), #8FA8E0);
 
   /* Atmospheric colors: gradients, glows, soft fills */
-  --color-primary:    light-dark(#39C7F4, #526DAA);
-  --color-on-primary: light-dark(#0A1F33, #F1F4FB);
-  --color-ice:        light-dark(#BFE6FA, #1C2944);
-  --color-chrome:     light-dark(#B8CDE1, #5A6680);
+  --color-primary:    light-dark(var(--lt-primary), #526DAA);
+  --color-on-primary: light-dark(var(--lt-on-primary), #F1F4FB);
+  --color-ice:        light-dark(var(--lt-ice), #1C2944);
+  --color-chrome:     light-dark(var(--lt-chrome), #5A6680);
 
-  /* Selective accents. Use sparingly: violet for secondary marks, warm for a single streetlight touch per view. */
-  --color-violet: light-dark(#6B5B9A, #8B7AA8);
-  --color-warm:   light-dark(#8F6A2E, #C6A77A);
+  /* Selective accents. Violet for secondary marks, warm for a sunset / streetlight touch. */
+  --color-violet: light-dark(var(--lt-violet), #8B7AA8);
+  --color-warm:   light-dark(var(--lt-warm), #C6A77A);
 
   /* Lines */
-  --color-border:        light-dark(rgb(20 36 59 / 0.12), rgb(190 205 240 / 0.12));
-  --color-border-strong: light-dark(rgb(20 36 59 / 0.22), rgb(190 205 240 / 0.26));
+  --color-border:        light-dark(var(--lt-border), rgb(190 205 240 / 0.12));
+  --color-border-strong: light-dark(var(--lt-border-strong), rgb(190 205 240 / 0.26));
 
   --radius-frame: 0.25rem; /* 0 = razor edges, 0.5rem = softer */
 
@@ -75,16 +80,16 @@
 
 /* Theme-dependent values that shouldn't become Tailwind utilities */
 :root {
-  --glow: light-dark(rgb(57 199 244 / 0.32), rgb(82 109 170 / 0.38));
-  /* First layer: dark = a distant blue light from the upper right; light = an overexposed cyan bloom.
+  --glow: light-dark(var(--lt-glow), rgb(82 109 170 / 0.38));
+  /* First layer: dark = a distant blue light from the upper right; light = the variant's bloom.
      Second: the base wash. */
   --gradient-hero:
-          radial-gradient(70% 60% at 100% 15%, light-dark(rgb(57 199 244 / 0.30), rgb(82 109 170 / 0.30)), transparent 70%),
+          radial-gradient(70% 60% at 100% 15%, light-dark(var(--lt-hero-bloom), rgb(82 109 170 / 0.30)), transparent 70%),
           linear-gradient(
           0.25turn,
-          light-dark(#D3E8F7, #0C1120),
-          light-dark(#E2F0FA, #121B33),
-          light-dark(#F0F6FC, #090B12)
+          light-dark(var(--lt-hero-1), #0C1120),
+          light-dark(var(--lt-hero-2), #121B33),
+          light-dark(var(--lt-hero-3), #090B12)
   );
 }
 
@@ -112,14 +117,14 @@
   opacity: 0.045;
 }
 
-/* Light only: a faint cyan bloom from the top right, behind all content. */
+/* Light only: the variant's soft light from the edges, behind all content. A gradient, never a texture. */
 :root[data-theme="light"] body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(60% 45% at 100% 0%, rgb(57 199 244 / 0.14), transparent 70%);
+  background: var(--lt-page-light);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -144,16 +149,16 @@
     background: color-mix(in srgb, var(--color-ice) 18%, transparent);
     backdrop-filter: blur(8px);
     box-shadow:
-      0 4px 8px 0 light-dark(rgb(20 36 59 / 0.08), rgb(0 0 0 / 0.2)),
-      0 6px 20px 0 light-dark(rgb(20 36 59 / 0.08), rgb(0 0 0 / 0.19)),
+      0 4px 8px 0 light-dark(var(--lt-shadow), rgb(0 0 0 / 0.2)),
+      0 6px 20px 0 light-dark(var(--lt-shadow), rgb(0 0 0 / 0.19)),
       inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), transparent);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid light-dark(rgb(255 255 255 / 0.7), rgb(190 205 240 / 0.2));
+    border: 1px solid light-dark(rgb(255 255 255 / 0.6), rgb(190 205 240 / 0.2));
     border-radius: 12px;
   }
 
   /* Chrome seam: a 2px reflective edge on the left of a panel. Needs `relative` on the element.
-     Light = bright silver with a white glint; dark = a faint cool edge. */
+     Light = the variant's chrome with a white glint; dark = a faint cool edge. */
   .chrome-edge::before {
     content: "";
     position: absolute;
@@ -164,9 +169,9 @@
     background: linear-gradient(
             180deg,
             light-dark(#FFFFFF, rgb(190 205 240 / 0.08)),
-            light-dark(#B8CDE1, rgb(190 205 240 / 0.30)) 30%,
+            light-dark(var(--lt-chrome), rgb(190 205 240 / 0.30)) 30%,
             light-dark(#FFFFFF, rgb(190 205 240 / 0.10)) 55%,
-            light-dark(#B8CDE1, rgb(190 205 240 / 0.26)) 80%,
+            light-dark(var(--lt-chrome), rgb(190 205 240 / 0.26)) 80%,
             light-dark(#FFFFFF, rgb(190 205 240 / 0.08))
     );
   }
@@ -242,6 +247,7 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+  .mdx-content a:hover { color: var(--color-hover); } /* warm in light, unchanged in dark */
 
   .mdx-content img,
   .mdx-content video {

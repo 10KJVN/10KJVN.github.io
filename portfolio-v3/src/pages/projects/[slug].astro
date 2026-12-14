@@ -18,10 +18,12 @@ import { resolveFeatureHref } from "../../lib/resolveFeatureHref";
 import BackToTop from "../../components/BackToTop.astro";
 import PageEndNav from "../../components/PageEndNav.astro";
 import { getPageNav } from "../../lib/pageNav";
-import { isPublished } from "../../lib/content";
+import { isInBuild, isPreview } from "../../lib/content";
+import PreviewBanner from "../../components/PreviewBanner.astro";
 
 export async function getStaticPaths() {
-    const projects = await getCollection("projects");
+    // Preview projects only get a page in `npm run dev`.
+    const projects = await getCollection("projects", isInBuild);
     return projects.map((project) => ({
         params: { slug: project.id },
         props: { project },
@@ -38,7 +40,7 @@ const { Content, headings } = await render(project)
 
 // Show every feature explicitly associated with this project, in its chosen order.
 // The route should not silently hide content when a project has more than two features.
-const allFeatures = await getCollection("features", isPublished);
+const allFeatures = await getCollection("features", isInBuild);
 
 const projectFeatures = allFeatures
     .filter((feature) => feature.data.projectSlug === project.id)
@@ -56,6 +58,7 @@ const nav = await getPageNav("project", project.id);
         width="wide"
 >
     <article class="mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16">
+        {isPreview(project) && <PreviewBanner />}
 
         <PageHero
                 trail={[{ label: "Projects", href: "/projects" }, { label: project.data.title }]}

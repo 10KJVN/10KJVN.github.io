@@ -15,6 +15,20 @@ export const siteConfig = {
     },
 
     /**
+     * Light theme (Gen X Soft Club). The three palettes live in src/styles/light-theme.css,
+     * the two console housings in src/styles/console/theme.css.
+     *   variant:        "soft-club" (A. Soft Club Core) | "wii-mineral" (B. Wii Mineral) | "dream-pop" (C. Dream Pop Haze)
+     *   consoleHousing: "wii-pearl" (A. Clean Wii Pearl) | "psp-grain" (B. PSP Grain / Pearl)
+     * PROVISIONAL: these are placeholders so the site renders, not a final choice. Pick the final ones after review.
+     * In `npm run dev` the floating Theme lab panel overrides both while you browse, without changing this file
+     * or the visitor's light/dark preference.
+     */
+    lightTheme: {
+        variant: "soft-club" as "soft-club" | "wii-mineral" | "dream-pop",
+        consoleHousing: "wii-pearl" as "wii-pearl" | "psp-grain",
+    },
+
+    /**
      * CV / resume. The PDF lives in public/documents/cv/. To publish a new version, overwrite that file
      * (keep the name), or change `href` if you rename it. The link is hidden if the file doesn't exist.
      */

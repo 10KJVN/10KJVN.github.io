@@ -1,14 +1,14 @@
 ---
 /**
     * DEV ONLY. Shows the four console finishes side by side, each on a stage that forces its own theme.
-    * Delete this file, console-finishes.css and the two lines in src/pages/dev/[tool].astro when the experiment is over.
+    * Delete this file and the two lines in src/pages/dev/[tool].astro when the experiment is over.
     *
     * Every stage uses the same SAMPLE content, so only the finish differs.
     * Edit SAMPLE to try other states: status "on-hold" or "completed", a YouTube link as `video`, no `video` for a still-only console.
     */
 import ProjectConsole from "../ProjectConsole.astro";
 import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
-import "./console-finishes.css";
+import "../../styles/console/finish.css";
 
 interface Finish {
     id: "A" | "B" | "C" | "D";

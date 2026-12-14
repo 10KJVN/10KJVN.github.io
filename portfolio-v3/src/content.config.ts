@@ -17,7 +17,10 @@ const cardFields = {
 
     highlight: z.boolean().default(false), // homepage highlight
     order: z.number().optional(), // manual sort order
-    draft: z.boolean().default(false), // true = hidden from lists and not built as a page
+    // "public" (default): listed and built everywhere.
+    // "preview": work in progress. Only exists in `npm run dev` (Work in Progress section + its own page);
+    // a production build leaves it out of every listing and builds no page for it. See src/lib/content.ts.
+    visibility: z.enum(["public", "preview"]).default("public"),
 };
 
 // Project Information stats + quick links

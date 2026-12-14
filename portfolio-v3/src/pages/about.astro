@@ -113,13 +113,13 @@ const timeline = [
 <style>
     /* Gold = first priority, silver = second.
        Each colour is a light-dark(light, dark) pair, the same pattern as global.css.
-       To retune the light theme later, edit only the first colour in each pair.
-       The light values are a starting point and untested. */
+       To retune the light theme, edit only the first colour in each pair.
+       Light: gold becomes a sunset bronze, silver a cool slate, to sit with the Soft Club palette. */
     .priority {
-        --medal-gold-hi: light-dark(#8A6620, #E3C77F);
-        --medal-gold-lo: light-dark(#6E5016, #B8934A);
-        --medal-silver-hi: light-dark(#5F7089, #D5DEEC);
-        --medal-silver-lo: light-dark(#475A75, #9FAEC6);
+        --medal-gold-hi: light-dark(#9A5A2A, #E3C77F);
+        --medal-gold-lo: light-dark(#7A4420, #B8934A);
+        --medal-silver-hi: light-dark(#5E6878, #D5DEEC);
+        --medal-silver-lo: light-dark(#434C5B, #9FAEC6);
     }
 
     /* Size is the main hierarchy cue.
@@ -175,7 +175,7 @@ const timeline = [
                     <header class="space-y-3">
                         <SectionHeader as="h1" title="Jahvairo Monkau" class="mb-0! pb-4" centered />
                         <!-- Underbrow -->
-                        <p class="relative z-10 mx-auto w-fit rounded-full border border-chrome/50 bg-background/85 px-6 py-1.5 text-xs uppercase tracking-wide text-text sm:px-8 sm:text-sm sm:tracking-widest">
+                        <p class="lt-pill relative z-10 mx-auto w-fit rounded-full border border-chrome/50 bg-background/85 px-6 py-1.5 text-xs uppercase tracking-wide text-text sm:px-8 sm:text-sm sm:tracking-widest">
                             Game Developer ❖ Technical Artist
                         </p>
                     </header>

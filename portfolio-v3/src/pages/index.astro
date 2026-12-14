@@ -5,8 +5,10 @@ import SectionHeader from "../components/SectionHeader.astro";
 import {getCollection} from "astro:content";
 import ProjectCard from "../components/ProjectCard.astro";
 import { resolveFeatureHref } from "../lib/resolveFeatureHref";
+import { isPublic } from "../lib/content";
 
-const allProjects = (await getCollection("projects"))
+// isPublic: a preview project can never reach the homepage, even if its slug is added below.
+const allProjects = (await getCollection("projects", isPublic))
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 
 // Left to right on the homepage. Independent of `order`, so the Projects page is unaffected.
@@ -56,7 +58,7 @@ const extraProjects = allProjects
         </div>
 
         <div class="mt-8 flex justify-center">
-          <a href="/projects" class="rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-accent hover:text-accent glass-panel">
+          <a href="/projects" class="rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-hover hover:text-hover glass-panel">
             See more projects
           </a>
         </div>

@@ -1,7 +1,8 @@
 /* ============================================================================================
-   PROJECT CONSOLE FINISH EXPERIMENT (dev only).
-   Imported by src/components/dev/FinishCompare.astro and nothing else, so no production page loads it.
-   Delete this file together with src/components/dev/ when the experiment is over.
+   PROJECT CONSOLE FINISHES.
+   Imported by ProjectConsole.astro. The finish each theme uses is chosen in ./theme.css
+   (dark = Liquid Chrome, light = the light housing). The dev compare pages use the classes below directly.
+   finish-a (brushed aluminium) was rejected; it stays only so the old comparison still renders.
 
    HOW TO USE
    Put one of these classes on a <ProjectConsole> through its `class` prop:

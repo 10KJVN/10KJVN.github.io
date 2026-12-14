@@ -3,10 +3,12 @@ import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
 import { siteConfig } from "../config";
+import ThemeLabBoot from "../components/dev/ThemeLabBoot.astro";
+import ThemeLab from "../components/dev/ThemeLab.astro";
 import "../styles/global.css";
 
 // Central switch: src/config.ts -> pageTransitions.enabled
-const { pageTransitions } = siteConfig;
+const { pageTransitions, lightTheme } = siteConfig;
 
 interface Props {
 	title?: string;
@@ -29,7 +31,12 @@ const mainWidth = {
 ---
 
 <!doctype html>
-<html lang="en" style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}>
+<html
+	lang="en"
+	style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}
+	data-light-variant={lightTheme.variant}
+	data-console-housing={lightTheme.consoleHousing}
+>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -55,6 +62,8 @@ const mainWidth = {
 				});
 			})();
 		</script>
+		<!-- Dev only: applies the Theme lab's preview choice before the first paint. Never rendered in a build. -->
+		{import.meta.env.DEV && <ThemeLabBoot />}
 
 		<noscript><style>[data-theme-toggle] { display: none; }</style></noscript>
 		<script>
@@ -92,6 +101,7 @@ const mainWidth = {
 		</main>
 
 		<Footer />
+		{import.meta.env.DEV && <ThemeLab />}
 	</body>
 </html>
 

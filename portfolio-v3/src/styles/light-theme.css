@@ -1,0 +1,233 @@
+/* ============================================================================================
+   LIGHT THEME: Gen X Soft Club × Wii × Dream Pop, with selected Y2K / Chromecore touches.
+   Imported by global.css. The dark theme is NOT defined here and nothing in this file can change it:
+     - section 1 only sets --lt-* variables, which global.css uses as the LIGHT half of light-dark();
+     - section 2 only has rules that start with :root[data-theme="light"].
+
+   THREE VARIANTS TO COMPARE
+   The variant is the data-light-variant attribute on <html>:
+       soft-club     A. Soft Club Core   balanced: muted teal, grounded slate, off-white, sunset and lilac accents
+       wii-mineral   B. Wii Mineral      restrained: neutral Wii surfaces, controlled teal, minimal decoration
+       dream-pop     C. Dream Pop Haze   atmospheric: blue-green haze, diffused lilac, sunset highlights
+   The production default is siteConfig.lightTheme.variant in src/config.ts.
+   In `npm run dev` a floating "Theme lab" panel switches it while you browse (src/components/dev/ThemeLab.astro).
+   Once a variant is chosen: set it in config.ts. The other two blocks can then be deleted.
+
+   THE VARIABLES (every variant sets all of them)
+   Surfaces    --lt-background      page background
+               --lt-surface         cards, panels, reading surfaces
+               --lt-surface-alt     raised / hovered surface, code blocks, soft fills
+   Text        --lt-text            primary ink
+               --lt-muted           secondary text, labels. Keep it at least 4.5:1 on all three surfaces.
+   Interaction --lt-accent          links, primary buttons, focus ring, active filters. At least 4.5:1 on surfaces.
+               --lt-on-accent       text on an accent fill
+               --lt-hover           hover colour of links and outline buttons (the warm accent as readable ink)
+   Atmosphere  --lt-primary         the teal identity: glows, console LEDs, selected states
+               --lt-on-primary      text on a primary-tinted fill
+               --lt-ice             soft cool fill
+               --lt-chrome          silver lines and chrome seams
+               --lt-violet          secondary marks (readable lilac ink)
+               --lt-lilac           secondary soft fill / haze (decoration only, not for text)
+               --lt-warm            the sunset accent for lines, dots and highlights (decoration, not body text)
+   Lines       --lt-border, --lt-border-strong
+   Light       --lt-glow            hover glow on cards and buttons
+               --lt-shadow          soft drop shadow
+               --lt-page-light      soft light from the page edges, behind everything. `none` = a plain background.
+               --lt-hero-1/2/3      homepage hero wash, left to right
+               --lt-hero-bloom      the bloom in the top right of the hero
+               --lt-hero-visual-top / --lt-hero-visual-bottom   the homepage's right-hand visual panel
+   Decoration  --lt-deco            0 to 1. How strongly the expressive touches in section 2 show. 0 = none.
+   ============================================================================================ */
+
+
+/* ---- 1. VARIANT PALETTES ---------------------------------------------------------------- */
+
+/* A. Soft Club Core. Also the fallback when no variant attribute is present. */
+:root,
+:root[data-light-variant="soft-club"] {
+  --lt-background: #D8E0DC;     /* muted mint-grey ground */
+  --lt-surface: #EBEDE8;        /* Reading Surface */
+  --lt-surface-alt: #DCE5E1;
+  --lt-text: #303746;           /* Primary Ink */
+  --lt-muted: #535D6C;
+  --lt-accent: #126A74;         /* Cyan Glass, deepened for text contrast */
+  --lt-on-accent: #F3F6F2;
+  --lt-hover: #954B25;          /* sunset terracotta, as readable ink */
+  --lt-primary: #1A8E9B;        /* Cyan Glass */
+  --lt-on-primary: #102B31;
+  --lt-ice: #CDE3E1;
+  --lt-chrome: #B3C1C2;
+  --lt-violet: #5F5A80;
+  --lt-lilac: #D8D5F2;          /* Hologram Lilac */
+  --lt-warm: #C77A3E;           /* sunset amber */
+  --lt-border: rgb(48 55 70 / 0.14);
+  --lt-border-strong: rgb(48 55 70 / 0.27);
+
+  --lt-glow: rgb(26 142 155 / 0.24);
+  --lt-shadow: rgb(48 55 70 / 0.08);
+  --lt-page-light:
+          radial-gradient(55% 40% at 100% 0%, rgb(26 142 155 / 0.12), transparent 70%),
+          radial-gradient(45% 35% at 0% 100%, rgb(216 163 69 / 0.08), transparent 70%);
+  --lt-hero-1: #CFDFDB;
+  --lt-hero-2: #DDE5E0;
+  --lt-hero-3: #D8E0DC;
+  --lt-hero-bloom: rgb(216 163 69 / 0.20);
+  --lt-hero-visual-top: #2F8F99;
+  --lt-hero-visual-bottom: #D6DDC5;   /* Mint Spill */
+
+  --lt-deco: 1;
+}
+
+/* B. Wii Mineral. Neutral Wii-like surfaces, teal only where it means something, almost no decoration. */
+:root[data-light-variant="wii-mineral"] {
+  --lt-background: #E4E6E5;     /* pale mineral, deliberately not white */
+  --lt-surface: #F2F2F2;
+  --lt-surface-alt: #E7E7E7;
+  --lt-text: #303746;
+  --lt-muted: #565E6B;
+  --lt-accent: #146C76;
+  --lt-on-accent: #F7F8F8;
+  --lt-hover: #96502A;
+  --lt-primary: #2C98A3;
+  --lt-on-primary: #0F2A2F;
+  --lt-ice: #D7ECEE;
+  --lt-chrome: #C2C7CA;
+  --lt-violet: #5F5B78;
+  --lt-lilac: #DEDCEC;
+  --lt-warm: #C27A40;
+  --lt-border: rgb(48 55 70 / 0.12);
+  --lt-border-strong: rgb(48 55 70 / 0.24);
+
+  --lt-glow: rgb(44 152 163 / 0.14);
+  --lt-shadow: rgb(48 55 70 / 0.07);
+  --lt-page-light: none;
+  --lt-hero-1: #E1E5E4;
+  --lt-hero-2: #E9EBEA;
+  --lt-hero-3: #E4E6E5;
+  --lt-hero-bloom: rgb(44 152 163 / 0.10);
+  --lt-hero-visual-top: #8CC5CA;
+  --lt-hero-visual-bottom: #E7E7E7;
+
+  --lt-deco: 0.35;
+}
+
+/* C. Dream Pop Haze. Blue-green haze, diffused lilac, a low sunset. Soft, never bright. */
+:root[data-light-variant="dream-pop"] {
+  --lt-background: #D3DEE1;     /* blue-green haze */
+  --lt-surface: #E7ECEC;
+  --lt-surface-alt: #DCE3EA;
+  --lt-text: #2F3647;
+  --lt-muted: #525B6F;
+  --lt-accent: #186A7C;
+  --lt-on-accent: #F2F5F7;
+  --lt-hover: #974737;          /* muted terracotta, as readable ink */
+  --lt-primary: #3496AA;
+  --lt-on-primary: #10283A;
+  --lt-ice: #DDF4FF;            /* Frosted Sky */
+  --lt-chrome: #BDC5D3;
+  --lt-violet: #625A8C;
+  --lt-lilac: #C6BBDA;          /* Diffused Light */
+  --lt-warm: #C9806A;           /* sunset rose-terracotta */
+  --lt-border: rgb(47 54 71 / 0.14);
+  --lt-border-strong: rgb(47 54 71 / 0.27);
+
+  --lt-glow: rgb(140 125 200 / 0.24);
+  --lt-shadow: rgb(47 54 71 / 0.08);
+  --lt-page-light:
+          radial-gradient(60% 45% at 100% 0%, rgb(198 187 218 / 0.30), transparent 70%),
+          radial-gradient(50% 40% at 0% 100%, rgb(95 217 232 / 0.10), transparent 70%),
+          radial-gradient(40% 30% at 85% 100%, rgb(211 138 121 / 0.08), transparent 70%);
+  --lt-hero-1: #CBDCE3;
+  --lt-hero-2: #D9DEEA;
+  --lt-hero-3: #D3DEE1;
+  --lt-hero-bloom: rgb(211 138 121 / 0.22);
+  --lt-hero-visual-top: #6FA6BD;
+  --lt-hero-visual-bottom: #D9B8B4;
+
+  --lt-deco: 1;
+}
+
+
+/* ---- 2. LIGHT-ONLY TOUCHES ----------------------------------------------------------------
+   Expressive on the homepage, Projects, Features, About and Contact. Project and feature detail pages only get
+   the palette, so the media and the writing stay in front.
+   Every rule starts with :root[data-theme="light"]. Strength follows --lt-deco.
+   None of these rules touch an <img> or <video>. */
+
+/* Chromecore name: a slate-to-teal chrome gradient on the homepage title.
+   The lightest point is --lt-accent, which already passes 4.5:1, so the text stays readable everywhere. */
+:root[data-theme="light"] .lt-chrome-text {
+  background: linear-gradient(
+          180deg,
+          var(--lt-text) 0%,
+          color-mix(in srgb, var(--lt-text) 72%, var(--lt-accent)) 55%,
+          color-mix(in srgb, var(--lt-accent) calc(var(--lt-deco) * 100%), var(--lt-text)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glossy pill (hero eyebrow, About underbrow): a Wii-style gloss with a faint lilac edge. */
+:root[data-theme="light"] .lt-pill {
+  border-color: color-mix(in srgb, var(--lt-lilac) calc(var(--lt-deco) * 100%), var(--lt-border-strong));
+  background:
+          linear-gradient(180deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.15) 55%, transparent),
+          color-mix(in srgb, var(--lt-surface) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px var(--lt-shadow);
+}
+
+/* The hero eyebrow is a bare label in dark; as a pill it needs room inside. */
+:root[data-theme="light"] .lt-pill--pad { padding-inline: 1rem; }
+
+/* Section titles: a short teal-to-sunset bar under the heading. */
+:root[data-theme="light"] .section-header > :is(h1, h2)::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.6rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--lt-primary), var(--lt-warm));
+  opacity: var(--lt-deco);
+}
+/* Centred headings: by the component's `centered` prop, or by a centred parent (Contact). */
+:root[data-theme="light"] :is(.section-header.text-center, .text-center .section-header) > :is(h1, h2)::after { margin-inline: auto; }
+
+/* Cards: a glossy Wii top edge and a soft shadow; on hover a warm frame. The image inside is untouched. */
+:root[data-theme="light"] .lt-card {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 3px var(--lt-shadow);
+}
+@media (hover: hover) {
+  :root[data-theme="light"] .lt-card:hover {
+    border-color: color-mix(in srgb, var(--lt-warm) calc(30% + var(--lt-deco) * 35%), transparent);
+  }
+}
+
+/* Primary CTA: on hover a warm ring joins the teal glow. */
+@media (hover: hover) {
+  :root[data-theme="light"] .cta-sheen:hover {
+    box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.5),
+            0 0 24px var(--glow),
+            0 0 0 3px color-mix(in srgb, var(--lt-warm) calc(var(--lt-deco) * 45%), transparent);
+  }
+}
+
+/* Filter pills: the selected one gets the same gloss as the primary button. */
+:root[data-theme="light"] .filter-btn[aria-pressed="true"] {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+/* Contact links: a warm frame on hover, like the cards. */
+@media (hover: hover) {
+  :root[data-theme="light"] .lt-contact-link:hover {
+    border-color: color-mix(in srgb, var(--lt-warm) calc(30% + var(--lt-deco) * 35%), transparent);
+  }
+}
+
+/* Footer: a thin chrome line along the top edge. */
+:root[data-theme="light"] .site-footer {
+  border-image: linear-gradient(90deg, transparent, var(--lt-chrome) 20%, rgb(255 255 255 / 0.9) 50%, var(--lt-chrome) 80%, transparent) 1;
+}

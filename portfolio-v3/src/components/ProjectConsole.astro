@@ -22,6 +22,10 @@
     *              A fixed width: --side: 240px. A wider display: lower the 18.3vw, e.g. 16vw.
     *   --gap      space between the three columns.
     *   --pad      space between the shell edge and its content.
+    *   --dpad-offset-y  how far the D-pad sits below the top of the left panel (three-column layout only).
+    *
+    * Look: the finish, D-pad buttons and X / Y motif come from src/styles/console/ and follow the site theme
+    * (dark = Liquid Chrome + red X, light = the light housing + white buttons + turquoise Y). See theme.css there.
     *
     * Loop: on by default (a looping gameplay clip fits a visual-first hero). Pass loop={false} to play once.
     */
@@ -31,6 +35,10 @@ import { resolveVideo } from "../lib/media";
 import { resolveEngines, type EngineMark } from "../lib/engineLogos";
 import type { Direction, NavTarget, ResolvedNav } from "../lib/heroNav";
 import BrandIcon from "../components/BrandIcon.astro";
+import "../styles/console/finish.css";
+import "../styles/console/dpad.css";
+import "../styles/console/dpad-motif.css";
+import "../styles/console/theme.css";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -80,6 +88,14 @@ if (video !== "" && kind === "none") {
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
+// With two marks, the second one sits in the top-left corner of the console; the first stays on the right.
+const sideMarks: Branding[] = marks.slice(0, 1);
+const cornerMark: Branding | undefined = marks[1];
+
+// The console's look (src/styles/console/theme.css). Dev compare pages pass their own experiment classes,
+// which always include "finish"; they then get none of these, so the comparisons keep rendering as before.
+const DEFAULT_SKIN: string = "finish finish-auto dpad-ds dpad-motif-auto";
+const skin: string = /\bfinish\b/.test(className) ? "" : DEFAULT_SKIN;
 
 // ---- D-pad geometry ----
 // Each button is a polygon wedge, generated here once so the markup stays short.
@@ -151,12 +167,18 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 ---
 
-<project-console class={className} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+<project-console class={`${skin} ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
     <div class="shell">
         <div class="inner">
 
             <!-- LEFT: spatial navigation (stage 3) above, media selector below. -->
             <div class="left">
+                {cornerMark && (
+                        <div class="corner-brand" title={cornerMark.label}>
+                            <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />
+                        </div>
+                )}
+
                 <nav class="dpad" aria-label="Project navigation">
                     <!-- Delete this <p> if you don't want the caption. The nav already has its own accessible name. -->
                     <!--<p class="dpad__title" aria-hidden="true">Curated project index</p>-->
@@ -266,9 +288,9 @@ const STATUS_LABEL: Record<Status, string> = {
                         </div>
                 )}
 
-                {marks.length > 0 && (
+                {sideMarks.length > 0 && (
                         <ul class="brands" aria-label="Associated marks">
-                            {marks.map((mark: Branding) => (
+                            {sideMarks.map((mark: Branding) => (
                                     <li class="brand" title={mark.label}>
                                         <Img src={mark.image} alt={mark.alt} sizes="160px" />
                                     </li>
@@ -308,6 +330,9 @@ const STATUS_LABEL: Record<Status, string> = {
         --side: clamp(180px, 18.3vw, 264px);
         --gap: 12px;
         --pad: 16px;
+        /* D-pad drop: extra space above the D-pad in the three-column layout. It moves the whole pad,
+           so the buttons' hit areas move with it. 0 = flush with the top. 0.75rem = slightly lower. 2rem = clearly lower. */
+        --dpad-offset-y: 0.75rem;
         --status-ongoing: #4ade80;
         --status-on-hold: #fbbf24;
         --status-completed: var(--color-chrome);
@@ -403,6 +428,8 @@ const STATUS_LABEL: Record<Status, string> = {
         }
 
         .right { padding-left: var(--gap); border-left: 1px solid var(--color-border); }
+
+        .dpad { margin-top: var(--dpad-offset-y); }
     }
 
     /* ---- Display ---- */
@@ -443,8 +470,8 @@ const STATUS_LABEL: Record<Status, string> = {
     .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 
     /* ---- D-pad ----
-   The pad is dark polymer in both themes on purpose: it is a physical object, so it doesn't follow light mode.
-   Gloss strength: change the 0.17 below (0 = flat, 0.3 = very shiny). */
+   These are the base styles. The buttons actually shown (dark in the dark theme, white in the light theme) are
+   drawn by src/styles/console/dpad.css and theme.css on top of them. */
     .dpad { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 
     .dpad__title {
@@ -639,8 +666,12 @@ const STATUS_LABEL: Record<Status, string> = {
     }
 
     /* Logos keep their own proportions: fixed height, automatic width. */
-    .brand :global(picture) { display: contents; }
+    .brand :global(picture), .corner-brand :global(picture) { display: contents; }
     .brand :global(img) { display: block; height: 2.5rem; width: auto; max-width: 100%; object-fit: contain; }
+
+    /* The second mark, top-left. Left-aligned in a panel that otherwise centres its content. */
+    .corner-brand { align-self: flex-start; }
+    .corner-brand :global(img) { display: block; height: 2rem; width: auto; max-width: 8rem; object-fit: contain; }
 
     .transport { margin-top: auto; display: flex; gap: 0.5rem; }
     .tbtn {
