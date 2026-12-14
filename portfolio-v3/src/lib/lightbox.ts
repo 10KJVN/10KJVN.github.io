@@ -5,6 +5,13 @@
  * around the image or clip. One click listener on `document` (bottom of this file) opens any such button,
  * so it also works for content that arrives with a page transition. Imported once, from Media.astro's script.
  *
+ * Three kinds of trigger (the button's data-kind):
+ *   (none)    an image: zoom and pan.
+ *   "video"   a silent looping clip, e.g. a converted GIF: plays muted, zoom and pan like an image.
+ *   "player"  a native MP4 (Media.astro's expand button): native controls, no zoom. It continues from the
+ *             inline video's position and mute state, pauses the inline video while open, and hands the
+ *             position back on close (resuming it if it was playing). See openPlayer() / closePlayer().
+ *
  * Lifecycle: the <dialog> is built on first use and rebuilt if a page transition removed it. It is closed
  * before every navigation. Styles: the "lightbox" rules in src/styles/global.css.
  */
@@ -34,6 +41,13 @@ let fit = { w: 0, h: 0 }; // size it takes at "fit" (scale 1)
 let base = { cx: 0, cy: 0 }; // centre of the media at scale 1, in viewport coordinates
 let maxScale = 8;
 let suppressCloseUntil = 0;
+
+// Player mode only: the inline video the lightbox took over, and whether it was playing at that moment.
+let inlineVideo: HTMLVideoElement | null = null;
+let resumeInline = false;
+
+/** Zoom and pan are off in player mode: they would fight the native video controls. */
+const zoomable = (): boolean => !dialog?.hasAttribute("data-player");
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 const $ = <T extends Element>(selector: string): T => dialog!.querySelector<T>(selector)!;
@@ -77,6 +91,7 @@ const build = (): HTMLDialogElement => {
     el.addEventListener("close", () => {
         document.documentElement.classList.remove(OPEN_CLASS);
         const clip = el.querySelector<HTMLVideoElement>(".lightbox__video");
+        if (clip) closePlayer(clip);
         clip?.pause();
         clip?.removeAttribute("src");
         media = null;
@@ -177,6 +192,7 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     };
 
     el.addEventListener("pointerdown", (event: PointerEvent) => {
+        if (!zoomable()) return; // the press belongs to the native video controls
         const target = event.target as Element;
         if (!target.closest(".lightbox__media") || (event.pointerType === "mouse" && event.button !== 0)) return;
         (target as Element).setPointerCapture(event.pointerId);
@@ -230,13 +246,14 @@ const bindInteractions = (el: HTMLDialogElement): void => {
 
     // Wheel / trackpad pinch (which arrives as ctrl+wheel) zoom at the cursor.
     el.addEventListener("wheel", (event: WheelEvent) => {
+        if (!zoomable()) return;
         event.preventDefault();
         const speed = event.ctrlKey ? 0.01 : 0.0018;
         zoomAt(view.scale * Math.exp(-event.deltaY * speed), event.clientX, event.clientY);
     }, { passive: false });
 
     el.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || !zoomable()) return;
         const c = centre();
         switch (event.key) {
             case "+": case "=": event.preventDefault(); zoomAt(view.scale * BUTTON_STEP, c.x, c.y); break;
@@ -256,6 +273,51 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     window.addEventListener("resize", () => { if (el.open) layout(); });
 };
 
+/**
+ * Player mode: show `inline`'s video in the lightbox with native controls, carrying on where it is.
+ * The lightbox has its own <video>, pointed at the same file, so the browser can reuse what it already downloaded.
+ */
+const openPlayer = (
+    inline: HTMLVideoElement, clip: HTMLVideoElement, img: HTMLImageElement,
+    fallbackSrc: string, known: { w: number; h: number },
+): void => {
+    img.hidden = true;
+    img.removeAttribute("src");
+    clip.hidden = false;
+    media = clip;
+
+    inlineVideo = inline;
+    resumeInline = !inline.paused;
+    const startAt: number = inline.currentTime;
+    inline.dataset.inLightbox = ""; // tells Media.astro's autoplay observer to leave it paused
+    inline.pause();
+
+    clip.controls = true;
+    clip.loop = inline.loop;
+    clip.muted = inline.muted; // an autoplay clip stays muted until the visitor unmutes it here
+    clip.volume = inline.volume;
+    // Use the real pixel size once known, so a large screen gets the full resolution.
+    natural = inline.videoWidth ? { w: inline.videoWidth, h: inline.videoHeight } : known;
+    clip.addEventListener("loadedmetadata", () => {
+        clip.currentTime = startAt;
+        natural = { w: clip.videoWidth, h: clip.videoHeight };
+        layout();
+        if (resumeInline) clip.play().catch(() => { /* blocked: the visitor presses Play */ });
+    }, { once: true });
+    clip.src = inline.currentSrc || fallbackSrc;
+};
+
+/** Player mode, on close: give the inline video the lightbox's position back and resume it if it was playing. */
+const closePlayer = (clip: HTMLVideoElement): void => {
+    if (!inlineVideo) return;
+    const inline: HTMLVideoElement = inlineVideo;
+    if (clip.readyState > 0) inline.currentTime = clip.currentTime;
+    delete inline.dataset.inLightbox;
+    if (resumeInline) inline.play().catch(() => { /* blocked: it stays paused at the new position */ });
+    inlineVideo = null;
+    resumeInline = false;
+};
+
 const open = (trigger: HTMLElement): void => {
     // Rebuild if the node was removed (e.g. by a page swap).
     if (!dialog || !dialog.isConnected) {
@@ -263,12 +325,17 @@ const open = (trigger: HTMLElement): void => {
         bindInteractions(dialog);
     }
 
+    const isPlayer = trigger.dataset.kind === "player";
     const isClip = trigger.dataset.kind === "video";
     const img = $<HTMLImageElement>(".lightbox__img");
     const clip = $<HTMLVideoElement>(".lightbox__video");
     const caption = $<HTMLElement>(".lightbox__caption");
-    const thumb = trigger.querySelector<HTMLImageElement | HTMLVideoElement>(isClip ? "video" : "img");
+    // A player's button sits next to its video (not around it, so it never covers the native controls).
+    const thumb = isPlayer
+        ? trigger.parentElement?.querySelector<HTMLVideoElement>("video")
+        : trigger.querySelector<HTMLImageElement | HTMLVideoElement>(isClip ? "video" : "img");
     if (!thumb) return;
+    dialog.toggleAttribute("data-player", isPlayer);
 
     opener = trigger;
     caption.textContent = trigger.dataset.caption ?? "";
@@ -280,10 +347,15 @@ const open = (trigger: HTMLElement): void => {
     // The size comes from the build when known; otherwise from the loaded thumbnail.
     const known = { w: Number(trigger.dataset.w) || 0, h: Number(trigger.dataset.h) || 0 };
 
-    if (isClip) {
+    if (isPlayer) {
+        openPlayer(thumb as HTMLVideoElement, clip, img, trigger.dataset.full ?? "", known);
+    } else if (isClip) {
         img.hidden = true;
         img.removeAttribute("src");
         clip.hidden = false;
+        clip.controls = false; // the same <video> also serves player mode, so reset what that changes
+        clip.loop = true;
+        clip.muted = true;
         media = clip;
         const v = thumb as HTMLVideoElement;
         natural = known.w ? known : { w: v.videoWidth, h: v.videoHeight };
