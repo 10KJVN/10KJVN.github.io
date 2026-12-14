@@ -21,7 +21,7 @@ const props: Props = Astro.props;
         /* Clickable square around each dot. 1.5rem = 24px. Keep it at 24px or more so it stays easy to click. */
         --dot-hit: 1.5rem;
         /* Space between the two clickable squares. Dots sit (hit + gap) apart, centre to centre. */
-        --dot-gap: 0.25rem;
+        --dot-gap: 2rem;
         /* Active colour and glow. Same glow recipe as .status__dot (0 0 8px colour).
            Different colour: change the var, e.g. var(--color-primary). Stronger glow: 12px. */
         --dot-color: var(--color-accent);
@@ -38,7 +38,7 @@ const props: Props = Astro.props;
         --line-clear: calc(var(--dot-size) / 2 + var(--dot-glow));
 
         /* Length of the blur-out at each end of the break. 0px = hard cut. Longer = softer. */
-        --line-fade: 20px;
+        --line-fade: 5px;
     }
 
     /* The row hangs in the hull strip under the display.
@@ -138,6 +138,9 @@ const props: Props = Astro.props;
             mask-composite: intersect;
         }
     }
+
+    // Uncomment to remove bottom line
+    //project-console.console-dots .inner::after { display: none; }
 </style>
 
 <script>
