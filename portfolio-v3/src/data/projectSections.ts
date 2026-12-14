@@ -38,8 +38,8 @@ export const projectSections: ProjectSection[] = [
         title: "Student Work", // or "School Projects"
         items: [
             { project: "operation-starfall" },
-            { project: "the-kermis" },
             { project: "candy-dandy" },
+            { project: "the-kermis" },
             { feature: "imagine-trailer" }, // Broke 'N Cold - Trailer. Preview for now, so only in Work in Progress (dev).
         ],
     },
