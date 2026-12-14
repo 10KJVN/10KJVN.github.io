@@ -39,6 +39,7 @@ import "../styles/console/finish.css";
 import "../styles/console/dpad.css";
 import "../styles/console/dpad-motif.css";
 import "../styles/console/theme.css";
+import "../styles/console/dots.css";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -113,7 +114,7 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 ---
 
-<project-console class={`${skin} ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+<project-console class={`${skin} console-dots ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
     <div class="shell">
         <div class="inner">
 
@@ -169,10 +170,6 @@ const STATUS_LABEL: Record<Status, string> = {
                                 <span class="stick__knob"></span>
                             </div>
                             <p class="selector__caption" aria-hidden="true">← Media →</p>
-                            <div class="choices" role="radiogroup" aria-label="Hero media">
-                                <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
-                                <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
-                            </div>
                         </div>
                 )}
             </div>
@@ -207,6 +204,14 @@ const STATUS_LABEL: Record<Status, string> = {
                         <Img src={thumbnail} alt={alt} loading="eager" sizes="(min-width: 1440px) 880px, 100vw" />
                     </div>
                 </div>
+
+                {hasVideo && (
+                    <!-- Hull indicator dots. Positioned by src/styles/console/dots.css, outside the display's flow. -->
+                        <div class="choices" role="radiogroup" aria-label="Hero media">
+                            <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
+                            <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
+                        </div>
+                )}
             </div>
 
             <!-- RIGHT: engine, status, branding, then playback at the bottom. Empty parts are not rendered. -->
