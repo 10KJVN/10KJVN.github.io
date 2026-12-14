@@ -6,7 +6,9 @@ interface Props {
     src: string;
     alt: string;
     caption?: string;
-    /** Opens the image in the shared lightbox (with zoom and pan). Off by default. */
+    /** Opens the media in the shared lightbox. Off by default.
+     *  Image or GIF clip: the whole thing is the button. Native MP4: a separate expand button in its corner,
+     *  so the video's own controls keep working; the lightbox continues from the same position. */
     lightbox?: boolean;
     /** Larger file for the lightbox. Falls back to `src`. */
     fullSrc?: string;
@@ -44,6 +46,7 @@ const {
 const video = /\.(mp4|gif)$/i.test(src) ? await resolveVideo(src) : null;
 const lazyClip: boolean = Boolean(video && (video.fromGif || autoPlay));
 const clipLightbox: boolean = lightbox && Boolean(video?.fromGif);
+const playerLightbox: boolean = lightbox && Boolean(video) && !video?.fromGif;
 
 const aspectClasses: Record<"16:9" | "4:3" | "1:1" | "5:7", string> = {
     "16:9": "aspect-video",
@@ -110,6 +113,25 @@ const videoAttrs = video
                             </svg>
                         </span>
                     </button>
+            ) : playerLightbox ? (
+                    <div class="video-expand">
+                        <video {...videoAttrs}></video>
+                        <button
+                                type="button"
+                                data-lightbox
+                                data-kind="player"
+                                data-full={video.src}
+                                data-w={fullInfo.width}
+                                data-h={fullInfo.height}
+                                data-caption={caption ?? ""}
+                                aria-label={`Enlarge video: ${alt}`}
+                                class="video-expand__button"
+                        >
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                            </svg>
+                        </button>
+                    </div>
             ) : (
                     <video {...videoAttrs}></video>
             )
@@ -165,7 +187,8 @@ const videoAttrs = video
                     if (clip.dataset.poster && !clip.getAttribute("poster")) clip.poster = clip.dataset.poster;
                     if (!lazyClip) continue;
                     if (!clip.getAttribute("src") && clip.dataset.src) clip.src = clip.dataset.src;
-                    if (!REDUCED.matches) clip.play().catch(() => { /* autoplay blocked: the poster stays */ });
+                    const inLightbox = clip.dataset.inLightbox !== undefined; // the lightbox is playing it instead
+                    if (!REDUCED.matches && !inLightbox) clip.play().catch(() => { /* autoplay blocked: the poster stays */ });
                 } else if (lazyClip && !clip.paused) {
                     clip.pause();
                 }

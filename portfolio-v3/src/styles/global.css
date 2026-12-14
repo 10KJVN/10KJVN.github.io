@@ -475,6 +475,40 @@
     border-color: var(--zoom-accent);
   }
 
+  /* Native MP4 with `lightbox`: a separate expand button in the top-right corner, clear of the video's own
+     controls along the bottom. Looks like the image trigger's corner icon. */
+  .video-expand {
+    --zoom-badge-rest: 0.75;
+    --zoom-accent: var(--color-accent);
+    position: relative;
+  }
+
+  .video-expand__button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    color: var(--color-text);
+    opacity: var(--zoom-badge-rest);
+    cursor: zoom-in;
+    transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .video-expand__button:hover { opacity: 1; color: var(--zoom-accent); border-color: var(--zoom-accent); }
+  }
+  .video-expand__button:focus-visible { opacity: 1; color: var(--zoom-accent); border-color: var(--zoom-accent); }
+
+  /* Player mode (a native MP4): no zoom, so no zoom controls, and the video's own controls get normal touch and cursor. */
+  .lightbox[data-player] .lightbox__tools { display: none; }
+  .lightbox[data-player] .lightbox__media { cursor: auto; touch-action: auto; }
+
   .section-break {
     counter-increment: section;
     margin-top: 4rem;
