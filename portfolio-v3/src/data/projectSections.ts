@@ -35,7 +35,7 @@ export const projectSections: ProjectSection[] = [
     },
     {
         id: "educational",
-        title: "Educational Work", // or "School Projects"
+        title: "Student Work", // or "School Projects"
         items: [
             { project: "operation-starfall" },
             { project: "the-kermis" },
@@ -45,7 +45,7 @@ export const projectSections: ProjectSection[] = [
     },
     {
         id: "experiments",
-        title: "Experiments & Game Jams", // provisional: Game Jams or Experimental Work
+        title: "Experiments", // provisional: Game Jams or Experimental Work
         items: [{ project: "dirt-jam" }], // Way2Terrain
     },
 ];
