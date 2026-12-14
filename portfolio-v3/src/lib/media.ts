@@ -53,6 +53,16 @@ export async function resolveImage(src: string): Promise<ResolvedImage> {
     return { src, ...size, webpSrcset: parts.length ? parts.join(", ") : undefined };
 }
 
+/**
+ * A single URL for places that can't take a srcset, such as a video `poster`: the 1280px WebP when it
+ * exists, otherwise the full-size WebP, otherwise the original file.
+ */
+export function singleImageUrl(src: string): string {
+    if (!isLocal(src) || !/\.(png|jpe?g)$/i.test(src)) return src;
+    const base = strip(src);
+    return [`${base}-1280.webp`, `${base}.webp`].find(exists) ?? src;
+}
+
 export interface ResolvedVideo {
     /** The file to play: the optimised `.web.mp4` when it exists, otherwise the original. */
     src: string;

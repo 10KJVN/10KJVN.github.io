@@ -1,0 +1,25 @@
+---
+/**
+ * DEV ONLY. Rendered in <head> by Layout.astro when `import.meta.env.DEV`, so it never reaches a build.
+ * Applies the Theme lab's preview choice (localStorage) to <html> before the first paint, and carries it
+ * over to the next page during page transitions (the router would otherwise reset <html> to the build defaults).
+ * It never reads or writes the "theme" key: the light/dark preference is untouched.
+ */
+---
+
+<script is:inline>
+	(function () {
+		var KEYS = { lightVariant: "dev:light-variant", consoleHousing: "dev:console-housing" };
+		function applyTo(root) {
+			for (var attr in KEYS) {
+				var value = null;
+				try { value = localStorage.getItem(KEYS[attr]); } catch (e) {}
+				if (value) root.dataset[attr] = value;
+			}
+		}
+		applyTo(document.documentElement);
+		if (window.__themeLabBoot) return;
+		window.__themeLabBoot = true;
+		document.addEventListener("astro:before-swap", function (event) { applyTo(event.newDocument.documentElement); });
+	})();
+</script>

@@ -7,9 +7,11 @@ interface Props {
     /** Start time in seconds. 0 or omitted starts from the beginning. */
     start?: number;
     caption?: string;
+    /** Above the fold (the console hero): load the thumbnail right away instead of lazily. */
+    priority?: boolean;
 }
 
-const { id, title, start = 0, caption = "" } = Astro.props;
+const { id, title, start = 0, caption = "", priority = false } = Astro.props;
 
 const startAt: number = Math.max(0, Math.floor(start));
 const watchUrl: string = `https://www.youtube.com/watch?v=${id}${startAt > 0 ? `&t=${startAt}s` : ""}`;
@@ -30,7 +32,8 @@ const thumb: string = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
             <img
                     src={thumb}
                     alt=""
-                    loading="lazy"
+                    loading={priority ? "eager" : "lazy"}
+                    fetchpriority={priority ? "high" : undefined}
                     decoding="async"
                     width="1280"
                     height="720"
@@ -38,7 +41,7 @@ const thumb: string = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
             />
             <span
                     aria-hidden="true"
-                    class="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-surface/90 text-text shadow-[0_0_24px_var(--glow)] transition group-hover:border-accent group-hover:text-accent"
+                    class="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-surface/90 text-text shadow-[0_0_24px_var(--glow)] transition group-hover:border-hover group-hover:text-hover"
             >
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
             </span>

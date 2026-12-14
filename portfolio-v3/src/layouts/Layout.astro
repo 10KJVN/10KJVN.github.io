@@ -3,10 +3,12 @@ import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
 import { siteConfig } from "../config";
+import ThemeLabBoot from "../components/dev/ThemeLabBoot.astro";
+import ThemeLab from "../components/dev/ThemeLab.astro";
 import "../styles/global.css";
 
 // Central switch: src/config.ts -> pageTransitions.enabled
-const { pageTransitions } = siteConfig;
+const { pageTransitions, lightTheme } = siteConfig;
 
 interface Props {
 	title?: string;
@@ -29,7 +31,12 @@ const mainWidth = {
 ---
 
 <!doctype html>
-<html lang="en" style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}>
+<html
+	lang="en"
+	style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}
+	data-light-variant={lightTheme.variant}
+	data-console-housing={lightTheme.consoleHousing}
+>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -55,13 +62,24 @@ const mainWidth = {
 				});
 			})();
 		</script>
+		<!-- Dev only: applies the Theme lab's preview choice before the first paint. Never rendered in a build. -->
+		{import.meta.env.DEV && <ThemeLabBoot />}
 
 		<noscript><style>[data-theme-toggle] { display: none; }</style></noscript>
+		<script>
+			// Page transitions build the next page with DOMParser. A <video src> parsed there tries to load inside
+			// that inert document, fails with MEDIA_ERR_SRC_NOT_SUPPORTED, and the browser never retries once the
+			// element is moved into the live page, so it stays dead until a full reload. Restart those loads.
+			// (ProjectConsole retries its own video earlier, while it connects, so its autoplay still works.)
+			document.addEventListener("astro:after-swap", () => {
+				document.querySelectorAll<HTMLVideoElement>("video").forEach((video) => {
+					if (video.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) video.load();
+				});
+			});
+		</script>
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<!-- <link rel="stylesheet" href="/styles/global.css"> Imported via Astro -->
-		<!-- <meta name="generator" content={Astro.generator} /> -->
 	</head>
 
 	<!-- Site shell: a full-height column. <main> grows (flex-1), so the footer is pushed to the
@@ -81,6 +99,7 @@ const mainWidth = {
 		</main>
 
 		<Footer />
+		{import.meta.env.DEV && <ThemeLab />}
 	</body>
 </html>
 

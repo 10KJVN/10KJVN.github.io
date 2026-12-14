@@ -15,7 +15,7 @@ const { links = [], variant = "default" } = Astro.props;
 const wrapper: string = variant === "compact" ? "flex flex-wrap gap-2 md:justify-end" : "flex flex-wrap gap-3 mb-10";
 const pill: string =
     variant === "compact"
-        ? "inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-xs text-text transition hover:border-accent hover:text-accent"
+        ? "inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-xs text-text transition hover:border-hover hover:text-hover"
         : "text-sm px-4 py-2 rounded-full border border-border-strong text-text/70 hover:text-text hover:bg-primary/50 transition";
 ---
 

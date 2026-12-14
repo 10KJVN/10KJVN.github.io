@@ -1,9 +1,16 @@
 ---
 /**
-    * Dev-only test route: /dev/media-prototype
-    * getStaticPaths returns nothing in a production build, so no page is generated there.
-    * Delete this file and src/components/dev/ when the prototype is merged into ProjectConsole.
-    */
+ * Dev-only test pages for the Project Console, one URL per tool:
+ *   /dev/media-prototype   index: links to every tool below
+ *   /dev/media-switcher    the original media switcher prototype (MediaSwitcher.astro)
+ *   /dev/console-cases     the real ProjectConsole with test data (MP4, YouTube, still only, branding...)
+ *   /dev/finish            housing finish comparison
+ *   /dev/dpad              D-pad button style comparison
+ *   /dev/motif             X / Y motif comparison
+ *   /dev/buttons           D-pad button comparison
+ * getStaticPaths returns nothing in a production build, so none of these pages exist on the live site.
+ * The tools themselves are in src/components/dev/.
+ */
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
 import ProjectConsole from "../../components/ProjectConsole.astro";
@@ -13,9 +20,24 @@ import MotifCompare from "../../components/dev/MotifCompare.astro";
 import ButtonCompare from "../../components/dev/ButtonCompare.astro";
 import { resolveHeroNav, type ResolvedNav } from "../../lib/heroNav";
 
+const TOOLS: Record<string, string> = {
+    "media-switcher": "Media switcher prototype",
+    "console-cases": "Project Console test cases",
+    "finish": "Housing finishes",
+    "dpad": "D-pad styles",
+    "motif": "X / Y motif",
+    "buttons": "D-pad buttons",
+};
+
+// Astro runs getStaticPaths on its own, before the rest of this file, so it can't read TOOLS above:
+// keep both lists in step when you add a tool.
 export function getStaticPaths() {
-    return import.meta.env.DEV ? [{ params: { tool: "media-prototype" } }] : [];
+    if (!import.meta.env.DEV) return [];
+    const tools: string[] = ["media-prototype", "media-switcher", "console-cases", "finish", "dpad", "motif", "buttons"];
+    return tools.map((tool: string) => ({ params: { tool } }));
 }
+
+const { tool } = Astro.params;
 
 interface TestCase {
     label: string;
@@ -24,8 +46,7 @@ interface TestCase {
     loop?: boolean;
 }
 
-// PLACEHOLDER paths: swap the video paths for real files in /public.
-// The still paths already exist in your content.
+// /dev/media-switcher test media (real files from public/).
 const cases: TestCase[] = [
     { label: "1. Still + MP4 (video first, muted autoplay)", still: "/images/thumbnails/octo-radialThumb.png", video: "/videos/firstspark/first-light-720p.mp4" },
     { label: "2. Still + YouTube (click-to-load, untouched)", still: "/images/starfall/RadialThumb.png", video: "https://www.youtube.com/watch?v=D2BGo7aahJI" },
@@ -44,8 +65,7 @@ interface ConsoleCase {
     heroNavigation?: { left?: string; right?: string; up?: string; down?: string };
 }
 
-// PLACEHOLDER video path: reuse the same real .mp4 as in your media cases.
-// The two branding marks are STAND-INS (existing icons) just to test the layout. They are not real branding.
+// /dev/console-cases test data. The two branding marks are STAND-INS (existing icons) just to test the layout. They are not real branding.
 const consoleCases: ConsoleCase[] = [
     { label: "A. Still + MP4, Unity, ongoing",
         thumbnail: "/images/thumbnails/octo-radialThumb.png",
@@ -70,39 +90,55 @@ const consoleCases: ConsoleCase[] = [
 ];
 
 const consoleNavs: ResolvedNav[] = await Promise.all(
-    consoleCases.map((item: ConsoleCase, index: number): Promise<ResolvedNav> => resolveHeroNav(item.heroNavigation, "/dev/media-prototype")),
+    consoleCases.map((item: ConsoleCase): Promise<ResolvedNav> => resolveHeroNav(item.heroNavigation, "/dev/console-cases")),
 );
 ---
 
-<Layout title="Media prototype (dev)" description="Dev only" width="wide">
-    <!--<main class="mx-auto max-w-3xl space-y-16 px-8 py-20">-->
-    <!--    {cases.map((item: TestCase) => (-->
-    <!--            <section>-->
-    <!--                <h2 class="label mb-3">{item.label}</h2>-->
-    <!--                <MediaSwitcher still={item.still} video={item.video} loop={item.loop} alt="Prototype test media" />-->
-    <!--            </section>-->
-    <!--    ))}-->
-    <!--    <p class="text-sm text-muted">End of page: this text must not move when you switch media above.</p>-->
-    <!--</main>-->
+<Layout title={`${TOOLS[tool] ?? "Dev tools"} (dev)`} description="Dev only" width="wide">
+    {tool === "media-prototype" && (
+            <main class="mx-auto max-w-3xl px-8 py-20">
+                <h1 class="label mb-6">Dev tools</h1>
+                <ul class="space-y-2">
+                    {Object.entries(TOOLS).map(([slug, label]) => (
+                            <li><a class="text-accent underline" href={`/dev/${slug}`}>{label}</a> <span class="label">/dev/{slug}</span></li>
+                    ))}
+                </ul>
+            </main>
+    )}
 
-    <!--<div class="mx-auto mt-8 max-w-[1440px] space-y-16 px-8 pb-24">-->
-    <!--    {consoleCases.map((item: ConsoleCase, index: number) => (-->
-    <!--            <section>-->
-    <!--                <h2 class="label mb-3">{item.label}</h2>-->
-    <!--                <ProjectConsole-->
-    <!--                        thumbnail={item.thumbnail}-->
-    <!--                        video={item.video}-->
-    <!--                        engine={item.engine}-->
-    <!--                        status={item.status}-->
-    <!--                        branding={item.branding}-->
-    <!--                        navigation={consoleNavs[index]}-->
-    <!--                        alt="Prototype console media"-->
-    <!--                />-->
-    <!--            </section>-->
-    <!--    ))}-->
-    <!--</div>-->
-    <!--<DpadCompare />-->
-    <!--<FinishCompare />-->
-    <!--<MotifCompare />-->
-    <ButtonCompare />
+    {tool === "media-switcher" && (
+            <main class="mx-auto max-w-3xl space-y-16 px-8 py-20">
+                {cases.map((item: TestCase) => (
+                        <section>
+                            <h2 class="label mb-3">{item.label}</h2>
+                            <MediaSwitcher still={item.still} video={item.video} loop={item.loop} alt="Prototype test media" />
+                        </section>
+                ))}
+                <p class="text-sm text-muted">End of page: this text must not move when you switch media above.</p>
+            </main>
+    )}
+
+    {tool === "console-cases" && (
+            <div class="mx-auto mt-8 max-w-[1440px] space-y-16 px-8 pb-24">
+                {consoleCases.map((item: ConsoleCase, index: number) => (
+                        <section>
+                            <h2 class="label mb-3">{item.label}</h2>
+                            <ProjectConsole
+                                    thumbnail={item.thumbnail}
+                                    video={item.video}
+                                    engine={item.engine}
+                                    status={item.status}
+                                    branding={item.branding}
+                                    navigation={consoleNavs[index]}
+                                    alt="Prototype console media"
+                            />
+                        </section>
+                ))}
+            </div>
+    )}
+
+    {tool === "finish" && <FinishCompare />}
+    {tool === "dpad" && <DpadCompare />}
+    {tool === "motif" && <MotifCompare />}
+    {tool === "buttons" && <ButtonCompare />}
 </Layout>

@@ -1,36 +1,44 @@
 ---
 /**
-    * The Project Console: the hero media area of a project or feature page.
-    * Geometric shell, 16:9 display, media selector on the left, engine / status / playback on the right.
-    *
-    * STAGE 2A: markup and styling only. The script (media switching, playback) is stage 2B.
-    * Stage 3 adds the D-pad at the top of the left panel, where the marker comment is.
-    *
-    * Media rules:
-    *   Still + video -> video first. The still stays selectable.
-    *   Still only    -> just the still, no selector, no playback controls.
-    *   MP4           -> muted autoplay attempt, with Play/Pause and Sound in the right panel.
-    *   YouTube       -> the existing click-to-load embed, untouched. YouTube keeps its own controls.
-    *
-    * Media integrity: the display is always 16:9 and the media is always `contain`.
-    * Scanlines, gradients and glow live on the backplate BEHIND the media.
-    * Nothing is ever drawn over the media: no filter, overlay, blur, grain or border radius.
-    *
-    * Numbers you may want to tweak (all on `project-console` in the style block):
-    *   --chamfer  size of the cut corners. 22px = cut. 0px = square corners. 40px = a deeper cut.
-    *   --side     width of the left and right panels. Fluid between 180px and 264px.
-    *              A fixed width: --side: 240px. A wider display: lower the 18.3vw, e.g. 16vw.
-    *   --gap      space between the three columns.
-    *   --pad      space between the shell edge and its content.
-    *
-    * Loop: on by default (a looping gameplay clip fits a visual-first hero). Pass loop={false} to play once.
-    */
+ * The Project Console: the hero at the top of every project and feature page (rendered by PageHero.astro).
+ * A cut-corner housing with a 16:9 display in the middle, the D-pad and media selector on the left,
+ * and engine / status / branding / playback on the right.
+ *
+ * This file has three parts:
+ *   frontmatter  decides what to show (video kind, poster, D-pad links, branding) from the page's front matter.
+ *   <style>      layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
+ *                files in src/styles/console/ and follow the site theme (see theme.css there).
+ *   <script>     the <project-console> element - media switching, playback, the drag knob. See the class comment.
+ *
+ * Media rules:
+ *   Still + video -> video first. The still stays selectable.
+ *   Still only    -> just the still, no selector, no playback controls.
+ *   MP4           -> muted autoplay attempt, with Play/Pause and Sound in the right panel. Loops unless loop={false}.
+ *   YouTube       -> the click-to-load embed (YouTubeEmbed.astro). YouTube keeps its own controls.
+ *
+ * Media integrity: the display is always 16:9 and the media is always `contain`. Scanlines, gradients and glow
+ * live on the backplate BEHIND the media. Nothing is ever drawn over it: no filter, overlay, blur, grain or radius.
+ *
+ * Numbers you may want to tweak (all on `project-console` at the top of the style block):
+ *   --chamfer        size of the cut corners. 22px = cut. 0px = square corners. 40px = a deeper cut.
+ *   --side           width of the left and right panels. Fluid between 180px and 264px.
+ *                    A fixed width: --side: 240px. A wider display: lower the 18.3vw, e.g. 16vw.
+ *   --gap            space between the three columns.
+ *   --pad            space between the shell edge and its content.
+ *   --dpad-offset-y  how far the D-pad sits below the top of the left panel (three-column layout only).
+ * The D-pad's button shape (size, gap, rim) is in src/lib/dpad.ts.
+ */
 import Img from "./Img.astro";
 import YouTubeEmbed from "./YouTubeEmbed.astro";
-import { resolveVideo } from "../lib/media";
+import { resolveVideo, singleImageUrl } from "../lib/media";
 import { resolveEngines, type EngineMark } from "../lib/engineLogos";
-import type { Direction, NavTarget, ResolvedNav } from "../lib/heroNav";
-import BrandIcon from "../components/BrandIcon.astro";
+import type { Direction, ResolvedNav } from "../lib/heroNav";
+import { buildPads, type PadView } from "../lib/dpad";
+import BrandIcon from "./BrandIcon.astro";
+import "../styles/console/finish.css";
+import "../styles/console/dpad.css";
+import "../styles/console/dpad-motif.css";
+import "../styles/console/theme.css";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -47,6 +55,8 @@ interface Props {
     alt: string;
     /** Finished-gameplay video: a YouTube link or an .mp4 path. Empty = still only. */
     video?: string;
+    /** YouTube only: start position in seconds when the visitor presses play. MP4 ignores it. */
+    videoStart?: number;
     loop?: boolean;
     /** Free text from the front matter, e.g. "Unity". A comma means several engines. */
     engine?: string;
@@ -59,88 +69,42 @@ interface Props {
     class?: string;
 }
 
-const { thumbnail, alt, video = "", loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
+const { thumbnail, alt, video = "", videoStart, loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
 
-// Same detection as HeroMedia.astro, so every component agrees on what counts as YouTube / MP4.
+// The 11-character video id from any common YouTube link (watch?v=, youtu.be/, embed/).
 const youtubeId: string | null =
     video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
 const clip = !youtubeId && /\.(mp4|gif)$/i.test(video) ? await resolveVideo(video) : null;
 const kind: "youtube" | "mp4" | "none" = youtubeId ? "youtube" : clip ? "mp4" : "none";
+// Poster: the page's still (what the Still panel shows), so nothing changes when the video takes over.
+// As a ~1280px WebP: a poster can't use a srcset, and the original is often a multi-MB PNG. It is the
+// first thing painted in the hero (the LCP image), so its size matters most on mobile.
+const poster: string = singleImageUrl(thumbnail);
 const hasVideo: boolean = kind !== "none";
 
 // An unusable heroVideo would otherwise silently fall back to the still, which is easy to miss.
 if (video !== "" && kind === "none") {
     console.warn(
         `[ProjectConsole] heroVideo "${video}" is not usable and the still is shown instead. ` +
-        `It must start with "/" and be a YouTube link, an .mp4, or a .gif that has a ".web.mp4" next to it.`,
+        `It must be a YouTube link, or a path starting with "/" to an .mp4 (or a .gif that has a ".web.mp4" next to it).`,
     );
 }
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
+// With two marks, the second one sits in the top-left corner of the console; the first stays on the right.
+const sideMarks: Branding[] = marks.slice(0, 1);
+const cornerMark: Branding | undefined = marks[1];
 
-// ---- D-pad geometry ----
-// Each button is a polygon wedge, generated here once so the markup stays short.
-// All numbers are percentages of the D-pad box (50 = the box edge).
-const PAD_OUTER: number = 44; // how far the buttons reach from the center. Bigger = bigger buttons, smaller margin to the housing.
-const PAD_GAP: number = 3.0; // the negative-space X: bigger = a wider X between the buttons.
-const PAD_FLAT: number = 4; // the flat cut at each button's inner tip. 0 = a sharp point.
-const PAD_RIM: number = 1.4; // rim thickness: the line that lights up on hover and focus.
+// The console's look (src/styles/console/theme.css). Dev compare pages pass their own experiment classes,
+// which always include "finish"; they then get none of these, so the comparisons keep rendering as before.
+const DEFAULT_SKIN: string = "finish finish-auto dpad-ds dpad-motif-auto";
+const skin: string = /\bfinish\b/.test(className) ? "" : DEFAULT_SKIN;
 
-interface PadView {
-    dir: Direction;
-    turn: number;
-    rim: string;
-    face: string;
-    target: NavTarget | null;
-}
-
+// The four D-pad buttons. An unset direction is drawn inactive.
 const nav: ResolvedNav = navigation ?? { left: null, right: null, up: null, down: null };
-
+const pads: PadView[] = buildPads(nav);
 const ARROW: Record<Direction, string> = { up: "↑", right: "→", down: "↓", left: "←" };
-
-/** The "up" wedge, rotated clockwise by `turn` degrees. Returns a CSS polygon(). */
-function wedge(radius: number, gap: number, turn: number): string {
-    // Where the wedge's slanted sides meet the outer circle.
-    const edgeU: number = (-gap + Math.sqrt(2 * radius * radius - gap * gap)) / 2;
-    const edgeV: number = edgeU + gap;
-    const first: number = Math.atan2(edgeV, edgeU);
-    const last: number = Math.PI - first;
-
-    const points: [number, number][] = [[-PAD_FLAT, PAD_FLAT + gap], [PAD_FLAT, PAD_FLAT + gap]];
-    const steps: number = 14;
-    for (let i: number = 0; i <= steps; i++) {
-        const angle: number = first + ((last - first) * i) / steps;
-        points.push([radius * Math.cos(angle), radius * Math.sin(angle)]);
-    }
-
-    const rad: number = (turn * Math.PI) / 180;
-    const corners: string[] = points.map(([u, v]: [number, number]): string => {
-        const dx: number = u;
-        const dy: number = -v;
-        const x: number = 50 + dx * Math.cos(rad) - dy * Math.sin(rad);
-        const y: number = 50 + dx * Math.sin(rad) + dy * Math.cos(rad);
-        return `${x.toFixed(2)}% ${y.toFixed(2)}%`;
-    });
-    return `polygon(${corners.join(", ")})`;
-}
-
-// Clockwise from the top. This is also the Tab order.
-const PAD_ORDER: { dir: Direction; turn: number }[] = [
-    { dir: "up", turn: 0 },
-    { dir: "right", turn: 90 },
-    { dir: "down", turn: 180 },
-    { dir: "left", turn: 270 },
-];
-
-const pads: PadView[] = PAD_ORDER.map(({ dir, turn }: { dir: Direction; turn: number }): PadView => ({
-    dir,
-    turn,
-    rim: wedge(PAD_OUTER, PAD_GAP, turn),
-    // The face is the same wedge pulled in by the rim thickness, so the rim is an even line all round.
-    face: wedge(PAD_OUTER - PAD_RIM, PAD_GAP + PAD_RIM * Math.SQRT2, turn),
-    target: nav[dir],
-}));
 
 const STATUS_LABEL: Record<Status, string> = {
     ongoing: "Ongoing",
@@ -149,15 +113,21 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 ---
 
-<project-console class={className} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+<project-console class={`${skin} ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
     <div class="shell">
         <div class="inner">
 
-            <!-- LEFT: spatial navigation (stage 3) above, media selector below. -->
+            <!-- LEFT: optional second brand mark, the D-pad, then the media selector at the bottom. -->
             <div class="left">
+                {cornerMark && (
+                        <div class="corner-brand" title={cornerMark.label}>
+                            <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />
+                        </div>
+                )}
+
                 <nav class="dpad" aria-label="Project navigation">
-                    <!-- Delete this <p> if you don't want the caption. The nav already has its own accessible name. -->
-                    <!--<p class="dpad__title" aria-hidden="true">Curated project index</p>-->
+                    {/* Optional caption above the pad: uncomment to show it. The nav already has its own accessible name. */}
+                    {/* <p class="dpad__title" aria-hidden="true">Curated project index</p> */}
 
                     <div class="dpad__pad">
                         <div class="dpad__well" aria-hidden="true"></div>
@@ -215,7 +185,7 @@ const STATUS_LABEL: Record<Status, string> = {
                                 <video
                                         data-video
                                         src={clip.src}
-                                        poster={clip.poster ?? thumbnail}
+                                        poster={poster}
                                         width={clip.width}
                                         height={clip.height}
                                         muted
@@ -229,7 +199,7 @@ const STATUS_LABEL: Record<Status, string> = {
 
                     {kind === "youtube" && youtubeId && (
                             <div class="panel" data-panel="video">
-                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} />
+                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} start={videoStart} priority />
                             </div>
                     )}
 
@@ -264,9 +234,9 @@ const STATUS_LABEL: Record<Status, string> = {
                         </div>
                 )}
 
-                {marks.length > 0 && (
+                {sideMarks.length > 0 && (
                         <ul class="brands" aria-label="Associated marks">
-                            {marks.map((mark: Branding) => (
+                            {sideMarks.map((mark: Branding) => (
                                     <li class="brand" title={mark.label}>
                                         <Img src={mark.image} alt={mark.alt} sizes="160px" />
                                     </li>
@@ -306,6 +276,9 @@ const STATUS_LABEL: Record<Status, string> = {
         --side: clamp(180px, 18.3vw, 264px);
         --gap: 12px;
         --pad: 16px;
+        /* D-pad drop: extra space above the D-pad in the three-column layout. It moves the whole pad,
+           so the buttons' hit areas move with it. 0 = flush with the top. 0.75rem = slightly lower. 2rem = clearly lower. */
+        --dpad-offset-y: 0.75rem;
         --status-ongoing: #4ade80;
         --status-on-hold: #fbbf24;
         --status-completed: var(--color-chrome);
@@ -401,6 +374,8 @@ const STATUS_LABEL: Record<Status, string> = {
         }
 
         .right { padding-left: var(--gap); border-left: 1px solid var(--color-border); }
+
+        .dpad { margin-top: var(--dpad-offset-y); }
     }
 
     /* ---- Display ---- */
@@ -441,8 +416,8 @@ const STATUS_LABEL: Record<Status, string> = {
     .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 
     /* ---- D-pad ----
-   The pad is dark polymer in both themes on purpose: it is a physical object, so it doesn't follow light mode.
-   Gloss strength: change the 0.17 below (0 = flat, 0.3 = very shiny). */
+   These are the base styles. The buttons actually shown (dark in the dark theme, white in the light theme) are
+   drawn by src/styles/console/dpad.css and theme.css on top of them. */
     .dpad { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 
     .dpad__title {
@@ -546,7 +521,7 @@ const STATUS_LABEL: Record<Status, string> = {
         background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-surface-alt) 70%, transparent), var(--color-background) 75%);
         box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55), 0 0 0 1px var(--color-border-strong);
     }
-    /* The knob rests to the side of the selected option. Stage 2B overrides --stick-x while dragging. */
+    /* The knob rests to the side of the selected option. The script overrides --stick-x while dragging. */
     project-console[data-active="video"] .stick { --stick-x: 0.8rem; }
     project-console[data-active="still"] .stick { --stick-x: -0.8rem; }
 
@@ -637,8 +612,12 @@ const STATUS_LABEL: Record<Status, string> = {
     }
 
     /* Logos keep their own proportions: fixed height, automatic width. */
-    .brand :global(picture) { display: contents; }
+    .brand :global(picture), .corner-brand :global(picture) { display: contents; }
     .brand :global(img) { display: block; height: 2.5rem; width: auto; max-width: 100%; object-fit: contain; }
+
+    /* The second mark, top-left. Left-aligned in a panel that otherwise centres its content. */
+    .corner-brand { align-self: flex-start; }
+    .corner-brand :global(img) { display: block; height: 2rem; width: auto; max-width: 8rem; object-fit: contain; }
 
     .transport { margin-top: auto; display: flex; gap: 0.5rem; }
     .tbtn {
@@ -661,7 +640,7 @@ const STATUS_LABEL: Record<Status, string> = {
     }
     .tbtn[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
 
-    /* Icons: which one shows is driven by state. Stage 2B sets data-playing on the Play/Pause button. */
+    /* Icons: which one shows is driven by state. The script sets data-playing on the Play/Pause button. */
     .tbtn .icon--pause { display: none; }
     .tbtn[data-playing="true"] .icon--play { display: none; }
     .tbtn[data-playing="true"] .icon--pause { display: block; }
@@ -681,9 +660,21 @@ const STATUS_LABEL: Record<Status, string> = {
     // A release closer than this (in px) to the stick's centre counts as a tap, which toggles the selection.
     const STICK_TAP_PX: number = 6;
 
+    /**
+     * <project-console>: the interactive part of the console. Responsible for
+     *   - switching between the Still and Gameplay panels (buttons, arrow keys, or the drag knob),
+     *   - MP4 playback: the muted autoplay attempt, Play/Pause, Sound, and reduced-motion handling,
+     *   - resetting a YouTube embed when the visitor switches to the still.
+     * D-pad links are plain <a> elements and need no script.
+     *
+     * Lifecycle: the browser calls connectedCallback whenever a console is put on the page. With page
+     * transitions every navigation brings a brand-new element, so each page gets a fresh instance and the old
+     * one is simply thrown away with its listeners (all of them are on the element itself, never on document).
+     *
+     * State: the DOM is the state. `data-active` = selected media, `video.paused` / `video.muted` = playback,
+     * the `stick--drag` class = a drag in progress. Nothing is mirrored in JS variables.
+     */
     class ProjectConsole extends HTMLElement {
-        // The DOM is the state: `data-active` = selected media, `video.paused` / `video.muted` = playback,
-        // the `stick--drag` class = a drag in progress. Nothing is mirrored in JS variables.
         private video: HTMLVideoElement | null = null;
         private playButton: HTMLElement | null = null;
         private soundButton: HTMLElement | null = null;
@@ -836,6 +827,9 @@ const STATUS_LABEL: Record<Status, string> = {
 
         private async play(): Promise<void> {
             if (!this.video) return;
+            // A video that arrived with a page transition failed to load in the parsed page (see Layout.astro).
+            // This runs while the console connects, before the layout's after-swap retry, so retry here first.
+            if (this.video.error) this.video.load();
             try {
                 await this.video.play();
             } catch {

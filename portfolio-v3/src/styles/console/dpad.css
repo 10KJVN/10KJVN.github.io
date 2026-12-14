@@ -1,7 +1,7 @@
 /* ============================================================================================
-   D-PAD GEOMETRY EXPERIMENT (dev only).
-   Imported by src/components/dev/DpadCompare.astro and nothing else, so no production page loads it.
-   Delete this file together with src/components/dev/ when the experiment is over.
+   D-PAD GEOMETRY AND BUTTONS.
+   Imported by ProjectConsole.astro, which uses dpad-ds (the DualSense-inspired buttons) in both themes.
+   The light theme's white button material is set in ./theme.css. The other presets are kept for the dev compare pages.
 
    HOW TO USE
    Add one class next to the finish class on a <ProjectConsole class="...">:
@@ -121,7 +121,7 @@ project-console:is(.dpad-subtle, .dpad-defined) a.pad::before {
 
 
 /* ============================================================================================
-   D-PAD BUTTON REDESIGN (dev only): four separate, sculpted buttons inspired by the DualSense.
+   D-PAD BUTTON REDESIGN: four separate, sculpted buttons inspired by the DualSense.
    Everything below is NEW. The dpad-subtle and dpad-defined blocks above are untouched, so you can still compare.
 
    HOW TO USE

@@ -1,9 +1,9 @@
 /* ============================================================================================
-   D-PAD X / Y MOTIF (dev only).
-   Imported by the dev compare components (src/components/dev/*Compare.astro), so no production page loads it.
-   Delete this file together with src/components/dev/ when the experiment is over.
+   D-PAD X / Y MOTIF.
+   Imported by ProjectConsole.astro. Production uses dpad-motif-auto: the X in dark, the Y in light (set in ./theme.css).
+   The dev compare pages use dpad-motif-x / dpad-motif-y directly.
    Load order matters where two rules have the same specificity:
-   console-finishes.css first, then console-dpad.css, then this file.
+   finish.css first, then dpad.css, then this file.
 
    HOW TO USE
    Add one symbol class and one tip class next to the finish and button classes on a <ProjectConsole class="...">:
@@ -18,7 +18,7 @@
        dpad-nospill        switches the inner-edge spill off.
    The symbol and the rims work with any D-pad.
    The inner-edge spill needs the rotated buttons (dpad-subtle, dpad-defined, dpad-ds or dpad-clean).
-   The width and length of the light come from the D-pad geometry (--dp-gap-out, --dp-reach, --dp-cut). See console-dpad.css.
+   The width and length of the light come from the D-pad geometry (--dp-gap-out, --dp-reach, --dp-cut). See dpad.css.
 
    HOW IT BEHAVES
    Nothing happens when the cursor enters the housing.
@@ -107,7 +107,7 @@ project-console.dpad-motif-flat   { --dp-motif-tip-round: 0px; }
 project-console.dpad-motif-smooth { --dp-motif-tip-round: 50%; }
 
 /* ---- Defaults. :where() keeps their specificity at zero, so any class of yours overrides them. ---- */
-project-console:where(.dpad-motif-x, .dpad-motif-y) {
+project-console:where(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) {
 
     /* Colour of Rim 2, the soft glow. It follows the main colour by default, so the Y needs nothing here. */
     --dp-motif-halo-color: var(--dp-motif-color);
@@ -147,19 +147,19 @@ project-console:where(.dpad-motif-x, .dpad-motif-y) {
 
 
 /* ---- Buttons that are switched off are still buttons. Resting on one must not light the symbol. ---- */
-/*project-console:is(.dpad-motif-x, .dpad-motif-y) .pad--off { pointer-events: auto; cursor: default; }*/
+/*project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .pad--off { pointer-events: auto; cursor: default; }*/
 /* I commented it out because this is the most likely discovery of the feature, if my prediction and assumption is right. Less obscure way to find out about it i think */
 
 /* ---- The symbol: light behind the buttons, drawn in a frame turned 45 degrees.
         In that frame the "/" line is a plain horizontal band and the "\" arms are plain vertical bars.
         So the "/" line is ONE continuous band (X and Y alike) and each "\" arm is its own bar.
         Only the gaps (and the translucent rims) show, because the buttons cover the rest. ---- */
-project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well {
+project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well {
     /* Half the thickness of every bar, in percent of the D-pad box. Taken from your gap setting. */
     --hw: calc((var(--dp-gap-out, 3) + var(--dp-motif-spread)) / 1.4142);
 }
 
-project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::before {
+project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -187,7 +187,7 @@ project-console.dpad-motif-y .dpad__well::before { --l-lr: none; }
 
 /* ---- The rims: a thin ring inside the housing edge (Rim 1) and a soft halo inside and around it (Rim 2).
         The pulse swings them in opposite phase: when Rim 1 is at its peak, Rim 2 is at its lowest. ---- */
-project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::after {
+project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -208,7 +208,7 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well::after {
 /* ---- Inner spill: light bleeding onto the inside edges of each button (only with dpad-spill).
         Each button is a rotated copy of the "up" segment, so one pair of gradients covers all four.
         The glow starts at the button's slanted edge and fades inward over --dp-motif-inner-spill. ---- */
-project-console:is(.dpad-motif-x, .dpad-motif-y) .pad::after {
+project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .pad::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -233,35 +233,35 @@ project-console:is(.dpad-motif-x, .dpad-motif-y) .pad::after {
     /* The pulse always exists but is PAUSED. Hovering lets it run, and leaving pauses it where it is.
        So when the cursor leaves, the rims fade out from their current brightness instead of jumping.
        The pulse starts once the reveal has finished. */
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well {
         animation: dp-motif-pulse var(--dp-motif-pulse-duration) ease-in-out calc(var(--dp-motif-delay) + var(--dp-motif-reveal)) infinite alternate paused;
     }
 
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well:hover {
         animation-play-state: running;
     }
 
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover::before {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well:hover::before {
         opacity: var(--dp-motif-opacity);
         transition: opacity var(--dp-motif-reveal) ease var(--dp-motif-delay);
     }
 
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover::after,
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well:hover ~ .pad::after {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well:hover::after,
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well:hover ~ .pad::after {
         opacity: 1;
         transition: opacity var(--dp-motif-reveal) ease var(--dp-motif-delay);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    project-console:is(.dpad-motif-x, .dpad-motif-y) {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) {
         /* The reveal and fade become instant. The delay stays, because waiting is not motion. */
         --dp-motif-reveal: 1ms;
         --dp-motif-fade: 1ms;
     }
 
     /* No pulse. The rims sit at a steady middle brightness instead of stopping at the pulse's starting point. */
-    project-console:is(.dpad-motif-x, .dpad-motif-y) .dpad__well {
+    project-console:is(.dpad-motif-x, .dpad-motif-y, .dpad-motif-auto) .dpad__well {
         animation: none;
         --dp-p: 0.5;
     }

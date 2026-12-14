@@ -2,7 +2,7 @@
  * Defines the structure and validation rules for portfolio content.
  *
  * Projects and features are loaded from MDX files and validated
- * against these schemas when Astro builds the site.c
+ * against these schemas when Astro builds the site.
  */
 
 import { defineCollection, z } from "astro:content";
@@ -17,14 +17,19 @@ const cardFields = {
 
     highlight: z.boolean().default(false), // homepage highlight
     order: z.number().optional(), // manual sort order
-    draft: z.boolean().default(false), // true = hidden from lists and not built as a page
+    // "public" (default): listed and built everywhere.
+    // "preview": work in progress. Only exists in `npm run dev` (Work in Progress section + its own page);
+    // a production build leaves it out of every listing and builds no page for it. See src/lib/content.ts.
+    visibility: z.enum(["public", "preview"]).default("public"),
 };
 
 // Project Information stats + quick links
 const infoFields = {
+    // Shown exactly as written. A year is full (2025) or abbreviated ('25); a range joins two with a dash:
+    //   2025 · "2023–2024" · "'25" · "'23 – '24"
     year: z.union([
         z.number().int(),
-        z.string().regex(/^\d{4}(?:\s*[-–—]\s*\d{4})?$/)
+        z.string().regex(/^(?:\d{4}|['’]\d{2})(?:\s*[-–—]\s*(?:\d{4}|['’]\d{2}))?$/)
     ]).optional(),
     duration: z.string().optional(),
     engine: z.string().optional(),
@@ -54,9 +59,9 @@ const heroFields = {
     // Empty = the hero uses `thumbnail`.
     heroVideo: z.string().optional(),
 
-    // "bounded" = height-capped (default). "full" = full content width, no height cap.
-    // The media is never cropped, so "full" makes the hero taller.
-    heroSize: z.enum(["bounded", "full"]).default("bounded"),
+    // YouTube heroVideo only: where playback starts when the visitor presses play, in seconds.
+    // Empty = from the beginning. Ignored for .mp4 videos.
+    heroVideoStart: z.number().int().nonnegative().optional(),
 
     // "About this Project" block. Empty = the block is not rendered.
     about: z.string().optional(),

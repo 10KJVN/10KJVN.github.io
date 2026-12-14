@@ -10,6 +10,10 @@ interface Props {
     href: string;
     tags?: string[];
     highlight?: boolean;
+    /** Work in progress (dev only): dashed frame and a "Preview" label. */
+    preview?: boolean;
+    /** Title level. h2 under a page's h1 (default), h3 inside a titled section. */
+    heading?: "h2" | "h3";
     size?: "regular" | "wide"; /** "regular" is the default. "wide" is a larger treatment; the parent decides where it is used and how wide it gets. */
     class?: string;
 }
@@ -23,6 +27,8 @@ const {
     tags = [],
     highlight = false,
     size = "regular",
+    preview = false,
+    heading: Heading = "h2",
     class: className = "",
 } = Astro.props;
 
@@ -42,11 +48,11 @@ const sizes = {
    target={isExternal ? "_blank" : undefined}
    rel={isExternal ? "noopener noreferrer" : undefined}
    data-tags={tags.join(",")}
-   class={`rounded-frame transition border hover:shadow-[0_0_48px_var(--glow)] group block overflow-hidden
+   class={`lt-card rounded-frame transition border hover:shadow-[0_0_48px_var(--glow)] group block overflow-hidden
     ${highlight 
       ? "border-primary/40 bg-surface hover:bg-surface-alt" 
       : "border-border bg-surface hover:bg-surface-alt"
-    } ${className}`}
+    } ${preview ? "border-dashed" : ""} ${className}`}
 >
     <div class="aspect-video overflow-hidden">
         <Img src={image}
@@ -59,8 +65,9 @@ const sizes = {
     </div>
 
   <div class="p-5">
-    <!-- h2: cards sit directly under the page's h1, so h3 would skip a level. -->
-    <h2 class={`${sizes.title} font-semibold mb-2`}>{title}</h2>
+    {preview && <p class="label mb-2 text-text">Preview · dev only</p>}
+    <!-- h2 under a page's h1; h3 inside a titled section (the `heading` prop), so no level is skipped. -->
+    <Heading class={`${sizes.title} font-semibold mb-2`}>{title}</Heading>
       <p class="opacity-70 text-sm leading-relaxed mb-3">{description}</p>
 
       {tags.length > 0 && (

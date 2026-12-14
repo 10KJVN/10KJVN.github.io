@@ -1,5 +1,6 @@
 import { getEntry } from "astro:content";
 import { resolveFeatureHref } from "./resolveFeatureHref";
+import { isInBuild } from "./content";
 
 /** A destination: a project slug or a feature slug. */
 export type NavTarget = { project: string } | { feature: string };
@@ -18,7 +19,7 @@ type NavEntry = { previous?: NavTarget } & (
 export const projectNav: Record<string, NavEntry> = {
     // Gameplay programming thread
     "operation-starfall": { next: { project: "candy-dandy" } },
-    "candy-dandy": { previous: { project: "operation-starfall" }, /* next: { project: "parachute" } */ },
+    "candy-dandy": { previous: { project: "operation-starfall" }, next: { project: "parachute" } },
     "parachute": { previous: { project: "candy-dandy" } },
 
     // Creative direction. Related, not a strict sequence.
@@ -57,6 +58,7 @@ async function resolve(target: NavTarget, label: NavLink["label"]): Promise<NavL
             console.warn(`[pageNav] project "${target.project}" does not exist, link skipped.`);
             return undefined;
         }
+        if (!isInBuild(entry)) return undefined; // a preview page: not built in production, so no link to it
         return { label, title: entry.data.title, href: `/projects/${entry.id}` };
     }
 
@@ -65,6 +67,7 @@ async function resolve(target: NavTarget, label: NavLink["label"]): Promise<NavL
         console.warn(`[pageNav] feature "${target.feature}" does not exist, link skipped.`);
         return undefined;
     }
+    if (!isInBuild(entry)) return undefined;
     return { label, title: entry.data.title, href: resolveFeatureHref(entry) };
 }
 
