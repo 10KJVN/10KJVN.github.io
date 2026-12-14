@@ -26,10 +26,19 @@ const props: Props = Astro.props;
            Different colour: change the var, e.g. var(--color-primary). Stronger glow: 12px. */
         --dot-color: var(--color-accent);
         --dot-glow: 8px;
+
         /* Wide layout (1024px+): distance from the display's bottom edge down to the centre of the dots.
            The hull strip under the display is about 20px tall, so 10px is the middle.
            Closer to the display: 7px. Closer to the bottom line: 13px. */
         --dot-center-y: 15px;
+
+        /* Hull stripe (wide layout only). The stripe is lifted to run through the dot centres, so it follows --dot-center-y.
+        Empty space on each side of a dot = dot radius + glow, so a smaller --dot-glow also tightens the break.
+        Wider break: add a few px, e.g. calc(var(--dot-size) / 2 + var(--dot-glow) + 4px). */
+        --line-clear: calc(var(--dot-size) / 2 + var(--dot-glow));
+
+        /* Length of the blur-out at each end of the break. 0px = hard cut. Longer = softer. */
+        --line-fade: 20px;
     }
 
     /* The row hangs in the hull strip under the display.
@@ -102,6 +111,32 @@ const props: Props = Astro.props;
     project-console.console-dots .choices .choice:focus-visible {
         outline: 2px solid var(--dot-color);
         outline-offset: 0;
+    }
+
+    /* Hull stripe: runs through the dots, breaks around them, fades out.
+   Wide layout only. Below 1024px the stripe stays exactly as in production. */
+    @media (min-width: 1024px) {
+        project-console.console-dots .inner::after {
+            /* Production puts the stripe at bottom: 9px. This lifts it to the dot centres.
+               The 12.5px comes from the inner padding (pad + 14px) minus the display border and half the stripe height. */
+            bottom: calc(var(--pad) + 12.5px - var(--dot-center-y));
+            /* One mask per dot, multiplied together (intersect). Each mask is solid, then fades out
+               over --line-fade, stays empty for --line-clear either side of its dot, then fades back in.
+               The dots sit at the middle of the console, so 50% is the centre and --dot-off is half their spacing. */
+            --dot-off: calc((var(--dot-hit) + var(--dot-gap)) / 2);
+            mask-image:
+                    linear-gradient(to right,
+                    #000 calc(50% - var(--dot-off) - var(--line-clear) - var(--line-fade)),
+                    transparent calc(50% - var(--dot-off) - var(--line-clear)),
+                    transparent calc(50% - var(--dot-off) + var(--line-clear)),
+                    #000 calc(50% - var(--dot-off) + var(--line-clear) + var(--line-fade))),
+                    linear-gradient(to right,
+                    #000 calc(50% + var(--dot-off) - var(--line-clear) - var(--line-fade)),
+                    transparent calc(50% + var(--dot-off) - var(--line-clear)),
+                    transparent calc(50% + var(--dot-off) + var(--line-clear)),
+                    #000 calc(50% + var(--dot-off) + var(--line-clear) + var(--line-fade)));
+            mask-composite: intersect;
+        }
     }
 </style>
 
