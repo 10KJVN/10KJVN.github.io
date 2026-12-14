@@ -19,7 +19,7 @@ type NavEntry = { previous?: NavTarget } & (
 export const projectNav: Record<string, NavEntry> = {
     // Gameplay programming thread
     "operation-starfall": { next: { project: "candy-dandy" } },
-    "candy-dandy": { previous: { project: "operation-starfall" }, /* next: { project: "parachute" } */ },
+    "candy-dandy": { previous: { project: "operation-starfall" }, next: { project: "parachute" } },
     "parachute": { previous: { project: "candy-dandy" } },
 
     // Creative direction. Related, not a strict sequence.

@@ -22,11 +22,11 @@ const features = sorted.map((entry) => ({
 }));
 
 // Order here = order of the filter pills. Every tag still shows on cards.
-const FILTER_TAGS: string[] = ["Unity", "C#", "Unreal", "C++", "Godot", "Gameplay", "Shaders", "UI"];
+const FILTER_TAGS: string[] = ["Unity", "C#", "C++", "Godot", "Gameplay", "Shaders", "UI"];
 const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => f.tags.includes(tag)));
 ---
 
-<Layout title="Features | Jahva's Portfolio">
+<Layout title="Features | Jahva's Portfolio" width="standard">
     <section class="py-24">
         <div class="max-w-5xl mx-auto px-6">
             <SectionHeader as="h1" title="Features" />

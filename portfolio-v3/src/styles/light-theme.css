@@ -43,7 +43,7 @@
 /* ---- 1. VARIANT PALETTES ---------------------------------------------------------------- */
 
 /* A. Soft Club Core. Also the fallback when no variant attribute is present. */
-:root,
+/*:root,*/
 :root[data-light-variant="soft-club"] {
   --lt-background: #D8E0DC;     /* muted mint-grey ground */
   --lt-surface: #EBEDE8;        /* Reading Surface */
@@ -112,12 +112,13 @@
 }
 
 /* C. Dream Pop Haze. Blue-green haze, diffused lilac, a low sunset. Soft, never bright. */
+:root,
 :root[data-light-variant="dream-pop"] {
   --lt-background: #D3DEE1;     /* blue-green haze */
   --lt-surface: #E7ECEC;
   --lt-surface-alt: #DCE3EA;
-  --lt-text: #2F3647;
-  --lt-muted: #525B6F;
+  --lt-text: #1F2533;     /* near-black slate, still blue-tinted so it matches the haze */
+  --lt-muted: #3F4857;    /* secondary text: was 5.0:1 contrast, now about 6.7:1 on the page background */
   --lt-accent: #186A7C;
   --lt-on-accent: #F2F5F7;
   --lt-hover: #974737;          /* muted terracotta, as readable ink */
