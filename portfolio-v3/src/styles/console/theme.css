@@ -48,6 +48,21 @@
     --dp-motif-color: #FF002B;      /* Hyper-Cherry, the beam */
     --dp-motif-halo-color: #9C0101; /* Cyber Crimson, the halo */
     --dp-motif-tip-round: 0px;      /* flat tips */
+
+    /* White DualSense buttons in the dark theme too, so the D-pad is easy to spot.
+   Same material as the light theme. */
+    --ds-rim-hi: #ffffff;
+    --ds-rim-lo: #a7b1b7;
+    --ds-groove-c: #4b555b;
+    --ds-bevel-hi: #ffffff;
+    --ds-bevel-lo: #d3d9dd;
+    --ds-face-hi: #ffffff;
+    --ds-face-mid: #f1f3f5;
+    --ds-face-lo: #dce1e5;
+    --ds-arrow: #4a545b;
+    --ds-arrow-shadow: rgb(255 255 255 / 0.8);
+    --ds-gloss: 0.4;
+    --ds-sheen: 0.3;
 }
 
 

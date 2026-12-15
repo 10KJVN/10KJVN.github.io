@@ -662,7 +662,12 @@ const STATUS_LABEL: Record<Status, string> = {
 
     // Must match the 0.8rem --stick-x offsets in the style block. Used to limit how far the knob follows a drag.
     const STICK_TRAVEL_REM: number = 0.8;
-    // A release closer than this (in px) to the stick's centre counts as a tap, which toggles the selection.
+
+    // Dead zone around the stick's centre, in px.
+    // Pushing the knob further than this switches the media at once (the waggle).
+    // Releasing without ever passing it is a tap, which toggles.
+    // 6 = reacts to a small nudge. 10 = needs a firmer push.
+    // Keep it under 12, because the knob stops at about 12.8px.
     const STICK_TAP_PX: number = 6;
 
     /**
@@ -689,6 +694,7 @@ const STATUS_LABEL: Record<Status, string> = {
         // listener on `document`, so putting this exact node back resets the embed (and stops its audio).
         private ytButton: HTMLElement | null = null;
         private stickCenter: number = 0; // drag only
+        private stickDragged: boolean = false; // drag only: true once the knob has left the dead zone
 
         connectedCallback(): void {
             this.video = this.querySelector<HTMLVideoElement>("video[data-video]");
@@ -764,6 +770,7 @@ const STATUS_LABEL: Record<Status, string> = {
             if (!this.stick) return;
             const rect: DOMRect = this.stick.getBoundingClientRect();
             this.stickCenter = rect.left + rect.width / 2;
+            this.stickDragged = false;
             this.stick.setPointerCapture(event.pointerId);
             this.stick.classList.add("stick--drag");
             this.moveKnob(event.clientX);
@@ -772,6 +779,14 @@ const STATUS_LABEL: Record<Status, string> = {
         private onStickMove = (event: PointerEvent): void => {
             if (!this.stick?.classList.contains("stick--drag")) return;
             this.moveKnob(event.clientX);
+
+            // Waggle: pushing past the dead zone on either side switches the media right away.
+            // select() does nothing when that side is already active, so staying on one side is harmless.
+            const dx: number = event.clientX - this.stickCenter;
+            if (Math.abs(dx) >= STICK_TAP_PX) {
+                this.stickDragged = true;
+                this.select(dx < 0 ? "still" : "video");
+            }
         };
 
         private onStickUp = (event: PointerEvent): void => {
@@ -781,9 +796,9 @@ const STATUS_LABEL: Record<Status, string> = {
             this.stick.style.removeProperty("--stick-x");
             if (event.type === "pointercancel") return;
 
-            const dx: number = event.clientX - this.stickCenter;
-            if (Math.abs(dx) < STICK_TAP_PX) this.select(this.dataset.active === "video" ? "still" : "video");
-            else this.select(dx < 0 ? "still" : "video");
+            // Never left the dead zone: it was a tap, so toggle.
+            // Otherwise the move handler has already switched.
+            if (!this.stickDragged) this.select(this.dataset.active === "video" ? "still" : "video");
         };
 
         private moveKnob(clientX: number): void {
