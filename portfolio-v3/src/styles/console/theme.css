@@ -125,28 +125,32 @@
 /* ---- LIGHT housing B: PSP Grain / Pearl ---- */
 :root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto {
     --fin-base: #CFD5E0;          /* PSP silver - Pearl Silver */
-    --fin-hi: #f4f6f7;
-    --fin-lo: #8E97AD;
-    --fin-ink: #2c3340;
+    --fin-hi: #f6f8fa;
+    --fin-lo: #8892AA;
+    --fin-ink: #252C38;
     --fin-chrome-hi: #ffffff;
-    --fin-chrome-lo: #7d878e;
-    --fin-screen: #15191c;
-    --fin-pearl-a: #c6bbda;
-    --fin-pearl-b: #cde3e1;
+    --fin-chrome-lo: #75808A;
+    --fin-pearl-a: #C5B9DF;       /* Dream Pop lilac tint */
+    --fin-pearl-b: #BCE3E6;       /* Gen-X Soft Club aqua tint */
 
-    --fin-contrast: 0.5;
+    --fin-contrast: 0.55;
     --fin-brush: 0;
     --fin-sheen: 0.65;
-    --fin-pearl: 0.15;
-    --fin-edge: 0.9;
+    --fin-pearl: 0.45;            /* lifted from 0.15 so the iridescent sheen reads clearly */
+    --fin-edge: 0.95;
     --fin-chrome: 0.95;
-    --fin-glow: 0.35;
 
     /* The grain. Only drawn on the housing surface: the display, the buttons and the media cover it.
        --fin-grain       strength. 0 = none, 0.2 = barely there, 0.35 = safe, 0.6 = coarse.
        --fin-grain-size  size of one noise tile. Smaller = finer grain. 120px to 200px. */
-    --fin-grain: 0.35;
+    --fin-grain: 0.32;
     --fin-grain-size: 160px;
+
+    --fin-screen: #DDF4FF;        /* Frosted Sky backlit LCD */
+    --fin-led: #1F95A6;           /* Cyan Glass top LEDs */
+    --fin-wash: #D38A79;          /* Sunset rose-coral bottom LCD glow */
+    --fin-accent: #126E7D;        /* Deep Teal active controls */
+    --fin-glow: 0.45;
 }
 
 :root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto .inner::before {
