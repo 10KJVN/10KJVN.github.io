@@ -49,6 +49,12 @@ project-console.console-dots .choices {
     }
 }
 
+/* Light theme: Action Chrome / Hologram Lilac attenuation dots */
+:root[data-theme="light"] project-console.console-dots {
+    --dot-color: var(--lt-violet);   /* crisp readable Action/Chrome core (#625A8C) */
+    --dot-glow: 10px;
+}
+
 /* The button is the click target. The dot itself is drawn by ::before. */
 project-console.console-dots .choices .choice {
     position: relative;
@@ -64,6 +70,14 @@ project-console.console-dots .choices .choice {
     /* font-size 0 hides the text but keeps it as the accessible name ("Still", "Gameplay"). */
     font-size: 0;
     line-height: 0;
+}
+
+/* Optional: two-stage glow so the dot has a crisp violet core + soft Hologram Lilac halo */
+:root[data-theme="light"] project-console.console-dots .choices .choice[aria-checked="true"]::before {
+    background: var(--lt-violet);
+    box-shadow:
+            0 0 4px var(--lt-violet),
+            0 0 var(--dot-glow) var(--lt-lilac);
 }
 
 /* Inactive: visible but subdued, no glow. */
