@@ -82,8 +82,8 @@
     --ds-gloss: 0.4;
     --ds-sheen: 0.3;
 
-    --dp-motif-color: #5FD9E8;      /* Medium Turquoise */
-    --dp-motif-halo-color: #5FD9E8; /* the glow follows the beam */
+    --dp-motif-color: #38C9DC;      /* Medium Turquoise */
+    --dp-motif-halo-color: #126E7D; /* the glow follows the beam */
     --dp-motif-tip-round: 50%;      /* smooth rounded tips */
 }
 
@@ -124,9 +124,9 @@
 
 /* ---- LIGHT housing B: PSP Grain / Pearl ---- */
 :root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto {
-    --fin-base: #cdd2d6;          /* PSP silver */
+    --fin-base: #CFD5E0;          /* PSP silver - Pearl Silver */
     --fin-hi: #f4f6f7;
-    --fin-lo: #8e979d;
+    --fin-lo: #8E97AD;
     --fin-ink: #2c3340;
     --fin-chrome-hi: #ffffff;
     --fin-chrome-lo: #7d878e;
@@ -136,10 +136,10 @@
 
     --fin-contrast: 0.5;
     --fin-brush: 0;
-    --fin-sheen: 0.4;
+    --fin-sheen: 0.65;
     --fin-pearl: 0.15;
     --fin-edge: 0.9;
-    --fin-chrome: 0.8;
+    --fin-chrome: 0.95;
     --fin-glow: 0.35;
 
     /* The grain. Only drawn on the housing surface: the display, the buttons and the media cover it.
