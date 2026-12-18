@@ -93,9 +93,10 @@ if (video !== "" && kind === "none") {
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
-// With two marks, the second one sits in the top-left corner of the console; the first stays on the right.
-const sideMarks: Branding[] = marks.slice(0, 1);
-const cornerMark: Branding | undefined = marks[1];
+// The first mark (a school, client or studio) sits in the top-left corner, like the logo on a PSP.
+// The engine already fills the top with the right panel, so a second mark goes under the status there.
+const cornerMark: Branding | undefined = marks[0];
+const sideMarks: Branding[] = marks.slice(1);
 
 // The console's look (src/styles/console/theme.css). Dev compare pages pass their own experiment classes,
 // which always include "finish"; they then get none of these, so the comparisons keep rendering as before.
@@ -120,11 +121,9 @@ const STATUS_LABEL: Record<Status, string> = {
 
             <!-- LEFT: optional second brand mark, the D-pad, then playback (MP4 only) at the bottom. -->
             <div class="left">
-                {cornerMark && (
-                        <div class="corner-brand" title={cornerMark.label}>
-                            <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />
-                        </div>
-                )}
+                <div class={cornerMark ? "corner-brand" : "corner-brand corner-brand--empty"} title={cornerMark?.label}>
+                    {cornerMark && <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />}
+                </div>
 
                 <nav class="dpad" aria-label="Project navigation">
                     {/* Optional caption above the pad: uncomment to show it. The nav already has its own accessible name. */}
@@ -632,7 +631,19 @@ const STATUS_LABEL: Record<Status, string> = {
 
     /* The second mark, top-left. Left-aligned in a panel that otherwise centres its content. */
     .corner-brand { align-self: flex-start; }
+
+    /* No mark: keeps the D-pad at the same height on every project.
+       min-height 2rem matches the logo height (.corner-brand img). */
+    .corner-brand--empty { display: block; min-height: 2rem; }
+
+    /* On phones and tablets there is nothing to line up, so the empty slot is hidden. */
+    @media (max-width: 1023px) {
+        .corner-brand--empty { display: none; }
+    }
+
     .corner-brand :global(img) { display: block; height: 2rem; width: auto; max-width: 8rem; object-fit: contain; }
+    /* The logo is black. In the dark theme, flip it to white. */
+    :global(:root[data-theme="dark"]) .corner-brand :global(img) { filter: invert(1); }
 
     .transport { margin-top: auto; display: flex; gap: 0.5rem; }
     .tbtn {
