@@ -136,5 +136,19 @@ Wide layout only. Below 1024px the stripe stays exactly as in production. */
     }
 }
 
+/* Still only (data-kind="none"): one lit dot in the centre, and a hull stripe with a single gap.
+   Without this, the stripe keeps its two gaps for dots that no longer exist. */
+project-console.console-dots .choices--single .choice { cursor: default; }
+
+@media (min-width: 1024px) {
+    project-console.console-dots[data-kind="none"] .inner::after {
+        mask-image: linear-gradient(to right,
+        #000 calc(50% - var(--line-clear) - var(--line-fade)),
+        transparent calc(50% - var(--line-clear)),
+        transparent calc(50% + var(--line-clear)),
+        #000 calc(50% + var(--line-clear) + var(--line-fade)));
+    }
+}
+
 /*// Uncomment to remove bottom line*/
 /*//project-console.console-dots .inner::after { display: none; }*/
