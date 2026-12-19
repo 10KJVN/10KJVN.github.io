@@ -114,30 +114,69 @@
 /* C. Dream Pop Haze. Blue-green haze, diffused lilac, a low sunset. Soft, never bright. */
 :root,
 :root[data-light-variant="dream-pop"] {
-  --lt-background: #D3DEE1;     /* blue-green haze */
-  --lt-surface: #E7ECEC;
-  --lt-surface-alt: #DCE3EA;
-  --lt-text: #1F2533;     /* near-black slate, still blue-tinted so it matches the haze */
-  --lt-muted: #3F4857;    /* secondary text: was 5.0:1 contrast, now about 6.7:1 on the page background */
-  --lt-accent: #186A7C;
-  --lt-on-accent: #F2F5F7;
-  --lt-hover: #974737;          /* muted terracotta, as readable ink */
-  --lt-primary: #3496AA;
-  --lt-on-primary: #10283A;
-  --lt-ice: #DDF4FF;            /* Frosted Sky */
-  --lt-chrome: #BDC5D3;
-  --lt-violet: #625A8C;
-  --lt-lilac: #C6BBDA;          /* Diffused Light */
-  --lt-warm: #C9806A;           /* sunset rose-terracotta */
-  --lt-border: rgb(47 54 71 / 0.14);
-  --lt-border-strong: rgb(47 54 71 / 0.27);
 
-  --lt-glow: rgb(140 125 200 / 0.24);
-  --lt-shadow: rgb(47 54 71 / 0.08);
+  /*--lt-background: #D3DEE1;     !* blue-green haze *!*/
+  --lt-background: #C9D8DB;     /* deepened from #D3DEE1 so cards & console lift off */
+
+  /*--lt-surface: #E7ECEC;*/
+  --lt-surface: #F6F9F9;        /* true glossy Wii-white reading surface */
+
+  --lt-surface-alt: #E3ECEE;    /* frosted seafoam-ice for secondary panels/code */
+
+  /*--lt-text: #1F2533;     !* near-black slate, still blue-tinted so it matches the haze *!*/
+  /*--lt-muted: #3F4857;    !* secondary text: was 5.0:1 contrast, now about 6.7:1 on the page background *!*/
+
+  /* Ink: High recruiter contrast */
+  --lt-text: #1B2432;
+  --lt-muted: #425062;
+
+  /*--lt-accent: #186A7C;*/
+  /*--lt-on-accent: #F2F5F7;*/
+  /*--lt-hover: #974737;          !* muted terracotta, as readable ink *!*/
+  /*--lt-primary: #3496AA;*/
+  /*--lt-on-primary: #10283A;*/
+
+  /* 30% Secondary & Atmosphere: Gen-X Teal + Dream Pop Lilac/Sunset */
+  --lt-accent: #126E7D;         /* rich teal ink & active filter pills */
+  --lt-on-accent: #F6FAFA;
+  --lt-primary: #1F95A6;        /* vibrant Cyan Glass for LEDs & highlights */
+  --lt-on-primary: #0D262D;
+  --lt-hover: #9C4632;          /* warm Dream Pop terracotta hover ink */
+
+  /*--lt-ice: #DDF4FF;            !* Frosted Sky *!*/
+  /*--lt-chrome: #BDC5D3;*/
+  /*--lt-violet: #625A8C;*/
+  /*--lt-lilac: #C6BBDA;          !* Diffused Light *!*/
+  /*--lt-warm: #C9806A;           !* sunset rose-terracotta *!*/
+
+  --lt-ice: #D4EFF5;
+  --lt-chrome: #AEBCC9;
+  --lt-violet: #5D538A;         /* pulled from your Violet Afterimage exploration */
+  --lt-lilac: #C5B9DF;          /* Dream Pop diffused haze */
+  --lt-warm: #D47E58;           /* sunset amber-coral accent */
+
+  /*--lt-border: rgb(47 54 71 / 0.14);*/
+  /*--lt-border-strong: rgb(47 54 71 / 0.27);*/
+
+  /*--lt-glow: rgb(140 125 200 / 0.24);*/
+  /*--lt-shadow: rgb(47 54 71 / 0.08);*/
+
+  --lt-border: rgb(27 36 50 / 0.13);
+  --lt-border-strong: rgb(27 36 50 / 0.25);
+  --lt-glow: rgb(31 149 166 / 0.24);
+  --lt-shadow: rgb(20 35 45 / 0.10);
+
+  /*--lt-page-light:*/
+  /*        radial-gradient(60% 45% at 100% 0%, rgb(198 187 218 / 0.30), transparent 70%),*/
+  /*        radial-gradient(50% 40% at 0% 100%, rgb(95 217 232 / 0.10), transparent 70%),*/
+  /*        radial-gradient(40% 30% at 85% 100%, rgb(211 138 121 / 0.08), transparent 70%);*/
+
+  /* Stronger Dream Pop + Soft Club ambient light on the page edges */
   --lt-page-light:
-          radial-gradient(60% 45% at 100% 0%, rgb(198 187 218 / 0.30), transparent 70%),
-          radial-gradient(50% 40% at 0% 100%, rgb(95 217 232 / 0.10), transparent 70%),
-          radial-gradient(40% 30% at 85% 100%, rgb(211 138 121 / 0.08), transparent 70%);
+          radial-gradient(60% 45% at 100% 0%, rgb(197 185 223 / 0.38), transparent 70%),
+          radial-gradient(50% 45% at 0% 100%, rgb(31 149 166 / 0.18), transparent 70%),
+          radial-gradient(45% 35% at 88% 95%, rgb(212 126 88 / 0.14), transparent 70%);
+
   --lt-hero-1: #CBDCE3;
   --lt-hero-2: #D9DEEA;
   --lt-hero-3: #D3DEE1;
@@ -197,7 +236,11 @@
 
 /* Cards: a glossy Wii top edge and a soft shadow; on hover a warm frame. The image inside is untouched. */
 :root[data-theme="light"] .lt-card {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 3px var(--lt-shadow);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--lt-surface) 100%);
+  box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.95),
+          0 4px 14px var(--lt-shadow),
+          0 1px 3px rgb(20 35 45 / 0.06);
 }
 @media (hover: hover) {
   :root[data-theme="light"] .lt-card:hover {
