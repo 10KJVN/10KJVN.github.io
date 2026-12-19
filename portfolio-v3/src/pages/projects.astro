@@ -12,6 +12,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { isPublic, isPreview } from "../lib/content";
 import { resolveFeatureHref } from "../lib/resolveFeatureHref";
 import { projectSections, workInProgress, type SectionItem } from "../data/projectSections";
+import EnvLightLab from "../components/dev/EnvLightLab.astro";
 
 type Entry = CollectionEntry<"projects"> | CollectionEntry<"features">;
 
@@ -81,7 +82,8 @@ const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => 
         title="Projects | Jahva's Portfolio"
         description="All personal and professional projects."
 >
-    <section class="py-24">
+    <section class:list={["py-24", import.meta.env.DEV && "relative"]}>
+        {import.meta.env.DEV && <EnvLightLab />}
         <div class="max-w-5xl mx-auto px-3 sm:px-6">
             <SectionHeader as="h1" title="Projects" />
 

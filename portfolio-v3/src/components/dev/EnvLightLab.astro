@@ -1,0 +1,237 @@
+---
+/**
+    * DEV ONLY. Environmental lighting prototype for the Projects page (study V2).
+    * Rendered from src/pages/projects.astro behind `import.meta.env.DEV`, so a production build contains none of it.
+    * Remove: delete this file + the 2 lines in projects.astro.
+    *
+    * A1 = Mako (right edge) · A2 = Sunset (right edge) · B = Mako dominant (left) + Sunset weaker (right).
+    */
+interface Variant {
+    id: string;
+    label: string;
+}
+
+const variants: Variant[] = [
+    { id: "off", label: "Off" },
+    { id: "a1", label: "A1" },
+    { id: "a2", label: "A2" },
+    { id: "b", label: "B" },
+];
+---
+
+<div class="env-light" data-env-layer data-variant="a1" aria-hidden="true"></div>
+
+<div class="env-switch" data-env-switch role="group" aria-label="Lighting variant (dev only)">
+    <span class="env-switch__title">Light</span>
+    {variants.map((variant: Variant) => (
+            <button type="button" data-variant={variant.id} aria-pressed="false">{variant.label}</button>
+    ))}
+</div>
+
+<style is:global>
+    /* ───────── 1. The layer: full-bleed horizontally, centred on the content column ───────── */
+    .env-light {
+        display: none;
+        position: absolute;
+        inset-block: calc(var(--env-bleed) * -1);
+        left: calc(50% - 50vw);
+        width: 100vw;
+        z-index: -1;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--env-bleed), #000 calc(100% - var(--env-bleed)), transparent);
+        mask-image: linear-gradient(to bottom, transparent, #000 var(--env-bleed), #000 calc(100% - var(--env-bleed)), transparent);
+
+        /* ═════════ GLOBAL TUNING ═════════ */
+        --env-gain: 1;       /* master intensity. 0.6 = calmer, 1.4 = louder */
+        --env-size: 0.7;       /* scales hotspot heights. 1.5 = taller, 0.7 = tighter */
+        --env-reach: 9rem;   /* how far the light travels in past the column edge. Higher = deeper bleed behind the cards */
+        --env-mid: 0.55;     /* falloff: share of strength left at 35% of the reach. Higher = fatter, harder band */
+        --env-tail: 0.22;    /* share of strength left at 70% of the reach */
+        --env-bleed: 8rem;   /* how far the layer reaches above and below the section */
+        --env-R: clamp(12rem, calc(50vw - 32rem + var(--env-reach)), 42rem); /* screen edge to just inside the column */
+
+        /* ═════════ SUNSET / SODIUM ═════════
+           -c = colour as "r g b" · -a = strength 0 to 1 · -y = height down the layer */
+        --env-sun-gain: 0.4;     /* this family's own multiplier. Variant B turns it down. */
+        --env-sun-x: 100%;     /* side the lights sit on: 100% = right edge, 0% = left edge */
+        --env-sun-dir: to left; /* "to left" from the right edge, "to right" from the left */
+        --env-sun-edge-c: 255 144 96;  --env-sun-edge-a: 0.62;
+        --env-sun-rose-c: 236 106 150; --env-sun-rose-a: 0.60; --env-sun-rose-y: 14rem;
+        --env-sun-coral-c: 255 122 82; --env-sun-coral-a: 0.70; --env-sun-coral-y: 28rem;
+        --env-sun-amber-c: 255 196 110; --env-sun-amber-a: 0.85; --env-sun-amber-y: 36rem;
+
+        /* ═════════ MAKO ═════════ */
+        --env-mako-gain: 0.33;
+        --env-mako-x: 100%;
+        --env-mako-dir: to left;
+        --env-mako-edge-c: 25 194 170; --env-mako-edge-a: 0.62;
+        --env-mako-deep-c: 14 154 140; --env-mako-deep-a: 0.55; --env-mako-deep-y: 14rem;
+        --env-mako-core-c: 68 232 208; --env-mako-core-a: 0.80; --env-mako-core-y: 28rem;
+        --env-mako-haze-c: 180 238 134; --env-mako-haze-a: 0.55; --env-mako-haze-y: 38rem;
+
+        /* ═════════ LAYERS. No need to edit below. Each stop is: rgb(colour / strength × gain × falloff). ═════════ */
+
+        /* Edge glow: full page height, brightest at the screen edge. The "light leak". */
+        --env-sun-edge-layer: linear-gradient(var(--env-sun-dir),
+        rgb(var(--env-sun-edge-c) / calc(var(--env-sun-edge-a) * var(--env-gain) * var(--env-sun-gain))) 0,
+        rgb(var(--env-sun-edge-c) / calc(var(--env-sun-edge-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-mid))) calc(var(--env-R) * 0.35),
+        rgb(var(--env-sun-edge-c) / calc(var(--env-sun-edge-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-tail))) calc(var(--env-R) * 0.7),
+        rgb(var(--env-sun-edge-c) / 0) var(--env-R));
+        --env-mako-edge-layer: linear-gradient(var(--env-mako-dir),
+        rgb(var(--env-mako-edge-c) / calc(var(--env-mako-edge-a) * var(--env-gain) * var(--env-mako-gain))) 0,
+        rgb(var(--env-mako-edge-c) / calc(var(--env-mako-edge-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-mid))) calc(var(--env-R) * 0.35),
+        rgb(var(--env-mako-edge-c) / calc(var(--env-mako-edge-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-tail))) calc(var(--env-R) * 0.7),
+        rgb(var(--env-mako-edge-c) / 0) var(--env-R));
+
+        /* Hotspots: ellipses centred on the edge. Rose / deep = broad, amber / core / haze = tight and hot. */
+        --env-sun-rose-layer: radial-gradient(ellipse var(--env-R) calc(20rem * var(--env-size)) at var(--env-sun-x) var(--env-sun-rose-y),
+        rgb(var(--env-sun-rose-c) / calc(var(--env-sun-rose-a) * var(--env-gain) * var(--env-sun-gain))),
+        rgb(var(--env-sun-rose-c) / calc(var(--env-sun-rose-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-sun-rose-c) / calc(var(--env-sun-rose-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-sun-rose-c) / 0));
+        --env-sun-coral-layer: radial-gradient(ellipse calc(var(--env-R) * 0.8) calc(16rem * var(--env-size)) at var(--env-sun-x) var(--env-sun-coral-y),
+        rgb(var(--env-sun-coral-c) / calc(var(--env-sun-coral-a) * var(--env-gain) * var(--env-sun-gain))),
+        rgb(var(--env-sun-coral-c) / calc(var(--env-sun-coral-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-sun-coral-c) / calc(var(--env-sun-coral-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-sun-coral-c) / 0));
+        --env-sun-amber-layer: radial-gradient(ellipse calc(var(--env-R) * 0.45) calc(10rem * var(--env-size)) at var(--env-sun-x) var(--env-sun-amber-y),
+        rgb(var(--env-sun-amber-c) / calc(var(--env-sun-amber-a) * var(--env-gain) * var(--env-sun-gain))),
+        rgb(var(--env-sun-amber-c) / calc(var(--env-sun-amber-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-sun-amber-c) / calc(var(--env-sun-amber-a) * var(--env-gain) * var(--env-sun-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-sun-amber-c) / 0));
+
+        --env-mako-deep-layer: radial-gradient(ellipse var(--env-R) calc(22rem * var(--env-size)) at var(--env-mako-x) var(--env-mako-deep-y),
+        rgb(var(--env-mako-deep-c) / calc(var(--env-mako-deep-a) * var(--env-gain) * var(--env-mako-gain))),
+        rgb(var(--env-mako-deep-c) / calc(var(--env-mako-deep-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-mako-deep-c) / calc(var(--env-mako-deep-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-mako-deep-c) / 0));
+        --env-mako-core-layer: radial-gradient(ellipse calc(var(--env-R) * 0.55) calc(16rem * var(--env-size)) at var(--env-mako-x) var(--env-mako-core-y),
+        rgb(var(--env-mako-core-c) / calc(var(--env-mako-core-a) * var(--env-gain) * var(--env-mako-gain))),
+        rgb(var(--env-mako-core-c) / calc(var(--env-mako-core-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-mako-core-c) / calc(var(--env-mako-core-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-mako-core-c) / 0));
+        --env-mako-haze-layer: radial-gradient(ellipse calc(var(--env-R) * 0.4) calc(9rem * var(--env-size)) at var(--env-mako-x) var(--env-mako-haze-y),
+        rgb(var(--env-mako-haze-c) / calc(var(--env-mako-haze-a) * var(--env-gain) * var(--env-mako-gain))),
+        rgb(var(--env-mako-haze-c) / calc(var(--env-mako-haze-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-mid))) 35%,
+        rgb(var(--env-mako-haze-c) / calc(var(--env-mako-haze-a) * var(--env-gain) * var(--env-mako-gain) * var(--env-tail))) 70%,
+        rgb(var(--env-mako-haze-c) / 0));
+    }
+
+    /* Narrow screens: no margins to fill, so a shallower reach and a lower gain. */
+    @media (max-width: 40rem) {
+        .env-light { --env-gain: 0.7; --env-reach: 6rem; }
+    }
+
+    /* Light theme only. In dark the layer and the switcher don't render at all. */
+    :root[data-theme="light"] .env-light { display: block; }
+
+    /* ───────── 2. The variants. First listed = on top. ───────── */
+
+    /* A1: Mako from the right edge. */
+    .env-light[data-variant="a1"] {
+        background-image: var(--env-mako-haze-layer), var(--env-mako-core-layer), var(--env-mako-deep-layer), var(--env-mako-edge-layer);
+    }
+
+    /* A2: Sunset from the right edge. */
+    .env-light[data-variant="a2"] {
+        background-image: var(--env-sun-amber-layer), var(--env-sun-coral-layer), var(--env-sun-rose-layer), var(--env-sun-edge-layer);
+    }
+
+    /* B: Mako dominant from the LEFT, high up. Sunset at 40% strength from the RIGHT, lower down.
+       To flip sides: swap the two x / dir pairs below. */
+    .env-light[data-variant="b"] {
+        --env-mako-x: 0%;
+        --env-mako-dir: to right;
+        --env-sun-gain: 0.4;
+        --env-sun-rose-y: 34rem;
+        --env-sun-coral-y: 48rem;
+        --env-sun-amber-y: 56rem;
+        background-image:
+                var(--env-sun-amber-layer), var(--env-sun-coral-layer), var(--env-sun-rose-layer), var(--env-sun-edge-layer),
+                var(--env-mako-haze-layer), var(--env-mako-core-layer), var(--env-mako-deep-layer), var(--env-mako-edge-layer);
+    }
+
+    /* ───────── 3. Isolation: while a variant is on, hide the existing fixed viewport light (--lt-page-light)
+       so the variants are judged alone. Delete this one rule to see them layered over it. ───────── */
+    :root[data-theme="light"]:has(.env-light:not([data-variant="off"])) body::before {
+        background: none;
+    }
+
+    /* ───────── 4. Switcher ───────── */
+    .env-switch {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        z-index: 80;
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--lt-border-strong);
+        border-radius: 9999px;
+        background: var(--lt-surface);
+        color: var(--lt-text);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    :root[data-theme="light"] .env-switch { display: flex; }
+
+    .env-switch__title { margin-right: 0.25rem; opacity: 0.6; }
+
+    .env-switch button {
+        min-width: 2rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 9999px;
+        cursor: pointer;
+    }
+    .env-switch button[aria-pressed="true"] {
+        background: var(--lt-accent);
+        color: var(--lt-on-accent);
+    }
+
+</style>
+
+<script>
+    const STORAGE_KEY: string = "env-light-variant";
+    const VARIANT_IDS: string[] = ["off", "a1", "a2", "b"];
+    const DEFAULT_VARIANT: string = "a1";
+
+    function applyVariant(variant: string): void {
+        const layer: HTMLElement | null = document.querySelector<HTMLElement>("[data-env-layer]");
+        if (!layer) return;
+        layer.dataset.variant = variant;
+        document.querySelectorAll<HTMLButtonElement>("[data-env-switch] button").forEach((button: HTMLButtonElement): void => {
+            button.setAttribute("aria-pressed", String(button.dataset.variant === variant));
+        });
+    }
+
+    function restoreVariant(): void {
+        let saved: string | null = null;
+        try {
+            saved = localStorage.getItem(STORAGE_KEY);
+        } catch {
+            // Storage blocked: use the default.
+        }
+        // A leftover "a", "b" or "c" from the old study falls back to the default, except "b", which still exists.
+        applyVariant(saved !== null && VARIANT_IDS.includes(saved) ? saved : DEFAULT_VARIANT);
+    }
+
+    document.addEventListener("click", (event: MouseEvent): void => {
+        if (!(event.target instanceof Element)) return;
+        const button: HTMLButtonElement | null = event.target.closest<HTMLButtonElement>("[data-env-switch] button");
+        const variant: string | undefined = button?.dataset.variant;
+        if (!variant) return;
+        applyVariant(variant);
+        try {
+            localStorage.setItem(STORAGE_KEY, variant);
+        } catch {
+            // Storage blocked: the choice just won't persist.
+        }
+    });
+
+    // Fires on first load and after every ClientRouter navigation. The direct call covers disabled page transitions.
+    document.addEventListener("astro:page-load", restoreVariant);
+    restoreVariant();
+</script>
