@@ -1,0 +1,108 @@
+---
+title: "Jarvis UI"
+description: "Diegetic UI, URP post-processing damage feedback, and Quest-friendly VFX in Z0NE."
+thumbnail: "/images/caustics.svg"
+tags: ["Unity", "VR", "UI", "UX"]
+highlight: false
+visibility: "preview"
+projectSlug: "zone"
+order: 1
+
+year: 2026
+engine: "Unity"
+language: "C#"
+teamSize: "1 Developer / 1 Artist"
+role: "Technical UI Designer"
+duration: "3 weeks"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+# heroVideo: "/videos/zone/TODO-ui-vfx-clip.mp4"
+heroNavigation:
+    left: zone
+---
+
+import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
+
+## Overview
+
+<Split ratio="1:1" align="center">
+    <div>
+        I came into Z0NE comfortable building game UI — and quickly learned VR
+        plays by different rules. Screen-space habits don't survive stereo eyes,
+        depth perception, sightlines, or motion sickness.
+
+        Heading toward Dutch Game Week, I paired `world-space UI` with
+    **URP post-processing** and **lightweight VFX** so gameplay feedback
+        stayed readable without cluttering the player's view or tanking Quest
+        performance.
+    </div>
+    <Media
+    lightbox
+    src="/images/zone/RoughUI.png"
+    alt="Z0NE world-space UI and feedback in VR"
+    caption="VR UI & feedback showcase — capture pending"
+    />
+</Split>
+
+## Keeping VR Readable Without Tanking FPS
+
+During an earlier test pass, the scene was hovering around `~30 FPS` —
+far too low for comfortable VR. That pushed me to treat performance as a
+design constraint from the start instead of an end-of-project panic pass.
+
+<Split ratio="1:1" align="start">
+    <div>
+        ### Post-Processing Damage Indicator
+
+        Rather than bolting another UI element onto the player's face, I built
+        the damage feedback using **URP post-processing**. Full-screen feedback
+        reads instantly across both eyes and keeps HUD clutter off the
+        world-space canvas.
+
+    `[TODO: specify exact URP effect(s) used — e.g., Vignette / Color Adjustments / custom shader?]`
+    </div>
+    <div>
+        ### Lightweight Laser & Energy VFX
+
+        I built the **Laser VFX** and **Energy VFX** deliberately lean —
+        avoiding high particle counts and expensive settings whenever simpler
+        setups sold the same visual read.
+    </div>
+</Split>
+
+## Pre-DGW UI Sprint & Testing With Glasses
+
+The final stretch before Dutch Game Week (November 15–18) went straight into
+making everything legible for first-time festival players:
+
+- Wiring up both VR UI mechanics alongside animation clips and Animators
+- Adding a visual impact point for clearer spatial feedback
+- Scaling up UI elements and **testing in-headset while wearing glasses** —
+a fast reality check for font size, placement, and edge clarity
+- Adding a functional in-game tutorial plus a physical tutorial poster for
+the DGW booth
+
+`[TODO: 1–2 sentences explaining what "both UI mechanics" and the "visual impact point" actually show the player.]`
+
+<Media
+lightbox
+src="/images/zone/TODO-tutorial-poster.png"
+alt="Tutorial poster created for the Dutch Game Week demo booth"
+caption="Booth tutorial poster built ahead of DGW"
+/>
+
+## Last-Minute Fixes
+
+The crunch week came with its fair share of 4 AM debugging:
+
+- **Visual laser bug:** `[TODO: what broke visually + how you fixed it]`
+- **Player VFX bug:** tracked down to a renamed member variable breaking a reference
+- **Build blocker:** resolved an `FMOD` DLL error right before locking down the DGW QA builds
+
+## Takeaway
+
+VR forced me to connect **UI programming**, **gameplay UX**, and
+**technical art** into one problem: *what does the player actually need to feel
+right now, and what's the cheapest, cleanest way to put it in front of their eyes?*

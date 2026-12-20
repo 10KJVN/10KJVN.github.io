@@ -1,0 +1,109 @@
+---
+title: "Catch Mechanic"
+description: "Z0NE's core VR interaction: catching incoming enemy attacks and firing them back."
+thumbnail: "/images/caustics.svg"
+tags: ["Unity", "VR", "C#", "Gameplay"]
+highlight: false
+visibility: "preview"
+projectSlug: "zone"
+order: 0
+
+year: 2026
+engine: "Unity"
+language: "C#"
+role: "Gameplay Programmer"
+duration: "4 weeks"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+# heroVideo: "/videos/zone/TODO-catch-clip.mp4" # add once VR capture is ready
+heroNavigation:
+    right: zone
+---
+
+import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
+import Term from "../../components/Term.astro";
+import Gallery from "../../components/Gallery.astro";
+
+## Overview
+
+<Split ratio="3:2" align="center">
+    <div>
+        The catch mechanic is the heart of Z0NE's gameplay loop:
+        an enemy winds up an attack, you catch it in VR, and you launch it back.
+
+        This was my first time building real VR gameplay from scratch.
+        Before touching the mechanic itself, I spent time sorting out
+        Quest 2 controller input (way less plug-and-play than standard desktop
+        input), mapping `Press`, `Hold`, and `Release` states with haptic
+        feedback, and briefly testing hand tracking — which the designers and I
+        dropped early for reliability reasons.
+    </div>
+    <Media
+    lightbox
+    src="/images/zone/TODO-catch-placeholder.png"
+    alt="Catch mechanic in action inside Z0NE"
+    caption="VR gameplay capture coming later"
+    />
+</Split>
+
+## Turning Ambiguous Specs Into Code
+
+
+
+<Split ratio="1:1" align="start">
+    <div>
+        The initial design doc left too much unsaid — fine for a brainstorm, rough for
+        an engineer trying to wire up states. I sat down with both designers with one
+        question: *"Okay, you say 'player' and 'enemy' — what can they actually do,
+        when, and how?"*
+
+        From that conversation,
+        our lead designer put together a concrete mechanic flowchart.
+    </div>
+    <div>
+        I also 'sketched' the technical flow with our more technical designer
+        (who built the original PC prototype in Godot), mapping input states,
+        outcomes, and how player and enemy scripts would talk cleanly if design
+        pivoted later. Both our other dev and our teacher signed off on the
+        plan before I went heads-down.
+    </div>
+    {/*<Media*/}
+    {/*    lightbox*/}
+    {/*    src="/images/zone/MFlow4by5.png"*/}
+    {/*    alt="Mechanic flowchart created after clarifying the initial design doc"*/}
+    {/*    caption="Lead designer's clarified mechanic chart"*/}
+    {/*    aspect="16:9"*/}
+    {/*    position="center 17%"*/}
+    {/*/>*/}
+</Split>
+
+{/*Denk dat ik deze liever naast elkaar kan zetten in een gallerij ofzo maar goed.*/}
+{/*<Media*/}
+{/*    lightbox*/}
+{/*    src="/images/zone/MNotes.png"*/}
+{/*    aspect="16:9"*/}
+{/*    alt="Hand-drawn architecture sketch mapping player and enemy states"*/}
+{/*    caption="Initial state & input sketch before writing the Unity implementation"*/}
+{/*/>*/}
+
+<Gallery cols={2}>
+    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Lead designer's clarified mechanic chart" />
+    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture mapping player and enemy states" caption="Initial state & input notes before starting the implementation" />
+</Gallery>
+
+## Building the Loop
+
+Over roughly two weeks of iterative builds — posting clips and dev logs to
+Discord as I went — the mechanic took shape around six core pieces:
+
+- Reading and interpreting Quest 2 controller input (`Press` / `Hold` / `Release`)
+- Tracking distinct player catch states
+- Validating whether an incoming attack is actually catchable
+- Tuning the catch window against enemy attack timing
+- Holding and releasing the attack's visual presentation (decoupled from logic)
+- Determining launch direction when throwing/shooting it back
+
+```csharp
+// TODO: drop a clean 15–25 line snippet from the actual catch state / validation script
