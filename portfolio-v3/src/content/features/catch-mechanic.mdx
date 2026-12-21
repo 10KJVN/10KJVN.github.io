@@ -45,9 +45,11 @@ import Center from "../../components/Center.astro";
     </div>
     <Media
         lightbox
-        src="/images/zone/TODO-catch-placeholder.png"
-        alt="Catch mechanic in action inside Z0NΞ"
-        caption="VR gameplay capture coming later"
+        src="/images/zone/earlyss.png"
+        aspect="4:3"
+        position="center 42%"
+        alt="VR test view showing a turret, two blue hands with thin red aim lines, and the right hand holding a caught energy orb"
+        caption="Early VR test scene screenshot"
     />
 </Split>
 
@@ -56,8 +58,8 @@ import Center from "../../components/Center.astro";
 <Split ratio="1:1" align="start">
     <div>
         The initial design doc left too much unsaid to code straight from, so
-        I asked both designers directly: *"Okay, you say 'player' and
-        'enemy' what can they actually do, when, and how?"* Our lead designer
+        I asked both designers directly: `"Okay, you say 'player' and
+        'enemy'. What can they actually do, when, and how?"` Our lead designer
         Tres came back with a concrete mechanic flowchart that unlocked the
         build.
     </div>
@@ -158,18 +160,6 @@ import Center from "../../components/Center.astro";
     Our enemy attack setup evolved across three iterations before landing on a hybrid of visual presentation and instant validation.
     To unblock player work early, I built a rough, boolean-driven `EnemyAttack` script firing physical `Rigidbody` projectiles.
 </Center>
-{/*### Audio Timing*/}
-
-{/*To unblock player work early,*/}
-{/*I built a rough, boolean-driven `EnemyAttack` script firing physical `Rigidbody` projectiles.*/}
-{/*Jesse later refactored it into a proper state machine (`Idle`, `Detection`, `Shooting`)*/}
-{/*and made enemy shots home toward the moving player with a configurable delivery time*/}
-{/*(for example, `1.3s` regardless of distance) so visual arrival matched his FMOD sound effects.*/}
-
-{/*Opening the catch window while a turret was still *charging* made FMOD syncing awkward,*/}
-{/*since players could deflect shots before they fired.*/}
-{/*After checking in with Jesse,*/}
-{/*we switched from a two-branch parallel flow to a linear flow where the window opens only after `SpawnLaser()` runs.*/}
 
 <Split>
     <div>
@@ -206,88 +196,117 @@ import Center from "../../components/Center.astro";
 
 ### Aim & Hitscan
 
-After the Proof of Concept, aiming felt far too punishing,
-with most players landing around `~3` kills.
-After sparring with Yntze about it,
-who built the OG Godot prototype and is crazy with maths,
-I swapped live projectile tracking on release for
-<Term tip="Instant raycast hit detection along the controller's forward vector. Think of laser gaming.">hitscan raycasting</Term>,
-added a thin red cylinder aim line to each hand, and widened enemy hitboxes.
+<Split ratio="2:3" align="start">
 
-```csharp
-  // If holding a laser, launch it and clean up the held visual.
-  private void OnCatchCanceled(InputAction.CallbackContext ctx)
-  {
-        ...
-        // Origin & Direction
-        var ctrlPos = _controllerTransform.position;
-        var ctrlFwd = _controllerTransform.forward;
+    <div>
+        After the Proof of Concept, aiming felt far too punishing,
+        with most players landing around `~3` kills.
+        After sparring with Yntze about it,
+        who built the OG Godot prototype and is crazy with maths,
+        I swapped live projectile tracking on release for
+        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan raycasting</Term>,
+        added a thin red cylinder aim line to each hand, and widened enemy hitboxes.
 
-        var targetPoint = ctrlPos + ctrlFwd * maxAttackDistance;
-        bool hitEnemy = false;
+        Wider hitboxes make edge shots look off,
+        so every enemy carries a repositionable `VisualImpactPoint`
+        (defaulted to its center) that snaps deflected lasers cleanly into the body.
 
-        // Raycast against Enemy LayerMask
-        if (Physics.Raycast(ctrlPos, ctrlFwd, out var hit,
-                maxAttackDistance, whatIsEnemy, QueryTriggerInteraction.Collide))
+        <Media
+            lightbox
+            src="/images/zone/vip.png"
+            aspect="5:7"
+            alt="Close-up Unity Scene view of an upside-down turret with the yellow diamond VisualImpactPoint gizmo centered in its eye"
+            caption="Isolated Impact Point gizmo centered inside turret"
+        />
+    </div>
+
+    <div>
+        ```csharp
+        // If holding a laser, launch it and clean up the held visual.
+        private void OnCatchCanceled(InputAction.CallbackContext ctx)
         {
-            var enemyHP = hit.collider.GetComponent<Health>();
+              ...
 
-            if (enemyHP != null)
-            {
-                hitEnemy = true;
-                targetPoint = enemyHP.VisualImpactPoint.position;
+              // Origin & Direction
+              var ctrlPos = _controllerTransform.position;
+              var ctrlFwd = _controllerTransform.forward;
 
-                enemyHP.TakeDamage(2);
-            }
-            else
-            {
-                targetPoint = hit.point; // fallback to transform
-            }
+              var targetPoint = ctrlPos + ctrlFwd * maxAttackDistance;
+              bool hitEnemy = false;
+
+              // Raycast against Enemy LayerMask
+              if (Physics.Raycast(ctrlPos, ctrlFwd, out var hit,
+                      maxAttackDistance, whatIsEnemy, QueryTriggerInteraction.Collide))
+              {
+                  var enemyHP = hit.collider.GetComponent<Health>();
+
+                  if (enemyHP != null)
+                  {
+                      hitEnemy = true;
+                      targetPoint = enemyHP.VisualImpactPoint.position;
+                      enemyHP.TakeDamage(2);
+                  }
+                  else
+                  {
+                      targetPoint = hit.point; // fallback to transform
+                  }
+              }
+
+              // Publish the result of the released laser.
+              if (hitEnemy) { OnPlayerLaserHitEnemy?.Invoke(); }
+              else { OnPlayerLaserWhiffed?.Invoke(); }
+
+              VisualizeShoot(ctrlPos,  targetPoint);
+
+              ...
         }
+        ```
+  </div>
+</Split>
 
-        // Publish the result of the released laser.
-        if (hitEnemy) { OnPlayerLaserHitEnemy?.Invoke(); }
-        else { OnPlayerLaserWhiffed?.Invoke(); }
-
-        VisualizeShoot(ctrlPos,  targetPoint);
-        ...
-  }
-```
-
-Wider hitboxes make edge shots look off,
-so every enemy carries a repositionable `VisualImpactPoint`
-(defaulted to its center) that snaps deflected lasers cleanly into the body.
-
-### Laser Bug
-
-During crunch,
-merging my v1 cylinder test and Jesse's v2 homing logic into a 3rd shared laser script broke tracking on old enemy defaults.
-Player and enemy shots shared one targeting path,
-and because my test scene kept the player parked at `(0, 0, 0)`,
-every enemy laser looked fine until the moving monorail,
-where beams fired at old positions and world origin.
-Checking transform logs, screen recordings,
-and walking through the bug frame by frame pointed straight to the cause.
-Adding a `LaserVisualTravel.Initialize` overload separated them cleanly:
-a fixed `Vector3` for player shots, and a tracked `Transform` for enemy shots.
+<Center width="md">
+    **Quick post-mortem (the `(0, 0, 0)` laser bug):**
+    merging our `v1` cylinder test and Jesse's `v2`
+    homing script into one shared `LaserVisualTravel`
+    class stopped per-frame `FindGameObjectWithTag` calls,
+    but initially left both shots sharing one targeting path.
+    It looked fine in my static test scene at `(0, 0, 0)`
+    until the moving monorail fired enemy beams at stale positions and world origin.
+    Splitting `Initialize` into two overloads (fixed `Vector3` for player shots,
+    cached `Transform` for enemies) fixed it cleanly.
+    Lesson learned: never validate moving gameplay inside a static origin scene.
+</Center>
 
 ## Playtest Pivots
 
-Without an aim line yet,
-our first Proof of Concept assessor tried physically reaching out to grab and throw the incoming laser instead of aiming at the turret.
-Watching that confusion firsthand led Tres to build the tutorial and info poster spelling out where to aim.
+<Split ratio="1:1" align="center">
+    <div>
+        Without an aim line yet,
+        our first Proof of Concept assessor tried physically reaching out to grab and throw the incoming laser instead of aiming at the turret.
+        Watching that confusion firsthand led Tres to build the tutorial and info poster spelling out where to aim.
 
-One surprising win came from our game design teacher.
-While nearly everyone panic-tapped the button and fired immediately,
-he was one of the few who actually **held** it down and watched the captured energy shrink over time.
-Seeing that shrinking VFX read clearly on its own pushed us to emphasize pressing *and* holding in the tutorial copy.
+        One surprising win came from our game design teacher.
+        While nearly everyone panic-tapped the button and fired immediately,
+        he was one of the few who actually **held** it down and watched the captured energy shrink over time.
+        Seeing that shrinking VFX read clearly on its own pushed us to emphasize pressing *and* holding in the tutorial copy.
+    </div>
+    <div>
+        <Media
+            lightbox
+            src="/images/zone/Info.png"
+            aspect="4:3"
+            alt="Z0NΞ booth info poster explaining charge/fire timing, aiming at the turret, and pressing and holding the trigger"
+            caption="Info poster built after Proof of Concept playtests"
+        />
+    </div>
+</Split>
 
 <Media
     lightbox
-    src="/images/zone/Info.png"
-    aspect="4:3"
-    alt="Z0NΞ booth info poster explaining charge/fire timing, aiming at the turret, and pressing and holding the trigger"
-    caption="Info poster built after Proof of Concept playtests"
+    autoPlay={true} loop={true} muted={true}
+    src="/images/zone/AndyGoat.mp4"
+    alt="Andy spinning around to destroy an enemy behind him while I react excitedly on camera"
+    caption="Andy playing the tech demo after the hotfixes (unmute for SFX, see laptop bottom-right)"
 />
 
 Building `Catch` around independent per-hand scripts,
@@ -296,12 +315,5 @@ both of the designers, and the other developer and kept multi-enemy overlaps,
 audio refactors, and UI hooks clean.
 Combined with hitscan and visual feedback,
 it turned an unforgiving tech demo into something players could actually read and hit.
-Thanks for reading.
 
-<Media
-    lightbox
-    autoPlay={true} loop={true}
-    src="/images/zone/AndyGoat.mp4"
-    alt="Andy killing an enemy in the coolest way + me visibly responding in excitement on cam"
-    caption="A cool clip of Andy playing our tech demo after the PoC hotfixes applied"
-/>
+Thanks for reading.
