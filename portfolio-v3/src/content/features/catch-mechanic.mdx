@@ -1,6 +1,6 @@
 ---
 title: "Catch Mechanic"
-description: "Z0NE's core VR interaction: catching incoming enemy attacks and firing them back."
+description: "Per-hand VR catch & deflect system communicating independently with enemies, audio, and UI."
 thumbnail: "/images/caustics.svg"
 tags: ["Unity", "VR", "C#", "Gameplay"]
 highlight: false
@@ -23,87 +23,133 @@ heroNavigation:
 
 import Split from "../../components/Split.astro";
 import Media from "../../components/Media.astro";
-import Term from "../../components/Term.astro";
 import Gallery from "../../components/Gallery.astro";
+import Term from "../../components/Term.astro";
+import Center from "../../components/Center.astro";
 
 ## Overview
 
 <Split ratio="3:2" align="center">
     <div>
-        The catch mechanic is the heart of Z0NE's gameplay loop:
-        an enemy winds up an attack, you catch it in VR, and you launch it back.
+        The catch mechanic is one of the core gameplay mechanics in `Z0NΞ`.
+        Hear an enemy wind up, catch its laser in VR, hold the energy, and fire it back.
 
-        This was my first time building real VR gameplay from scratch.
-        Before touching the mechanic itself, I spent time sorting out
-        Quest 2 controller input (way less plug-and-play than standard desktop
-        input), mapping `Press`, `Hold`, and `Release` states with haptic
-        feedback, and briefly testing hand tracking — which the designers and I
-        dropped early for reliability reasons.
+        Before building the loop itself, I got Quest 2 controller input
+        behaving with `Press`, `Hold`, and `Release` states plus haptics - and
+        cut hand tracking early with the designers for reliability.
+
+        The coolest part under the hood? **Both hands run their own independent
+        `Catch` component.** Neither hand knows the other exists, and enemies
+        don't hold references to either - everything talks through events and
+        a shared window claim check.
     </div>
     <Media
-    lightbox
-    src="/images/zone/TODO-catch-placeholder.png"
-    alt="Catch mechanic in action inside Z0NE"
-    caption="VR gameplay capture coming later"
+        lightbox
+        src="/images/zone/TODO-catch-placeholder.png"
+        alt="Catch mechanic in action inside Z0NΞ"
+        caption="VR gameplay capture coming later"
     />
 </Split>
 
-## Turning Ambiguous Specs Into Code
-
-
+## Design Specs
 
 <Split ratio="1:1" align="start">
     <div>
-        The initial design doc left too much unsaid — fine for a brainstorm, rough for
-        an engineer trying to wire up states. I sat down with both designers with one
-        question: *"Okay, you say 'player' and 'enemy' — what can they actually do,
-        when, and how?"*
-
-        From that conversation,
-        our lead designer put together a concrete mechanic flowchart.
+        The initial design doc left too much unsaid to code straight from, so
+        I asked both designers directly: *"Okay, you say 'player' and
+        'enemy' what can they actually do, when, and how?"* Our lead designer
+        Tres came back with a concrete mechanic flowchart that unlocked the
+        build.
     </div>
     <div>
-        I also 'sketched' the technical flow with our more technical designer
-        (who built the original PC prototype in Godot), mapping input states,
-        outcomes, and how player and enemy scripts would talk cleanly if design
-        pivoted later. Both our other dev and our teacher signed off on the
-        plan before I went heads-down.
+        I also mapped out the technical flow with Yntze (who built the first
+        PC prototype in Godot) - input states, outcomes, and how player and
+        enemy scripts would stay loosely coupled if design shifted later.
+        Both Jesse and our teacher signed off before I went heads-down.
     </div>
-    {/*<Media*/}
-    {/*    lightbox*/}
-    {/*    src="/images/zone/MFlow4by5.png"*/}
-    {/*    alt="Mechanic flowchart created after clarifying the initial design doc"*/}
-    {/*    caption="Lead designer's clarified mechanic chart"*/}
-    {/*    aspect="16:9"*/}
-    {/*    position="center 17%"*/}
-    {/*/>*/}
 </Split>
 
-{/*Denk dat ik deze liever naast elkaar kan zetten in een gallerij ofzo maar goed.*/}
-{/*<Media*/}
-{/*    lightbox*/}
-{/*    src="/images/zone/MNotes.png"*/}
-{/*    aspect="16:9"*/}
-{/*    alt="Hand-drawn architecture sketch mapping player and enemy states"*/}
-{/*    caption="Initial state & input sketch before writing the Unity implementation"*/}
-{/*/>*/}
-
 <Gallery cols={2}>
-    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Lead designer's clarified mechanic chart" />
-    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture mapping player and enemy states" caption="Initial state & input notes before starting the implementation" />
+    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Clarified mechanic chart" />
+    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture notes mapping player and enemy states" caption="Initial state & input notes" />
 </Gallery>
 
-## Building the Loop
+## Modular Communication
 
-Over roughly two weeks of iterative builds — posting clips and dev logs to
-Discord as I went — the mechanic took shape around six core pieces:
+<Split ratio="2:3" align="start" reverse>
+    <div>
+        Each controller runs the same `Catch` script with its own `CatchState`,
+        input binding, `_activeAttackers` list, held-energy VFX,
+        and haptic feedback, all layered on top of the audio cues you hear in-game.
 
-- Reading and interpreting Quest 2 controller input (`Press` / `Hold` / `Release`)
-- Tracking distinct player catch states
-- Validating whether an incoming attack is actually catchable
-- Tuning the catch window against enemy attack timing
-- Holding and releasing the attack's visual presentation (decoupled from logic)
-- Determining launch direction when throwing/shooting it back
+        ```csharp
+        public enum CatchState
+        {
+            Idle,
+            Catching,       // attempt to intercept incoming attack.
+            HoldingLaser,   // catch succeeded.
+            Releasing,      // fires back captured attack.
+            Missed
+        }
+        ```
 
-```csharp
-// TODO: drop a clean 15–25 line snippet from the actual catch state / validation script
+        Because `ConsumeAttackWindow()` lives on the enemy, there is zero cross-hand coupling.
+        Whichever controller grabs the laser first claims it, and the other hand cleanly bails out.
+
+        On release, `Catch` also broadcasts `OnPlayerLaserHitEnemy` or `OnPlayerLaserWhiffed`,
+        keeping [Jarvis UI](/features/jarvis-ui) decoupled from gameplay input.
+
+        <Media
+            lightbox
+            src="/images/zone/evt-diagram.svg"
+            aspect="3:2"
+            alt="svg of the event flow"
+            caption="Event Flow Diagram"
+        />
+    </div>
+    <div>
+        When an enemy opens or closes its window, it fires a static event, `OnWindowChanged`.
+        Both hands subscribe independently and track their own list of active threats.
+        That replaced an earlier single-bool prototype that couldn't handle overlapping attackers.
+
+        ```csharp
+        // Populates the list of attackers
+        private void EvaluateWindowStatus(MainEnemy sender, bool status)
+        {
+            if (status)
+            {
+                if (!_activeAttackers.Contains(sender))
+                    _activeAttackers.Add(sender);
+            }
+            else
+            {
+                _activeAttackers.Remove(sender);
+            }
+        }
+
+        private bool TryAcquireCatch()
+        {
+            if (!ValidateCatch() || _currentValidAttacker == null)
+                return false;
+
+            // Prevents both hands from claiming the same incoming laser
+            if (!_currentValidAttacker.ConsumeAttackWindow())
+                return false;
+
+            TransitionToState(CatchState.HoldingLaser);
+            CatchSFXEmitter.Play();
+            return true;
+        }
+        ```
+    </div>
+</Split>
+
+<Center>
+    My earliest prototype tried looking up the first physical object carrying a laser tag in the scene.
+    That locked the player into one attack at a time,
+    whereas Tres envisioned enemies attacking relentlessly until destroyed.
+    Switching to the static `OnWindowChanged` broadcast let players catch whichever valid attack they wanted,
+    in any order.
+</Center>
+
+
