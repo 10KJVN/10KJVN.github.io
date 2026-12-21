@@ -35,12 +35,12 @@ import Center from "../../components/Center.astro";
         Hear an enemy wind up, catch its laser in VR, hold the energy, and fire it back.
 
         Before building the loop itself, I got Quest 2 controller input
-        behaving with `Press`, `Hold`, and `Release` states plus haptics - and
+        behaving with `Press`, `Hold`, and `Release` states plus haptics, and
         cut hand tracking early with the designers for reliability.
 
         The coolest part under the hood? **Both hands run their own independent**
         `Catch` **component.** Neither hand knows the other exists, and enemies
-        don't hold references to either - everything talks through events and
+        don't hold references to either. Everything talks through events and
         a shared window claim check.
     </div>
     <Media
@@ -64,10 +64,11 @@ import Center from "../../components/Center.astro";
         build.
     </div>
     <div>
-        I also mapped out the technical flow with Yntze - the more technical designer.
+        I also mapped out the technical flow with Yntze, the more technical designer.
         Input states, outcomes, and how player and
         enemy scripts would stay loosely coupled if design shifted later.
-        Both Jesse and our teacher signed off before I went heads-down.
+        Once the other dev signed off on the notes,
+        I went heads-down into the implementation.
     </div>
 </Split>
 
@@ -157,7 +158,7 @@ import Center from "../../components/Center.astro";
 ## Attack Pipeline
 
 <Center width="md">
-    Our enemy attack setup evolved across three iterations before landing on a hybrid of visual presentation and instant validation.
+    Our enemy attack setup evolved across `three iterations` before landing on a hybrid of visual presentation and `instant validation.`
     To unblock player work early, I built a rough, boolean-driven `EnemyAttack` script firing physical `Rigidbody` projectiles.
 </Center>
 
@@ -165,12 +166,12 @@ import Center from "../../components/Center.astro";
     <div>
         Jesse later refactored it into a proper state machine (`Idle`, `Detection`, `Shooting`)
         and made enemy shots home toward the moving player with a configurable delivery time
-        (for example, `1.3s` regardless of distance) so visual arrival matched his FMOD sound effects.
+        (e.g. `1.3s` regardless of distance) so visual arrival matched his `FMOD` sound effects.
     </div>
     <div>
-        Opening the catch window while a turret was still *charging* made FMOD syncing awkward,
+        Opening the catch window while a turret was still `charging` made audio syncing awkward,
         since players could deflect shots before they fired.
-        After checking in with Jesse,
+        After checking in with him,
         we switched from a two-branch parallel flow to a linear flow where the window opens only after `SpawnLaser()` runs.
     </div>
 </Split>
@@ -199,17 +200,16 @@ import Center from "../../components/Center.astro";
 <Split ratio="2:3" align="start">
 
     <div>
-        After the Proof of Concept, aiming felt far too punishing,
-        with most players landing around `~3` kills.
-        After sparring with Yntze about it,
-        who built the OG Godot prototype and is crazy with maths,
-        I swapped live projectile tracking on release for
-        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan raycasting</Term>,
-        added a thin red cylinder aim line to each hand, and widened enemy hitboxes.
+        After the first playtest, most players landed `~3` kills.
+        Working through the math with Yntze,
+        I swapped tracking `on release` for
+        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan raycasting</Term>.
 
-        Wider hitboxes make edge shots look off,
-        so every enemy carries a repositionable `VisualImpactPoint`
-        (defaulted to its center) that snaps deflected lasers cleanly into the body.
+        Adding thin red aim lines, and scaled hitboxes from `10` to `15`, then `22.5`
+
+        Wider edge hits look off,
+        so every enemy carries a repositionable `Visual Impact Point`,
+        to snap deflected lasers cleanly into the center.
 
         <Media
             lightbox
@@ -265,7 +265,7 @@ import Center from "../../components/Center.astro";
 </Split>
 
 <Center width="md">
-    **Quick post-mortem (the `(0, 0, 0)` laser bug):**
+    **Short post-mortem - the** `(0, 0, 0)` **laser bug:**
     merging our `v1` cylinder test and Jesse's `v2`
     homing script into one shared `LaserVisualTravel`
     class stopped per-frame `FindGameObjectWithTag` calls,
@@ -281,14 +281,15 @@ import Center from "../../components/Center.astro";
 
 <Split ratio="1:1" align="center">
     <div>
-        Without an aim line yet,
-        our first Proof of Concept assessor tried physically reaching out to grab and throw the incoming laser instead of aiming at the turret.
-        Watching that confusion firsthand led Tres to build the tutorial and info poster spelling out where to aim.
+        Without an aim indicator yet,
+        our very first external playtester tried physically reaching out to grab
+        and throw the incoming laser instead of aiming at the turret.
+        Watching that confusion firsthand led the designers to build the tutorial and info poster spelling out where to aim.
 
-        One surprising win came from our game design teacher.
+        One surprising win came from a design mentor testing the demo.
         While nearly everyone panic-tapped the button and fired immediately,
-        he was one of the few who actually **held** it down and watched the captured energy shrink over time.
-        Seeing that shrinking VFX read clearly on its own pushed us to emphasize pressing *and* holding in the tutorial copy.
+        he was one of the few who actually held it down and watched the captured energy shrink over time.
+        Seeing that shrinking VFX read clearly on its own pushed us to emphasize pressing and holding in the tutorial copy.
     </div>
     <div>
         <Media
