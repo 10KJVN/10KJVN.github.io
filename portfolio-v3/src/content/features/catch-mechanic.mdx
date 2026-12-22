@@ -1,6 +1,6 @@
 ---
 title: "Catch Mechanic"
-description: "Per-hand VR catch & deflect system communicating independently with enemies, audio, and UI."
+description: "Event-driven VR catch and deflect system in Z0NΞ."
 thumbnail: "/images/caustics.svg"
 tags: ["Unity", "VR", "C#", "Gameplay"]
 highlight: false
@@ -73,8 +73,8 @@ import Center from "../../components/Center.astro";
 </Split>
 
 <Gallery cols={2}>
-    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Clarified mechanic chart" />
-    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture notes mapping player and enemy states" caption="Initial state & input notes" />
+    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Clarified mechanic chart" aspect="4:5" />
+    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture notes mapping player and enemy states" caption="Initial state & input notes" aspect="4:5" />
 </Gallery>
 
 ## Modular Communication
@@ -165,7 +165,7 @@ import Center from "../../components/Center.astro";
 <Media
     lightbox
     autoPlay={true} loop={true} muted={true}
-    src="/images/zone/SClipNCrop.mp4"
+    src="/videos/zone/DaCatch.mp4"
     alt="Unity Editor debug layout showing two enemy Inspectors on the left, both Catch scripts on the right, Game view, Console, and Scene view cone gizmos."
     caption="Live debug layout: Enemy scripts (left), Catch scripts (right)"
 />
