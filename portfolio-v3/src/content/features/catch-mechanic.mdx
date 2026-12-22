@@ -172,9 +172,10 @@ import Center from "../../components/Center.astro";
 
 <Split>
     <div>
-        Jesse later refactored it into a **proper** state machine with `Idle`, `Detection`, `Shooting` states.
-        And he made enemy shots home toward the moving player over a configurable delivery time like `1.3s`,
-        regardless of distance so visual arrival matched his `FMOD` sound effects.
+        I asked Jesse to refactor the enemy into a **proper** state machine with
+        `Idle`, `Detection`, and `Shooting` states so I could move on to UI.
+        He also made shots home toward the player over a fixed time like `1.3s`,
+        regardless of distance, to match his `FMOD` sound effects.
     </div>
     <div>
         Opening the catch window while a turret was still `charging` made audio syncing awkward,
@@ -305,9 +306,9 @@ import Center from "../../components/Center.astro";
 <Media
     lightbox
     autoPlay={true} loop={true} muted={true}
-    src="/images/zone/AndyGoat.mp4"
-    alt="Andy spinning around to destroy an enemy behind him while I react excitedly on camera"
-    caption="Andy playing the hotfixed tech demo after the hotfixes Unmute for SFX, laptop bottom-right"
+    src="/videos/zone/DaGoat.mp4"
+    alt="A playtester spinning around to destroy an enemy behind him while I react excitedly on camera"
+    caption="Hotfixed tech demo playtest. Unmute for SFX, laptop bottom-right."
 />
 
 Building `Catch` around independent per-hand scripts,
