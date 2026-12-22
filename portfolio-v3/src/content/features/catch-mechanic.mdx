@@ -158,15 +158,23 @@ import Center from "../../components/Center.astro";
 ## Attack Pipeline
 
 <Center width="md">
-    Our enemy attack setup evolved across `three iterations` before landing on a hybrid of visual presentation and `instant validation.`
+    Our enemy attack setup evolved across `three iterations` before landing on a hybrid of visual presentation and `instant validation`.
     To unblock player work early, I built a rough, boolean-driven `EnemyAttack` script firing physical `Rigidbody` projectiles.
 </Center>
 
+<Media
+    lightbox
+    autoPlay={true} loop={true} muted={true}
+    src="/images/zone/SClipNCrop.mp4"
+    alt="Unity Editor debug layout showing two enemy Inspectors on the left, both Catch scripts on the right, Game view, Console, and Scene view cone gizmos."
+    caption="Live debug layout: Enemy scripts (left), Catch scripts (right)"
+/>
+
 <Split>
     <div>
-        Jesse later refactored it into a proper state machine (`Idle`, `Detection`, `Shooting`)
-        and made enemy shots home toward the moving player with a configurable delivery time
-        (e.g. `1.3s` regardless of distance) so visual arrival matched his `FMOD` sound effects.
+        Jesse later refactored it into a **proper** state machine with `Idle`, `Detection`, `Shooting` states.
+        And he made enemy shots home toward the moving player over a configurable delivery time like `1.3s`,
+        regardless of distance so visual arrival matched his `FMOD` sound effects.
     </div>
     <div>
         Opening the catch window while a turret was still `charging` made audio syncing awkward,
@@ -200,16 +208,12 @@ import Center from "../../components/Center.astro";
 <Split ratio="2:3" align="start">
 
     <div>
-        After the first playtest, most players landed `~3` kills.
-        Working through the math with Yntze,
-        I swapped tracking `on release` for
-        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan raycasting</Term>.
+        Because the player rides a moving monorail, early `Rigidbody` shots ignored player velocity and drifted off target.
+        After sparring on the math with Yntze, I kept the `45°` cone for forgiving catches and switched shooting logic to
+        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan</Term>.
 
-        Adding thin red aim lines, and scaled hitboxes from `10` to `15`, then `22.5`
-
-        Wider edge hits look off,
-        so every enemy carries a repositionable `Visual Impact Point`,
-        to snap deflected lasers cleanly into the center.
+        After the first playtest averaged `~3` kills, we added thin red aim lines, scaled hitboxes `10` to `15`, then `22.5`,
+        and gave every enemy a repositionable `Visual Impact Point` so edge hits still snap cleanly into center.
 
         <Media
             lightbox
@@ -265,16 +269,12 @@ import Center from "../../components/Center.astro";
 </Split>
 
 <Center width="md">
-    **Short post-mortem - the** `(0, 0, 0)` **laser bug:**
-    merging our `v1` cylinder test and Jesse's `v2`
-    homing script into one shared `LaserVisualTravel`
-    class stopped per-frame `FindGameObjectWithTag` calls,
+    **The** `(0, 0, 0)` **laser bug:**
+    merging my `v1` cylinder test and Jesse's `v2` homing script into one shared `LaserVisualTravel` class stopped per-frame `FindGameObjectWithTag` calls,
     but initially left both shots sharing one targeting path.
-    It looked fine in my static test scene at `(0, 0, 0)`
-    until the moving monorail fired enemy beams at stale positions and world origin.
-    Splitting `Initialize` into two overloads (fixed `Vector3` for player shots,
-    cached `Transform` for enemies) fixed it cleanly.
-    Lesson learned: never validate moving gameplay inside a static origin scene.
+    It looked fine in my static test scene at `(0, 0, 0)` until the moving monorail fired enemy beams at stale positions and world origin.
+    Splitting `Initialize` into two overloads, a fixed `Vector3` for player shots and a cached `Transform` for enemies, fixed it cleanly.
+    Never trust a static `(0, 0, 0)` test scene for moving gameplay.
 </Center>
 
 ## Playtest Pivots
@@ -297,7 +297,7 @@ import Center from "../../components/Center.astro";
             src="/images/zone/Info.png"
             aspect="4:3"
             alt="Z0NΞ booth info poster explaining charge/fire timing, aiming at the turret, and pressing and holding the trigger"
-            caption="Info poster built after Proof of Concept playtests"
+            caption="Tutorial poster built after the first playtest"
         />
     </div>
 </Split>
@@ -307,13 +307,12 @@ import Center from "../../components/Center.astro";
     autoPlay={true} loop={true} muted={true}
     src="/images/zone/AndyGoat.mp4"
     alt="Andy spinning around to destroy an enemy behind him while I react excitedly on camera"
-    caption="Andy playing the tech demo after the hotfixes (unmute for SFX, see laptop bottom-right)"
+    caption="Andy playing the hotfixed tech demo after the hotfixes Unmute for SFX, laptop bottom-right"
 />
 
 Building `Catch` around independent per-hand scripts,
-clear events, and honest cross-discipline check-ins with
-both of the designers, and the other developer and kept multi-enemy overlaps,
-audio refactors, and UI hooks clean.
+clear events, and tight back-and-forth with both designers and the other dev
+kept multi-enemy overlaps, audio refactors, and UI hooks clean.
 Combined with hitscan and visual feedback,
 it turned an unforgiving tech demo into something players could actually read and hit.
 
