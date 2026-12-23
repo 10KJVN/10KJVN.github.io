@@ -48,6 +48,21 @@
     --dp-motif-color: #FF002B;      /* Hyper-Cherry, the beam */
     --dp-motif-halo-color: #9C0101; /* Cyber Crimson, the halo */
     --dp-motif-tip-round: 0px;      /* flat tips */
+
+    /* White DualSense buttons in the dark theme too, so the D-pad is easy to spot.
+   Same material as the light theme. */
+    --ds-rim-hi: #ffffff;
+    --ds-rim-lo: #a7b1b7;
+    --ds-groove-c: #4b555b;
+    --ds-bevel-hi: #ffffff;
+    --ds-bevel-lo: #d3d9dd;
+    --ds-face-hi: #ffffff;
+    --ds-face-mid: #f1f3f5;
+    --ds-face-lo: #dce1e5;
+    --ds-arrow: #4a545b;
+    --ds-arrow-shadow: rgb(255 255 255 / 0.8);
+    --ds-gloss: 0.4;
+    --ds-sheen: 0.3;
 }
 
 
@@ -67,8 +82,8 @@
     --ds-gloss: 0.4;
     --ds-sheen: 0.3;
 
-    --dp-motif-color: #5FD9E8;      /* Medium Turquoise */
-    --dp-motif-halo-color: #5FD9E8; /* the glow follows the beam */
+    --dp-motif-color: #38C9DC;      /* Medium Turquoise */
+    --dp-motif-halo-color: #126E7D; /* the glow follows the beam */
     --dp-motif-tip-round: 50%;      /* smooth rounded tips */
 }
 
@@ -109,29 +124,33 @@
 
 /* ---- LIGHT housing B: PSP Grain / Pearl ---- */
 :root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto {
-    --fin-base: #cdd2d6;          /* PSP silver */
-    --fin-hi: #f4f6f7;
-    --fin-lo: #8e979d;
-    --fin-ink: #2c3340;
+    --fin-base: #CFD5E0;          /* PSP silver - Pearl Silver */
+    --fin-hi: #f6f8fa;
+    --fin-lo: #8892AA;
+    --fin-ink: #252C38;
     --fin-chrome-hi: #ffffff;
-    --fin-chrome-lo: #7d878e;
-    --fin-screen: #15191c;
-    --fin-pearl-a: #c6bbda;
-    --fin-pearl-b: #cde3e1;
+    --fin-chrome-lo: #75808A;
+    --fin-pearl-a: #C5B9DF;       /* Dream Pop lilac tint */
+    --fin-pearl-b: #BCE3E6;       /* Gen-X Soft Club aqua tint */
 
-    --fin-contrast: 0.5;
+    --fin-contrast: 0.55;
     --fin-brush: 0;
-    --fin-sheen: 0.4;
-    --fin-pearl: 0.15;
-    --fin-edge: 0.9;
-    --fin-chrome: 0.8;
-    --fin-glow: 0.35;
+    --fin-sheen: 0.65;
+    --fin-pearl: 0.45;            /* lifted from 0.15 so the iridescent sheen reads clearly */
+    --fin-edge: 0.95;
+    --fin-chrome: 0.95;
 
     /* The grain. Only drawn on the housing surface: the display, the buttons and the media cover it.
        --fin-grain       strength. 0 = none, 0.2 = barely there, 0.35 = safe, 0.6 = coarse.
        --fin-grain-size  size of one noise tile. Smaller = finer grain. 120px to 200px. */
-    --fin-grain: 0.35;
+    --fin-grain: 0.32;
     --fin-grain-size: 160px;
+
+    --fin-screen: #DDF4FF;        /* Frosted Sky backlit LCD */
+    --fin-led: #1F95A6;           /* Cyan Glass top LEDs */
+    --fin-wash: #D38A79;          /* Sunset rose-coral bottom LCD glow */
+    --fin-accent: #126E7D;        /* Deep Teal active controls */
+    --fin-glow: 0.45;
 }
 
 :root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto .inner::before {

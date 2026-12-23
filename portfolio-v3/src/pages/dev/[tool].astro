@@ -14,6 +14,7 @@
 import Layout from "../../layouts/Layout.astro";
 import MediaSwitcher from "../../components/dev/MediaSwitcher.astro";
 import ProjectConsole from "../../components/ProjectConsole.astro";
+import ConsoleDots from "../../components/dev/ConsoleDots.astro";
 import FinishCompare from "../../components/dev/FinishCompare.astro";
 import DpadCompare from "../../components/dev/DpadCompare.astro";
 import MotifCompare from "../../components/dev/MotifCompare.astro";
@@ -27,13 +28,14 @@ const TOOLS: Record<string, string> = {
     "dpad": "D-pad styles",
     "motif": "X / Y motif",
     "buttons": "D-pad buttons",
+    "console-dots": "Console media dots",
 };
 
 // Astro runs getStaticPaths on its own, before the rest of this file, so it can't read TOOLS above:
 // keep both lists in step when you add a tool.
 export function getStaticPaths() {
     if (!import.meta.env.DEV) return [];
-    const tools: string[] = ["media-prototype", "media-switcher", "console-cases", "finish", "dpad", "motif", "buttons"];
+    const tools: string[] = ["media-prototype", "media-switcher", "console-cases", "finish", "dpad", "motif", "buttons", "console-dots"];
     return tools.map((tool: string) => ({ params: { tool } }));
 }
 
@@ -124,6 +126,25 @@ const consoleNavs: ResolvedNav[] = await Promise.all(
                         <section>
                             <h2 class="label mb-3">{item.label}</h2>
                             <ProjectConsole
+                                    thumbnail={item.thumbnail}
+                                    video={item.video}
+                                    engine={item.engine}
+                                    status={item.status}
+                                    branding={item.branding}
+                                    navigation={consoleNavs[index]}
+                                    alt="Prototype console media"
+                            />
+                        </section>
+                ))}
+            </div>
+    )}
+
+    {tool === "console-dots" && (
+            <div class="mx-auto mt-8 max-w-[1440px] space-y-16 px-8 pb-24">
+                {consoleCases.slice(0, 3).map((item: ConsoleCase, index: number) => (
+                        <section>
+                            <h2 class="label mb-3">{item.label}</h2>
+                            <ConsoleDots
                                     thumbnail={item.thumbnail}
                                     video={item.video}
                                     engine={item.engine}

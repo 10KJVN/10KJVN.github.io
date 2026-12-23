@@ -24,8 +24,8 @@ export const siteConfig = {
      * or the visitor's light/dark preference.
      */
     lightTheme: {
-        variant: "soft-club" as "soft-club" | "wii-mineral" | "dream-pop",
-        consoleHousing: "wii-pearl" as "wii-pearl" | "psp-grain",
+        variant: "dream-pop" as "soft-club" | "wii-mineral" | "dream-pop",
+        consoleHousing: "psp-grain" as "wii-pearl" | "psp-grain",
     },
 
     /**

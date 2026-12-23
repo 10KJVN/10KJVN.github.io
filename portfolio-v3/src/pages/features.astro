@@ -14,14 +14,11 @@ const allFeatures = await getCollection("features", isListed);
 const features = allFeatures.sort(byOrder).map((entry) => ({ ...toCard(entry), highlight: false }));
 
 // Order here = order of the filter pills. Every tag still shows on cards.
-const FILTER_TAGS: string[] = ["Unity", "C#", "Unreal", "C++", "Godot", "Gameplay", "Shaders", "UI"];
+const FILTER_TAGS: string[] = ["Unity", "C#", "C++", "Godot", "Gameplay", "Shaders", "UI"];
 const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => filterMatches(tag, f.tags)));
 ---
 
-<Layout
-        title="Features | Jahva's Portfolio"
-        description="Individual systems, shaders and tools, each with its own breakdown."
->
+<Layout title="Features | Jahva's Portfolio" description="Individual systems, shaders and tools, each with its own breakdown." width="standard">
     <section class="py-24">
         <div class="max-w-5xl mx-auto px-6">
             <SectionHeader as="h1" title="Features" />

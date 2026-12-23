@@ -1,10 +1,10 @@
 ---
 title: "The Kermis"
-description: "A short game themed around ephemeral beauty, and the memories we leave with."
+description: "A short game themed around ephemeral beauty."
 thumbnail: "/images/thumbnails/image4.png"
 tags: ["Unity", "Design", "Gameplay"]
-highlight: true
-order: 3
+highlight: false
+order: 4
 
 year: 2026
 duration: "10 weeks"
@@ -16,7 +16,14 @@ role: "Game Developer / Designer"
 heroStatus: "completed"
 heroVideo: https://www.youtube.com/watch?v=D2BGo7aahJI
 heroNavigation:
+    up: candy-dandy
     down: first-spark
+
+heroBranding:
+    - image: "/icons/HkuLogo.svg"
+      alt: "School institute"
+      label: "HKU"
+      type: "school"
 
 links:
   - label: "GitHub Repo"
@@ -53,7 +60,7 @@ import Term from "../../components/Term.astro";
 <Split ratio="1:1" align="start">
     <div>
         The Kermis started with a broad fascination with `atmosphere.`
-        To turn that into a game concept, I narrowed it down to `memorable
+            To turn that into a game concept, I narrowed it down to `memorable
         moments` and the feeling of wanting to experience them again.
     </div>
     <div>
@@ -171,6 +178,7 @@ including its `URP` decals.
         muted={true}
         loop={true}
         caption="Chain reaction of stars breaking"
+        lightbox
     />
 </Split>
 
@@ -284,6 +292,7 @@ I also wanted the introduction and ending to frame it as
         muted={true}
         loop={true}
         caption="Ferris wheel sequence"
+        lightbox
     />
 </Split>
 
@@ -311,6 +320,7 @@ I also wanted the introduction and ending to frame it as
         muted={true}
         loop={true}
         caption="Final scene of the game"
+        lightbox
     />
 </Split>
 
