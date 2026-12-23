@@ -17,3 +17,5 @@ A collage containing PS3/XMB, Wii and PSP interface/hardware references, existin
 - Consider the existing portfolio screenshots as context for the current design language, not an instruction to reproduce unrelated layouts.
 - Preserve the existing production light and dark themes. Any style exploration must remain isolated on its own development-only branch and route.
 - Do not display these reference boards on the public website.
+
+Also feel free to take a look here for the FF XIII references: https://www.gameuidatabase.com/gameData.php?id=796
