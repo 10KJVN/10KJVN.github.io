@@ -9,7 +9,6 @@
  *   style block  layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
  *                files in src/styles/console/ and follow the site theme (see theme.css there).
  *   script block the <project-console> element: media switching, playback, the drag knob. See the class comment.
- *   <script>     the <project-console> element - media switching, playback, the drag knob. See the class comment.
  *
  * Media rules:
  *   Still + video -> video first. The still stays selectable.
@@ -215,16 +214,16 @@ const STATUS_LABEL: Record<Status, string> = {
                     </div>
                 </div>
 
+                {/* Hull indicator dots. Positioned by src/styles/console/dots.css, outside the display's flow. */}
                 {hasVideo && (
-                    <!-- Hull indicator dots. Positioned by src/styles/console/dots.css, outside the display's flow. -->
                         <div class="choices" role="radiogroup" aria-label="Hero media">
                             <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
                             <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
                         </div>
                 )}
 
+                {/* Still only: one lit dot, no switching. Decorative, so hidden from screen readers. */}
                 {!hasVideo && (
-                    <!-- Still only: one lit dot, no switching. Decorative, so hidden from screen readers. -->
                         <div class="choices choices--single" aria-hidden="true">
                             <span class="choice" aria-checked="true"></span>
                         </div>
@@ -523,8 +522,8 @@ const STATUS_LABEL: Record<Status, string> = {
         flex-direction: column;
         align-items: center;
         gap: 0.5rem;
-        ///* With the MP4 transport buttons present, they take the free space and the stick sits just below them. */
-        //.transport + .selector { margin-top: 1rem; }
+        /* Off: with the MP4 transport buttons present, they take the free space and the stick sits just below them.
+           .transport + .selector { margin-top: 1rem; } */
     }
 
     .stick {
