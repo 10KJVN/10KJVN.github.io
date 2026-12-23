@@ -22,6 +22,11 @@ const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => filte
         title="Features | Jahva's Portfolio"
         description="Individual systems, shaders and tools, each with its own breakdown."
 >
+const FILTER_TAGS: string[] = ["Unity", "C#", "C++", "Godot", "Gameplay", "Shaders", "UI"];
+const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => f.tags.includes(tag)));
+---
+
+<Layout title="Features | Jahva's Portfolio" width="standard">
     <section class="py-24">
         <div class="max-w-5xl mx-auto px-6">
             <SectionHeader as="h1" title="Features" />

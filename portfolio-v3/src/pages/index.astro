@@ -13,6 +13,8 @@ const listedProjects = await getCollection("projects", isListed);
 // Chosen here by slug, independent of `order`, so the Projects page is unaffected.
 // A slug that doesn't exist, isn't public or is archived is skipped, with a warning in the build output.
 const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "the-kermis"];
+// A slug that doesn't exist (or isn't public) is skipped.
+const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "first-spark"];
 const featuredProjects = featuredSlugs
     .map((slug) => {
         const project = listedProjects.find((entry) => entry.id === slug);

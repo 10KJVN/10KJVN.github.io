@@ -29,6 +29,7 @@ interface Props {
     controls?: boolean;
     /** Thumbnail crop (CSS only). The lightbox still opens the full, uncropped image. */
     aspect?: Aspect;
+    aspect?: "16:9" | "4:3" | "1:1" | "4:5" | "5:7";
     /** CSS object-position for the crop, e.g. "center 20%". Empty means centered. */
     position?: string;
     /** Rendered width hint so the browser can pick a smaller file. Default assumes a full-width image. */
@@ -57,10 +58,12 @@ const showControls: boolean = Boolean(video) && !video?.fromGif && (controls ?? 
 const surfaceTrigger: boolean = clipLightbox || (playerLightbox && !showControls);
 
 const aspectClasses: Record<Aspect, string> = {
+const aspectClasses: Record<"16:9" | "4:3" | "1:1" | "4:5" | "5:7", string> = {
     "16:9": "aspect-video",
     "16:10": "aspect-[16/10]",
     "4:3": "aspect-[4/3]",
     "1:1": "aspect-square",
+    "4:5": "aspect-[4/5]",
     "5:7": "aspect-[5/7]",
     "9:16": "aspect-[9/16]",
     "21:9": "aspect-[21/9]",

@@ -1,0 +1,251 @@
+---
+title: "Z0NΞ"
+description: "Capture and deflect lasers in a virtual combat simulation to prove your worth."
+thumbnail: "/images/zone/Logo.png"
+tags: ["Unity", "VR", "Gameplay", "UI/UX", "VFX"]
+highlight: true
+visibility: "preview"
+order: 1
+
+year: 2026
+duration: "2 Months" # rough estimate
+engine: "Unity"
+language: "C#"
+teamSize: "2 developers // 2 designers // 2 artists"
+role: "Lead Gameplay Programmer, Technical Art"
+
+heroLayout: "stacked"
+# heroVideo: "/videos/zone/TODO-vr-gameplay.mp4" # later media pass — not a blocker
+heroStatus: "completed"
+heroNavigation:
+    left: catch-mechanic
+    right: jarvis-ui
+    down: operation-starfall
+
+heroBranding:
+  - image: "/icons/HkuLogo.svg"
+    alt: "School institute"
+    label: "HKU"
+    type: "school"
+
+links:
+  - label: "Demo Slot"
+    url: "https://dutchgameweek.nl/slots/z0n%CE%BE/"
+  - label: "LinkedIn Post"
+    url: "https://lnkd.in/p/eAi7_Rgh"
+  - label: "Promo Post"
+    url: "https://www.instagram.com/p/DfmcRd9OANn/?dmpr=MThoY2lxN2wxMGgwNA=="
+
+about: >-
+  This game takes place in a distant future.
+  There’s a war waging against rogue drones.
+  You take on the role of the next robot in production.
+  These robots specialize in capturing lasers and reciprocating them onto the opposing forces.
+  They are being tested for battle in a virtual training facility.
+  It is up to you to prove that their model is worthy of battle,
+  and reach the furthest in the simulation.
+
+learned:
+- "Ask for concrete mechanic specs earlier. Ambiguous design docs cause more friction later on."
+- "You can't read console logs inside a headset; screen recordings and XR simulation saved my sanity."
+- "A working prototype isn't a finished experience. Playtesting at DGW proved the difference fast."
+---
+
+import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
+import Center from "../../components/Center.astro";
+import Term from "../../components/Term.astro";
+import Gallery from "../../components/Gallery.astro";
+import ComparisonSlider from "../../components/ComparisonSlider.astro";
+
+## The Setup
+
+<Split ratio="3:2" align="center">
+    <div>
+        The brief: design an immersive group experience where the
+        `virtual and physical worlds meet.`
+
+        In Z0NΞ, you ride a monorail through a generated futuristic megacity,
+        listening for lasers fired by rogue drones and turrets—then catching
+        and throwing them right back. For our Proof of Concept, the player
+        stood inside a `6-speaker circle` (4m wide) so directional
+        <Term tip="Spatialized warning sound effects handled by our other dev and lead designer via FMOD.">FMOD audio cues</Term>
+        tipped off incoming shots too fast to catch by sight alone.
+        A soundtrack never made it in—which ironically sharpened the focus
+        needed to play off your ears.
+    </div>
+    <Media
+        lightbox
+        src="/images/zone/DaFriso.jpg"
+        alt="Six-speaker circular VR playtest setup for Z0NΞ's Proof of Concept"
+        caption="Proof of Concept 6-speaker circle setup"
+    />
+</Split>
+
+## VFX & Visual Feedback
+
+All effects were kept deliberately lean around an early `~30 FPS` VR test
+bottleneck.
+
+<Gallery cols={2}>
+    <Media
+        lightbox
+        src="/images/zone/TODO-held-energy-vfx.png"
+        alt="Held laser energy VFX orbiting the player's controller"
+        caption="Held energy VFX (polish pass planned)"
+        aspect="16:9"
+    />
+    <ComparisonSlider
+        start={50}
+        beforeSrc="/images/zone/TODO-enemy-laser-vfx.png"
+        beforeAlt="Enemy red laser VFX with flashier muzzle"
+        afterSrc="/images/zone/TODO-player-laser-vfx.png"
+        afterAlt="Player blue laser VFX"
+        beforeLabel="Enemy"
+        afterLabel="Player"
+    />
+    <Media
+        lightbox
+        src="/videos/zone/TODO-energy-shrink.gif"
+        alt="Captured energy VFX shrinking as the hold timer runs out"
+        caption="Captured energy shrinks as hold time expires"
+        aspect="16:9"
+    />
+    <Media
+        lightbox
+        src="/images/zone/TODO-explosion-vfx.png"
+        alt="Placeholder for the planned enemy explosion VFX"
+        caption="Explosion VFX — planned before final January capture"
+        aspect="16:9"
+    />
+</Gallery>
+
+## How We Worked
+
+<Split ratio="1:1" align="start">
+    <div>
+        ### The GDK-Method
+
+        Full Scrum felt like overkill for a team of six, so we kept Scrum-style
+        check-ins and paired them with a loose Waterfall flow:
+        concept → core gameplay → expand & polish.
+
+        We joked it was our own framework: the
+        <Term tip="Grindin', Doin' That Shit & Killin' It.">GDK-method</Term> —
+        messy on paper, pragmatic in practice.
+    </div>
+    <div>
+        ### Looking Ahead
+
+        I leaned hard into flagging risks before they blew up:
+        documenting our Git workflow early, setting up
+        <Term tip="Testing VR scenes on a regular PC without strapping on a Quest 2 every time.">XR simulation</Term>
+        so the team could actually review builds, and backing up the final
+        level scene as a Unity package the night before our November 5 review.
+
+        Good thing too — `the scene corrupted that exact night,` and that backup
+        saved us.
+    </div>
+</Split>
+
+## My Contributions
+
+Most of my technical work splits cleanly into two deep-dives:
+
+<Split ratio="1:1" align="start">
+    <div>
+        ### [Catch Mechanic](/features/catch-mechanic)
+
+        My main individual feature: catching incoming enemy attacks in VR and
+        launching them back. Covers Quest 2 controller input, state handling,
+        pushing back on ambiguous specs, and tag-teaming the enemy refactor.
+    </div>
+    <div>
+        ### [Jarvis UI](/features/jarvis-ui)
+
+        Turning our 2D artist's HUD animations into readable VR mechanics—cutting
+        a risky curved-canvas idea, testing in-headset *with glasses*, and
+        keeping damage feedback to a simple C# red vignette.
+    </div>
+</Split>
+
+## From Proof of Concept to Dutch Game Week
+
+<Center width="md">
+    Early milestone feedback hit a familiar nerve:
+    > "The game was hard. It felt more like a tech demo than an experience."
+</Center>
+
+Between that PoC checkpoint and **Dutch Game Week (November 19, 2026)**,
+we pulled a stretch of late-night sprints to close that gap:
+building the Jarvis UI, squashing a shared laser bug and a player VFX bug,
+fighting an `FMOD` DLL build error, adding a working tutorial and booth poster,
+and running QA builds right up to showtime.
+
+On demo day, venue Wi-Fi instantly choked AirLink — so we swapped to a link
+cable and ran with it. Roughly `15 players` got hands on the booth build
+and left us with fresh feedback we hadn't caught internally:
+
+<Split ratio="1:1" align="start">
+    <div>
+        ### What Landed
+
+        - The late-game **difficulty ramp** felt satisfying.
+        - The game was **accessible** enough for ~86% of the people who played.
+    </div>
+    <div>
+        ### What Still Needed Work
+
+        - **Hand height:** raise them so players don't have to look down.
+        - **Pressure:** keep enemies shooting even while you hold a charge.
+        - **Juice & reads:** add a visible laser charge-up cue, delay instant
+          enemy disappearance for explosion VFX, and add evening lighting /
+          megacity mist so enemies pop more.
+    </div>
+</Split>
+
+## Takeaway
+
+Z0NΞ reinforced two things about how I work. First, I naturally gravitate toward
+going deep on a problem and mapping out *"what if..."* edge cases before they
+happen — which paid off constantly here. Second, digging solo into a rabbit hole
+can turn into a bottleneck if I wait too long to ask designers for concrete specs.
+
+My biggest win wasn't just getting VR working; it was keeping technical
+decisions tied to how the game actually felt to wear and play.
+
+## Credits
+
+<Split ratio="1:1" align="center">
+    <div>
+        **Julia de Waal:** `2D Art, UI/UX, Voice Acting`
+
+        **Vincent Zwinkels:** `3D Art, Art Lead, Texturing`
+
+        **Tres van Veen:** `Sound Design Lead, Level Design, Narrative Design`
+
+        **Yntze Bruinewoud:** `Level Design, Prototyping, Game Design`
+
+        **Jesse Schake:** `Audio Integration, Sound Design, Gameplay Programming`
+
+        **Jahvairo Monkau:** `Gameplay Programming Lead, Technical Art`
+
+        {/*- **Designers:** Tres van Veen: `Sound Design Lead, Level Design, Narrative Design` · `[Technical Designer — original Godot prototype]`*/}
+        {/*- **Engineering:** `[Other Developer — FMOD audio & enemy state machine]`*/}
+        {/*- **Art:** `[2D Artist — Jarvis UI animations]` · `[3D / Environment Artist]`*/}
+    </div>
+    <div>
+        <Media
+            lightbox
+            src="/images/zone/DaGang.jpg"
+            alt="The Z0NΞ team at the Dutch Game Week demo booth"
+            caption="The team"
+            aspect="16:9"
+        />
+    </div>
+</Split>
+
+<Gallery cols={2}>
+    <Media lightbox src="/images/zone/DaLinks.jpg" alt="Z0NΞ team disciplines board at Dutch Game Week" caption="The disciplines" aspect="16:9" />
+    <Media lightbox src="/images/zone/DaLinks2.jpg" alt="Z0NΞ team socials at Dutch Game Week" caption="The socials" aspect="16:9" />
+</Gallery>

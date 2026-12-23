@@ -1,0 +1,124 @@
+---
+title: "Jarvis UI"
+description: "Iron-Man-inspired VR HUD mechanics, readability passes, and glasses-tested UX for Z0NΞ."
+thumbnail: "/images/caustics.svg"
+tags: ["Unity", "VR", "UI", "UX"]
+highlight: false
+visibility: "preview"
+projectSlug: "zone"
+order: 1
+
+year: 2026
+engine: "Unity"
+language: "C#"
+teamSize: "1 Developer / 1 Artist"
+role: "Technical UI Designer"
+duration: "3 weeks"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+# heroVideo: "/videos/zone/TODO-jarvis-clip.mp4"
+heroNavigation:
+    left: zone
+---
+
+import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
+
+## Overview
+
+<Split ratio="1:1" align="center">
+    <div>
+        I came into Z0NΞ comfortable building game UI — and quickly learned VR
+        plays by different rules. Screen-space habits don't survive stereo eyes,
+        depth perception, sightlines, or motion sickness.
+
+        When our 2D artist finished her **Jarvis / Iron-Man-style** HUD
+        animations, my job was deciding what actually belonged in front of a
+        player's face — and keeping visual feedback readable without cluttering
+        the world-space canvas or tanking Quest performance (the VFX showcase
+        lives on the [Z0NΞ main page](/projects/zone)).
+    </div>
+    <Media
+    lightbox
+    src="/images/zone/RoughUI.png"
+    alt="Four world-space UI animation frames integrated into Unity"
+    caption="Early Unity Scene view test placing the 2D artist's HUD frames"
+    />
+</Split>
+
+## Early Brainstorm vs. What Shipped
+
+My first pass split her animations into **decorative** vs. **informative**
+ideas — directional damage arrows, an *"enemy spotted"* ping, bouncy aiming
+reticles, and a curved-canvas layout.
+
+<Split ratio="1:1" align="center">
+    <div>
+        ### Cut Idea: Curved Canvas
+
+        The pitch was a widescreen-style curved HUD with peripheral panels you'd
+        physically turn your head to check. Cool on paper — cut pretty fast as
+    **high risk, low reward** before crunch.
+    </div>
+    <Media
+    lightbox
+    src="/images/zone/TODO-curved-canvas-sketch.png"
+    alt="Rough curved monitor sketch splitting VR UI into left, main, and right zones"
+    caption="Rough mockup for the scrapped curved-canvas layout"
+    />
+</Split>
+
+For DGW, I scoped it down hard to **2 UI mechanics** built out of 4 animations:
+
+<Split ratio="1:1" align="start">
+    <div>
+        ### 1. Whiff / Miss Indicator
+
+        Using one of the purple-toned animations, aligned to the right edge to
+        give quick visual feedback when you whiff an enemy shot.
+    </div>
+    <div>
+        ### 2. Killstreak Counter
+
+        One of the circular HUD frames showing your live multiplier (`2x`, `3x`,
+    `4x`…) inside the ring. Stretch goal if we kept building post-DGW: a
+        shader-driven **radial decay ring** that resets your combo if you miss
+        the window.
+    </div>
+</Split>
+
+## Pre-DGW Sprint, Damage Feedback & Testing With Glasses
+
+During an earlier test pass, the scene hovered around `~30 FPS` — rough in a
+headset. That pushed me to keep visual feedback cheap and direct:
+
+- **Damage indicator:** nothing fancy — just a **red vignette** driven by
+regular C#, fading from a controllable intensity down to `0` when you get hit.
+- **VR UI & spatial cues:** wired animation clips/Animators for both HUD
+mechanics plus a visual impact point for clearer hit reads.
+- **Testing with glasses:** scaled UI elements up and tested straight
+in-headset *wearing glasses* to sanity-check legibility, edge clarity, and
+comfort — then paired it with an in-game tutorial and physical booth poster.
+
+<Media
+lightbox
+src="/images/zone/TODO-tutorial-poster.png"
+alt="Tutorial poster created for the Dutch Game Week demo booth"
+caption="Booth tutorial poster built ahead of DGW"
+/>
+
+## Last-Minute Fixes
+
+The crunch week (Nov 15–18) came with its fair share of 4 AM debugging:
+
+- **Shared laser bug:** fixed with a `LaserVisualTravel.Initialize` overload
+([details on Catch Mechanic](/features/catch-mechanic))
+- **Player VFX bug:** tracked down to a renamed member variable breaking a reference
+- **Build blocker:** resolved an `FMOD` DLL error right before locking down the DGW QA builds
+
+## Takeaway
+
+VR forced me to connect **UI programming**, **gameplay UX**, and
+**VFX** into one problem: *what does the player actually need to feel right
+now, and what's the cheapest, cleanest way to put it in front of their eyes?*

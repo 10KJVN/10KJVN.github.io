@@ -9,6 +9,7 @@
  *   style block  layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
  *                files in src/styles/console/ and follow the site theme (see theme.css there).
  *   script block the <project-console> element: media switching, playback, the drag knob. See the class comment.
+ *   <script>     the <project-console> element - media switching, playback, the drag knob. See the class comment.
  *
  * Media rules:
  *   Still + video -> video first. The still stays selectable.
@@ -39,6 +40,7 @@ import "../styles/console/finish.css";
 import "../styles/console/dpad.css";
 import "../styles/console/dpad-motif.css";
 import "../styles/console/theme.css";
+import "../styles/console/dots.css";
 
 type Status = "ongoing" | "on-hold" | "completed";
 
@@ -92,9 +94,10 @@ if (video !== "" && kind === "none") {
 
 const engines: EngineMark[] = resolveEngines(engine);
 const marks: Branding[] = branding.slice(0, 2);
-// With two marks, the second one sits in the top-left corner of the console; the first stays on the right.
-const sideMarks: Branding[] = marks.slice(0, 1);
-const cornerMark: Branding | undefined = marks[1];
+// The first mark (a school, client or studio) sits in the top-left corner, like the logo on a PSP.
+// The engine already fills the top with the right panel, so a second mark goes under the status there.
+const cornerMark: Branding | undefined = marks[0];
+const sideMarks: Branding[] = marks.slice(1);
 
 // The console's look (src/styles/console/theme.css). Dev compare pages pass their own experiment classes,
 // which always include "finish"; they then get none of these, so the comparisons keep rendering as before.
@@ -113,17 +116,15 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 ---
 
-<project-console class={`${skin} ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+<project-console class={`${skin} console-dots ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
     <div class="shell">
         <div class="inner">
 
-            <!-- LEFT: optional second brand mark, the D-pad, then the media selector at the bottom. -->
+            <!-- LEFT: optional second brand mark, the D-pad, then playback (MP4 only) at the bottom. -->
             <div class="left">
-                {cornerMark && (
-                        <div class="corner-brand" title={cornerMark.label}>
-                            <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />
-                        </div>
-                )}
+                <div class={cornerMark ? "corner-brand" : "corner-brand corner-brand--empty"} title={cornerMark?.label}>
+                    {cornerMark && <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />}
+                </div>
 
                 <nav class="dpad" aria-label="Project navigation">
                     {/* Optional caption above the pad: uncomment to show it. The nav already has its own accessible name. */}
@@ -162,17 +163,22 @@ const STATUS_LABEL: Record<Status, string> = {
                     </div>
                 </nav>
 
-                {hasVideo && (
-                        <div class="selector">
-                            <!-- The knob is a pointer-only extra. The two buttons below are the accessible control. -->
-                            <div class="stick" aria-hidden="true" data-stick>
-                                <span class="stick__knob"></span>
-                            </div>
-                            <p class="selector__caption" aria-hidden="true">← Media →</p>
-                            <div class="choices" role="radiogroup" aria-label="Hero media">
-                                <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
-                                <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
-                            </div>
+                {kind === "mp4" && (
+                        <div class="transport" data-controls>
+                            <button type="button" class="tbtn tbtn--primary" data-action="play" data-bar-play aria-label="Play">
+                                <svg class="icon icon--play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+                                <svg class="icon icon--pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
+                            </button>
+                            <button type="button" class="tbtn" data-action="sound" aria-label="Sound" aria-pressed="false">
+                                <svg class="icon icon--sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                                <svg class="icon icon--sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                            </button>
                         </div>
                 )}
             </div>
@@ -208,6 +214,21 @@ const STATUS_LABEL: Record<Status, string> = {
                         <Img src={thumbnail} alt={alt} loading="eager" sizes="(min-width: 1440px) 880px, 100vw" />
                     </div>
                 </div>
+
+                {hasVideo && (
+                    <!-- Hull indicator dots. Positioned by src/styles/console/dots.css, outside the display's flow. -->
+                        <div class="choices" role="radiogroup" aria-label="Hero media">
+                            <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
+                            <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
+                        </div>
+                )}
+
+                {!hasVideo && (
+                    <!-- Still only: one lit dot, no switching. Decorative, so hidden from screen readers. -->
+                        <div class="choices choices--single" aria-hidden="true">
+                            <span class="choice" aria-checked="true"></span>
+                        </div>
+                )}
             </div>
 
             <!-- RIGHT: engine, status, branding, then playback at the bottom. Empty parts are not rendered. -->
@@ -245,24 +266,16 @@ const STATUS_LABEL: Record<Status, string> = {
                         </ul>
                 )}
 
-                {kind === "mp4" && (
-                        <div class="transport" data-controls>
-                            <button type="button" class="tbtn tbtn--primary" data-action="play" data-bar-play aria-label="Play">
-                                <svg class="icon icon--play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
-                                <svg class="icon icon--pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
-                            </button>
-                            <button type="button" class="tbtn" data-action="sound" aria-label="Sound" aria-pressed="false">
-                                <svg class="icon icon--sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-                                    <path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                                </svg>
-                                <svg class="icon icon--sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-                                    <path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                                </svg>
-                            </button>
+                {hasVideo && (
+                        <div class="selector">
+                            <!-- The knob is a pointer-only extra. The two dots under the display are the accessible control. -->
+                            <div class="stick" aria-hidden="true" data-stick>
+                                <span class="stick__knob"></span>
+                            </div>
+                            <p class="selector__caption" aria-hidden="true">← Media →</p>
                         </div>
                 )}
+
             </div>
 
         </div>
@@ -402,7 +415,7 @@ const STATUS_LABEL: Record<Status, string> = {
     }
 
     /* Panels share one grid cell, so switching between them never changes the stage size. */
-    .panel { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .panel { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; }
     .panel video { display: block; width: 100%; height: 100%; object-fit: contain; }
 
     /* Img.astro renders <picture><img>. The media fills the 16:9 stage and is contained, never cropped. */
@@ -411,7 +424,10 @@ const STATUS_LABEL: Record<Status, string> = {
 
     /* YouTubeEmbed (unchanged) brings its own figure margin, border and 16:9 box. The stage already frames it. */
     .screen :global(figure) { margin: 0; width: 100%; height: 100%; }
-    .screen :global(figure > div) { height: 100%; border: 0; border-radius: 0; }
+
+    /* The YouTube box fills the stage from its corners, so it can't shrink to its own content.
+       inset: 0 = all four sides touch the stage. aspect-ratio: auto = the stage's 16:9 decides the shape. */
+    .screen :global([data-yt]) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
 
     /* ---- Left: media selector ---- */
     .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
@@ -507,6 +523,8 @@ const STATUS_LABEL: Record<Status, string> = {
         flex-direction: column;
         align-items: center;
         gap: 0.5rem;
+        ///* With the MP4 transport buttons present, they take the free space and the stick sits just below them. */
+        //.transport + .selector { margin-top: 1rem; }
     }
 
     .stick {
@@ -546,10 +564,10 @@ const STATUS_LABEL: Record<Status, string> = {
     .selector__caption {
         margin: 0;
         font-family: var(--font-mono);
-        font-size: 0.625rem;
+        font-size: 0.8125rem; /* label size: 0.8125rem = 13px. 0.75rem = 12px. 1rem = 16px. */
         letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: var(--color-muted);
+        color: var(--color-text);
     }
 
     .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; }
@@ -618,7 +636,19 @@ const STATUS_LABEL: Record<Status, string> = {
 
     /* The second mark, top-left. Left-aligned in a panel that otherwise centres its content. */
     .corner-brand { align-self: flex-start; }
+
+    /* No mark: keeps the D-pad at the same height on every project.
+       min-height 2rem matches the logo height (.corner-brand img). */
+    .corner-brand--empty { display: block; min-height: 2rem; }
+
+    /* On phones and tablets there is nothing to line up, so the empty slot is hidden. */
+    @media (max-width: 1023px) {
+        .corner-brand--empty { display: none; }
+    }
+
     .corner-brand :global(img) { display: block; height: 2rem; width: auto; max-width: 8rem; object-fit: contain; }
+    /* The logo is black. In the dark theme, flip it to white. */
+    :global(:root[data-theme="dark"]) .corner-brand :global(img) { filter: invert(1); }
 
     .transport { margin-top: auto; display: flex; gap: 0.5rem; }
     .tbtn {
@@ -651,6 +681,39 @@ const STATUS_LABEL: Record<Status, string> = {
     .tbtn .icon--sound-on { display: none; }
     .tbtn[aria-pressed="true"] .icon--sound-on { display: block; }
     .tbtn[aria-pressed="true"] .icon--sound-off { display: none; }
+
+    /* Hover and drag cue: the knob lights up, so it reads as a control. */
+    .stick:hover .stick__knob,
+    .stick--drag .stick__knob {
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-accent), 0 0 10px var(--glow);
+    }
+
+    /* ---- Phones (under 640px): controller layout ----
+   Top: engine + status. Middle: the display. Bottom: D-pad left, media stick right.
+   .left and .right stop being boxes (display: contents), so their children can be placed
+   on one shared grid. The markup doesn't change. */
+    @media (max-width: 639px) {
+        .left, .right { display: contents; }
+
+        .inner {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-areas:
+            "engines   status"
+            "display   display"
+            "dpad      selector"
+            "transport transport";
+            align-items: center;
+        }
+
+        /* Phones: branding marks are hidden. The engine and the display get the space. */
+        .corner-brand, .brands { display: none; }
+        .engines      { grid-area: engines; }
+        .status       { grid-area: status; justify-self: end; }
+        .display      { grid-area: display; }
+        .dpad         { grid-area: dpad; }
+        .selector     { grid-area: selector; margin-top: 0; }
+        .transport    { grid-area: transport; justify-self: center; margin-top: 0; }
+    }
 </style>
 
 <script>
@@ -661,7 +724,12 @@ const STATUS_LABEL: Record<Status, string> = {
 
     // Must match the 0.8rem --stick-x offsets in the style block. Used to limit how far the knob follows a drag.
     const STICK_TRAVEL_REM: number = 0.8;
-    // A release closer than this (in px) to the stick's centre counts as a tap, which toggles the selection.
+
+    // Dead zone around the stick's centre, in px.
+    // Pushing the knob further than this switches the media at once (the waggle).
+    // Releasing without ever passing it is a tap, which toggles.
+    // 6 = reacts to a small nudge. 10 = needs a firmer push.
+    // Keep it under 12, because the knob stops at about 12.8px.
     const STICK_TAP_PX: number = 6;
 
     /**
@@ -688,6 +756,7 @@ const STATUS_LABEL: Record<Status, string> = {
         // listener on `document`, so putting this exact node back resets the embed (and stops its audio).
         private ytButton: HTMLElement | null = null;
         private stickCenter: number = 0; // drag only
+        private stickDragged: boolean = false; // drag only: true once the knob has left the dead zone
 
         connectedCallback(): void {
             this.video = this.querySelector<HTMLVideoElement>("video[data-video]");
@@ -767,6 +836,7 @@ const STATUS_LABEL: Record<Status, string> = {
             if (!this.stick) return;
             const rect: DOMRect = this.stick.getBoundingClientRect();
             this.stickCenter = rect.left + rect.width / 2;
+            this.stickDragged = false;
             this.stick.setPointerCapture(event.pointerId);
             this.stick.classList.add("stick--drag");
             this.moveKnob(event.clientX);
@@ -775,6 +845,14 @@ const STATUS_LABEL: Record<Status, string> = {
         private onStickMove = (event: PointerEvent): void => {
             if (!this.stick?.classList.contains("stick--drag")) return;
             this.moveKnob(event.clientX);
+
+            // Waggle: pushing past the dead zone on either side switches the media right away.
+            // select() does nothing when that side is already active, so staying on one side is harmless.
+            const dx: number = event.clientX - this.stickCenter;
+            if (Math.abs(dx) >= STICK_TAP_PX) {
+                this.stickDragged = true;
+                this.select(dx < 0 ? "still" : "video");
+            }
         };
 
         private onStickUp = (event: PointerEvent): void => {
@@ -784,9 +862,9 @@ const STATUS_LABEL: Record<Status, string> = {
             this.stick.style.removeProperty("--stick-x");
             if (event.type === "pointercancel") return;
 
-            const dx: number = event.clientX - this.stickCenter;
-            if (Math.abs(dx) < STICK_TAP_PX) this.select(this.dataset.active === "video" ? "still" : "video");
-            else this.select(dx < 0 ? "still" : "video");
+            // Never left the dead zone: it was a tap, so toggle.
+            // Otherwise the move handler has already switched.
+            if (!this.stickDragged) this.select(this.dataset.active === "video" ? "still" : "video");
         };
 
         private moveKnob(clientX: number): void {

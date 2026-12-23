@@ -1,0 +1,158 @@
+---
+/**
+    * DEV ONLY. Dots variant of the Project Console media selector.
+    * Wraps the real ProjectConsole and passes class="console-dots".
+    * Nothing in ProjectConsole.astro changes: the Still / Gameplay buttons are restyled as dots
+    * and moved under the screen. Media logic, thumbstick and keyboard handling stay as they are.
+    */
+import type { ComponentProps } from "astro/types";
+import ProjectConsole from "../ProjectConsole.astro";
+
+type Props = ComponentProps<typeof ProjectConsole>;
+const props: Props = Astro.props;
+---
+
+<ProjectConsole {...props} class="console-dots" />
+
+<style is:global>
+    project-console.console-dots {
+        /* Dot size: 0.5rem = 8px. Larger: 0.625rem. Smaller: 0.375rem. */
+        --dot-size: 0.5rem;
+        /* Clickable square around each dot. 1.5rem = 24px. Keep it at 24px or more so it stays easy to click. */
+        --dot-hit: 1.5rem;
+        /* Space between the two clickable squares. Dots sit (hit + gap) apart, centre to centre. */
+        --dot-gap: 2rem;
+        /* Active colour and glow. Same glow recipe as .status__dot (0 0 8px colour).
+           Different colour: change the var, e.g. var(--color-primary). Stronger glow: 12px. */
+        --dot-color: var(--color-accent);
+        --dot-glow: 8px;
+
+        /* Wide layout (1024px+): distance from the display's bottom edge down to the centre of the dots.
+           The hull strip under the display is about 20px tall, so 10px is the middle.
+           Closer to the display: 7px. Closer to the bottom line: 13px. */
+        --dot-center-y: 15px;
+
+        /* Hull stripe (wide layout only). The stripe is lifted to run through the dot centres, so it follows --dot-center-y.
+        Empty space on each side of a dot = dot radius + glow, so a smaller --dot-glow also tightens the break.
+        Wider break: add a few px, e.g. calc(var(--dot-size) / 2 + var(--dot-glow) + 4px). */
+        --line-clear: calc(var(--dot-size) / 2 + var(--dot-glow));
+
+        /* Length of the blur-out at each end of the break. 0px = hard cut. Longer = softer. */
+        --line-fade: 5px;
+    }
+
+    /* The row hangs in the hull strip under the display.
+       It is out of flow (absolute), so the display keeps its size.
+       top = display bottom edge (+1px for its border) + --dot-center-y. translate centres the row on that point. */
+    project-console.console-dots .choices {
+        position: absolute;
+        top: calc(100% + 1px + var(--dot-center-y));
+        left: 50%;
+        translate: -50% -50%;
+        display: flex;
+        justify-content: center;
+        gap: var(--dot-gap);
+        width: auto;
+    }
+
+    /* Below 1024px the display is followed by the side panels, not the hull edge.
+       This only adds room under the display for the dots. The display itself is unchanged. */
+    @media (max-width: 1023px) {
+        project-console.console-dots {
+            --dot-center-y: calc(var(--dot-hit) / 2);
+        }
+        project-console.console-dots .display {
+            margin-bottom: var(--dot-hit);
+        }
+    }
+
+    /* The button is the click target. The dot itself is drawn by ::before. */
+    project-console.console-dots .choices .choice {
+        position: relative;
+        box-sizing: border-box;
+        width: var(--dot-hit);
+        height: var(--dot-hit);
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+        color: transparent;
+        /* font-size 0 hides the text but keeps it as the accessible name ("Still", "Gameplay"). */
+        font-size: 0;
+        line-height: 0;
+    }
+
+    /* Inactive: visible but subdued, no glow. */
+    project-console.console-dots .choices .choice::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--dot-size);
+        height: var(--dot-size);
+        translate: -50% -50%;
+        border-radius: 9999px;
+        background: color-mix(in srgb, var(--color-muted) 40%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-muted) 55%, transparent);
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    project-console.console-dots .choices .choice:hover::before {
+        background: color-mix(in srgb, var(--color-muted) 70%, transparent);
+    }
+
+    /* Active: the status-dot glow. aria-checked is set by the console script for thumbstick, click and keyboard alike. */
+    project-console.console-dots .choices .choice[aria-checked="true"]::before {
+        background: var(--dot-color);
+        box-shadow: 0 0 var(--dot-glow) var(--dot-color);
+    }
+
+    project-console.console-dots .choices .choice:focus-visible {
+        outline: 2px solid var(--dot-color);
+        outline-offset: 0;
+    }
+
+    /* Hull stripe: runs through the dots, breaks around them, fades out.
+   Wide layout only. Below 1024px the stripe stays exactly as in production. */
+    @media (min-width: 1024px) {
+        project-console.console-dots .inner::after {
+            /* Production puts the stripe at bottom: 9px. This lifts it to the dot centres.
+               The 12.5px comes from the inner padding (pad + 14px) minus the display border and half the stripe height. */
+            bottom: calc(var(--pad) + 12.5px - var(--dot-center-y));
+            /* One mask per dot, multiplied together (intersect). Each mask is solid, then fades out
+               over --line-fade, stays empty for --line-clear either side of its dot, then fades back in.
+               The dots sit at the middle of the console, so 50% is the centre and --dot-off is half their spacing. */
+            --dot-off: calc((var(--dot-hit) + var(--dot-gap)) / 2);
+            mask-image:
+                    linear-gradient(to right,
+                    #000 calc(50% - var(--dot-off) - var(--line-clear) - var(--line-fade)),
+                    transparent calc(50% - var(--dot-off) - var(--line-clear)),
+                    transparent calc(50% - var(--dot-off) + var(--line-clear)),
+                    #000 calc(50% - var(--dot-off) + var(--line-clear) + var(--line-fade))),
+                    linear-gradient(to right,
+                    #000 calc(50% + var(--dot-off) - var(--line-clear) - var(--line-fade)),
+                    transparent calc(50% + var(--dot-off) - var(--line-clear)),
+                    transparent calc(50% + var(--dot-off) + var(--line-clear)),
+                    #000 calc(50% + var(--dot-off) + var(--line-clear) + var(--line-fade)));
+            mask-composite: intersect;
+        }
+    }
+
+    // Uncomment to remove bottom line
+    //project-console.console-dots .inner::after { display: none; }
+</style>
+
+<script>
+    // Moves each dot row from the left panel to under the screen.
+    // The buttons are the same elements, so the console's click and keyboard handling keeps working.
+    // astro:page-load fires on first load and after every client-side navigation.
+    const moveDots = (): void => {
+        document.querySelectorAll<HTMLElement>("project-console.console-dots").forEach((root: HTMLElement): void => {
+            const dots: HTMLElement | null = root.querySelector<HTMLElement>(".choices");
+            const display: HTMLElement | null = root.querySelector<HTMLElement>(".display");
+            if (dots && display && dots.parentElement !== display) display.append(dots);
+        });
+    };
+    document.addEventListener("astro:page-load", moveDots);
+</script>
