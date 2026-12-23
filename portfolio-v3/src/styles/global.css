@@ -1,5 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+/* The light-theme palette (the --lt-* variables) and its light-only touches: three variants to compare. */
+@import "./light-theme.css";
+/* Loading placeholders for images and video posters. */
+@import "./skeleton.css";
+
+/* Self-hosted fonts (Latin subset, variable weights). Files are in public/fonts and preloaded in Layout.astro,
+   so there is no third-party request and no render-blocking @import chain. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/oswald-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -8,40 +40,60 @@
   --font-display: "Oswald", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  /* Each color: light-dark(LIGHT, DARK). Edit a theme by editing one line. */
+  /* Each color: light-dark(LIGHT, DARK).
+     LIGHT is a --lt-* variable, set per light-theme variant in src/styles/light-theme.css.
+     DARK is written here, so the dark theme is edited on this line and can never be changed by a light variant. */
 
-  /* Surfaces */
-  --color-background:  light-dark(#F4F9FC, #080B11);
-  --color-surface:     light-dark(#FFFFFF, #10151D);
-  --color-surface-alt: light-dark(#E8F1F8, #171E29);
+  /* Surfaces. Dark: midnight / night panel / blue shadow. */
+  --color-background:  light-dark(var(--lt-background), #090B12);
+  --color-surface:     light-dark(var(--lt-surface), #121522);
+  --color-surface-alt: light-dark(var(--lt-surface-alt), #1A2338);
 
   /* Text */
-  --color-text:  light-dark(#1A2B3C, #E9F1F7);
-  --color-muted: light-dark(#4A5B6C, #98A8B8);
+  --color-text:  light-dark(var(--lt-text), #E6EAF4);
+  --color-muted: light-dark(var(--lt-muted), #9AA3B8);
+  /* Running text, a step below --color-text. Light needs 80% to pass 4.5:1 on every surface (70% is 4.07:1). */
+  --color-soft:  light-dark(color-mix(in srgb, var(--lt-text) 80%, transparent), color-mix(in srgb, #E6EAF4 70%, transparent));
 
-  /* Interactive accent: links, CTAs, focus ring */
-  --color-accent:    light-dark(#2438E0, #5EE6F0);
-  --color-on-accent: light-dark(#FFFFFF, #04141A);
+  /* Interactive accent: links, CTAs, focus ring.
+     Dark: a lifted dusty cobalt, since #526DAA itself is only ~3.6:1 on midnight. */
+  --color-accent:    light-dark(var(--lt-accent), #8FA8E0);
+  --color-on-accent: light-dark(var(--lt-on-accent), #090B12);
+
+  /* Hover treatment for links and outline buttons. Light: the warm sunset ink. Dark: the same as accent. */
+  --color-hover: light-dark(var(--lt-hover), #8FA8E0);
 
   /* Atmospheric colors: gradients, glows, soft fills */
-  --color-primary:    light-dark(#6ABEDC, #5CC8E8);
-  --color-on-primary: light-dark(#0F1D2B, #04141A);
-  --color-ice:        light-dark(#A6E1FA, #21566E);
-  --color-chrome:     light-dark(#C0C0C0, #5A6674);
+  --color-primary:    light-dark(var(--lt-primary), #526DAA);
+  --color-on-primary: light-dark(var(--lt-on-primary), #F1F4FB);
+  --color-ice:        light-dark(var(--lt-ice), #1C2944);
+  --color-chrome:     light-dark(var(--lt-chrome), #5A6680);
+
+  /* Selective accents. Violet for secondary marks, warm for a sunset / streetlight touch. */
+  --color-violet: light-dark(var(--lt-violet), #8B7AA8);
+  --color-warm:   light-dark(var(--lt-warm), #C6A77A);
 
   /* Lines */
-  --color-border:        light-dark(rgb(26 43 60 / 0.12), rgb(233 241 247 / 0.14));
-  --color-border-strong: light-dark(rgb(26 43 60 / 0.20), rgb(233 241 247 / 0.30));
+  --color-border:        light-dark(var(--lt-border), rgb(190 205 240 / 0.12));
+  --color-border-strong: light-dark(var(--lt-border-strong), rgb(190 205 240 / 0.26));
+
+  --radius-frame: 0.25rem; /* 0 = razor edges, 0.5rem = softer */
+
+  --breakpoint-3xl: 140rem; /* 2240px. Viewports at least this wide get the 1.5fr centre column. */
 }
 
 /* Theme-dependent values that shouldn't become Tailwind utilities */
 :root {
-  --glow: light-dark(rgb(166 225 250 / 0.35), rgb(94 230 240 / 0.28));
-  --gradient-hero: linear-gradient(
+  --glow: light-dark(var(--lt-glow), rgb(82 109 170 / 0.38));
+  /* First layer: dark = a distant blue light from the upper right; light = the variant's bloom.
+     Second: the base wash. */
+  --gradient-hero:
+          radial-gradient(70% 60% at 100% 15%, light-dark(var(--lt-hero-bloom), rgb(82 109 170 / 0.30)), transparent 70%),
+          linear-gradient(
           0.25turn,
-          light-dark(#A8D3E1, #0B1626),
-          light-dark(#C0D8E7, #10223A),
-          light-dark(#E5F1F5, #080B11)
+          light-dark(var(--lt-hero-1), #0C1120),
+          light-dark(var(--lt-hero-2), #121B33),
+          light-dark(var(--lt-hero-3), #090B12)
   );
 }
 
@@ -54,6 +106,29 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+}
+
+/* Dark only: faint grain on the page background. z-index -1 keeps it behind all content,
+   so it never touches screenshots, videos or diagrams. */
+:root[data-theme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/images/white-noise.webp");
+  background-size: 256px;
+  opacity: 0.045;
+}
+
+/* Light only: the variant's soft light from the edges, behind all content. A gradient, never a texture. */
+:root[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lt-page-light);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -73,166 +148,80 @@
   }
 
   /* Glassmorphism (frosted panel) */
+  /* Could un-hardcode by replacing with ´background: color-mix(in srgb, var(--color-ice) 18%, transparent);´ */
   .glass-panel {
-    background: rgba(166, 225, 250, 0.18);
+    background: color-mix(in srgb, var(--color-ice) 18%, transparent);
     backdrop-filter: blur(8px);
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    box-shadow:
+      0 4px 8px 0 light-dark(var(--lt-shadow), rgb(0 0 0 / 0.2)),
+      0 6px 20px 0 light-dark(var(--lt-shadow), rgb(0 0 0 / 0.19)),
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), transparent);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid light-dark(rgb(255 255 255 / 0.6), rgb(190 205 240 / 0.2));
     border-radius: 12px;
   }
 
-  /* Grain Overlay */
-  body::after {
+  /* Chrome seam: a 2px reflective edge on the left of a panel. Needs `relative` on the element.
+     Light = the variant's chrome with a white glint; dark = a faint cool edge. */
+  .chrome-edge::before {
     content: "";
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    z-index: 1;
     pointer-events: none;
-    opacity: 0.08;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
-  }
-
-  /* Scanlines */
-  .scanlines::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-            to bottom,
-            transparent 0px,
-            transparent 2px,
-            rgba(0, 0, 0, 0.03) 2px,
-            rgba(0, 0, 0, 0.03) 4px
-    );
-    z-index: 9999;
-  }
-
-  /* Chrome gradient text */
-  .chrome-text {
     background: linear-gradient(
             180deg,
-            #ffffff 0%,
-            #c0c0c0 30%,
-            #e8e8e8 50%,
-            #a0a0a0 70%,
-            #ffffff 100%
+            light-dark(#FFFFFF, rgb(190 205 240 / 0.08)),
+            light-dark(var(--lt-chrome), rgb(190 205 240 / 0.30)) 30%,
+            light-dark(#FFFFFF, rgb(190 205 240 / 0.10)) 55%,
+            light-dark(var(--lt-chrome), rgb(190 205 240 / 0.26)) 80%,
+            light-dark(#FFFFFF, rgb(190 205 240 / 0.08))
     );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  }
+
+  /* Primary CTA sheen: a glossy top highlight in light, flat in dark. Layers over bg-accent. */
+  .cta-sheen {
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.28), transparent), transparent 60%);
+    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.5), transparent), 0 0 24px var(--glow);
   }
 
   /* Soft glow */
   .glow-soft {
     box-shadow: 0 0 24px var(--glow);
   }
-
-  .text-glow {
-    text-shadow: 0 0 18px var(--glow);
-  }
-}
-
-@layer utilities {
-
-  /* OVERRIDE TAILWIND 4 PRESET */
-  .glitch::before,
-  .glitch::after {
-    --tw-content: attr(data-text);
-    content: var(--tw-content) !important;
-  }
-
-  .glitch {
-    position: relative;
-    display: inline-block;
-  }
-
-  .glitch::before,
-  .glitch::after {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    clip-path: inset(0 0 0 0);
-  }
-
-  .glitch::before {
-    color: #ff0033;
-    animation: glitchTop 2s infinite linear alternate-reverse;
-    z-index: -1;
-  }
-
-  .glitch::after {
-    color: #00ccff;
-    animation: glitchBottom 2s infinite linear alternate-reverse;
-    z-index: -2;
-  }
-
-  @keyframes glitchTop {
-    0% { transform: translate(0); clip-path: inset(0 0 80% 0); }
-    20% { transform: translate(-2px, -2px); clip-path: inset(10% 0 60% 0); }
-    40% { transform: translate(2px, 2px); clip-path: inset(5% 0 40% 0); }
-    60% { transform: translate(-1px, 1px); clip-path: inset(15% 0 20% 0); }
-    80% { transform: translate(1px, -1px); clip-path: inset(0 0 30% 0); }
-    100% { transform: translate(0, 0); clip-path: inset(0 0 80% 0); }
-  }
-
-  @keyframes glitchBottom {
-    0% { transform: translate(0); clip-path: inset(80% 0 0 0); }
-    20% { transform: translate(2px, 2px); clip-path: inset(60% 0 10% 0); }
-    40% { transform: translate(-2px, -2px); clip-path: inset(40% 0 5% 0); }
-    60% { transform: translate(1px, -1px); clip-path: inset(20% 0 15% 0); }
-    80% { transform: translate(-1px, 1px); clip-path: inset(30% 0 0 0); }
-    100% { transform: translate(0,0); clip-path: inset(80% 0 0 0); }
-  }
-}
-
-/* Enhanced CSS Layered Gradients + Noise Texture */
-@layer utilities {
-  @keyframes slow-drift {
-    0% { transform: translateY(0) translateX(0); }
-    33% { transform: translateY(-8%) translateX(-2%); }
-    66% { transform: translateY(-12%) translateX(1%); }
-    100% { transform: translateY(-15%) translateX(-1%); }
-  }
-
-  @keyframes slower-pan {
-    0% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(-2%, -3%) scale(1.02); }
-    50% { transform: translate(-5%, -5%) scale(1); }
-    75% { transform: translate(-3%, -2%) scale(1.01); }
-    100% { transform: translate(0, 0) scale(1); }
-  }
-
-  @keyframes subtle-pulse {
-    0%, 100% { opacity: 0.08; }
-    50% { opacity: 0.12; }
-  }
-
-  .animate-slow-drift { 
-    animation: slow-drift 18s ease-in-out infinite; 
-  }
-  
-  .animate-slower-pan { 
-    animation: slower-pan 30s ease-in-out infinite; 
-  }
-  
-  .animate-subtle-pulse {
-    animation: subtle-pulse 8s ease-in-out infinite;
-  }
 }
 
 @layer components {
+  /* The first heading sits right under the hero, so the page gap alone sets the distance. */
+  .mdx-content > :is(h2, .section-break):first-child { margin-top: 0; }
+
   .mdx-content h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-top: 3rem;
-    margin-bottom: 1rem;
-    padding-top: 0.5rem;
+    counter-increment: section;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-top: 4rem;
+    margin-bottom: 1.25rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--color-border-strong);
+  }
+
+  /* Auto numeral above each h2. The second `content` line marks it decorative for
+     screen readers; browsers that don't support it keep the first line. */
+  .mdx-content h2::before {
+    content: counter(section, decimal-leading-zero);
+    content: counter(section, decimal-leading-zero) / "";
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
   }
 
   .mdx-content h3 {
@@ -249,7 +238,7 @@
     max-width: 68ch;
     line-height: 1.75;
     margin-bottom: 1rem;
-    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+    color: var(--color-soft);
   }
 
   .mdx-content ul,
@@ -262,10 +251,11 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+  .mdx-content a:hover { color: var(--color-hover); } /* warm in light, unchanged in dark */
 
   .mdx-content img,
   .mdx-content video {
-    border-radius: 1rem;
+    border-radius: var(--radius-frame);
     margin: 1.5rem 0;
     max-width: 100%;
   }
@@ -282,7 +272,7 @@
     max-width: 100ch;
     background: var(--color-surface-alt);
     border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-frame);
     padding: 1rem;
     overflow-x: auto;
     margin-bottom: 1.5rem;
@@ -303,5 +293,273 @@
 
   .mdx-content blockquote p {
     max-width: none;
+  }
+
+  /* Technical annotation: eyebrows, captions, metadata, breadcrumbs.
+   font-size 0.6875rem = 11px; letter-spacing is the "poster" feel, tune 0.15-0.25em. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .lightbox {
+    --lightbox-pad: clamp(1rem, 5vw, 4rem); /* breathing room around the image: raise it for a smaller image */
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden; /* sizing below is explicit, so nothing should ever scroll */
+    overscroll-behavior: contain;
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-background) 94%, transparent);
+  }
+
+  .lightbox__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--lightbox-pad);
+    cursor: zoom-out;
+  }
+
+  .lightbox__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  /* Never taller or wider than the screen, whatever the file's pixel size.
+     3rem reserves room for the caption. */
+  /* The viewer script normally sets an exact pixel size (fit to the screen); these limits are the
+     fallback for files whose size isn't known yet. */
+  .lightbox__media {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 2 * var(--lightbox-pad) - 3rem);
+    max-height: calc(100dvh - 2 * var(--lightbox-pad) - 3rem);
+    object-fit: contain;
+    cursor: zoom-in;
+    touch-action: none; /* the viewer owns pinch/drag here. The dialog only exists while open, so page scrolling is untouched. */
+    user-select: none;
+    -webkit-user-select: none;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .lightbox[data-zoomed] .lightbox__media { cursor: grab; }
+  .lightbox--dragging .lightbox__media { cursor: grabbing; }
+  .lightbox[data-zoomed] .lightbox__caption { opacity: 0; }
+  .lightbox__caption { transition: opacity 0.2s ease; }
+
+  /* Zoom controls: a compact cluster to the left of the close button. */
+  .lightbox__tools {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: calc(max(1rem, env(safe-area-inset-right)) + 3.5rem);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.75rem;
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 9999px;
+    background: var(--color-surface);
+  }
+
+  .lightbox__zoom {
+    min-width: 2.75rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .lightbox__btn {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 9999px;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .lightbox__btn:disabled { opacity: 0.35; cursor: default; }
+  @media (hover: hover) {
+    .lightbox__btn:not(:disabled):hover { color: var(--color-accent); background: var(--color-surface-alt); }
+  }
+
+  .lightbox__close {
+    z-index: 1;
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  /* Lightbox trigger: a restrained "this image opens" cue. Applies only to <Media lightbox>.
+   Tune with the three variables; the rest follows. */
+  .lightbox-trigger {
+    --zoom-badge-rest: 0.75;                        /* corner icon opacity at rest: 1 = solid, 0 = only on hover/focus */
+    --zoom-frame-hover: var(--color-border-strong); /* frame line on hover/focus. Try: color-mix(in srgb, var(--color-accent) 55%, transparent) */
+    --zoom-accent: var(--color-accent);             /* corner icon + ring colour on hover/focus */
+    position: relative;
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+    border-radius: var(--radius-frame);
+  }
+
+  /* Frame overlay: sits exactly over the image's own 1px border. */
+  .lightbox-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-frame);
+    pointer-events: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .lightbox-trigger__badge {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    color: var(--color-text);
+    opacity: var(--zoom-badge-rest);
+    transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* Hover only where hover exists, so phones don't get a stuck highlight after a tap. */
+  @media (hover: hover) {
+    .lightbox-trigger:hover::after { border-color: var(--zoom-frame-hover); }
+
+    .lightbox-trigger:hover .lightbox-trigger__badge {
+      opacity: 1;
+      color: var(--zoom-accent);
+      border-color: var(--zoom-accent);
+    }
+  }
+
+  .lightbox-trigger:focus-visible .lightbox-trigger__badge {
+    opacity: 1;
+    color: var(--zoom-accent);
+    border-color: var(--zoom-accent);
+  }
+
+  /* Native MP4 with `lightbox`: a separate expand button in the top-right corner, clear of the video's own
+     controls along the bottom. Looks like the image trigger's corner icon. */
+  .video-expand {
+    --zoom-badge-rest: 0.75;
+    --zoom-accent: var(--color-accent);
+    position: relative;
+  }
+
+  .video-expand__button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    color: var(--color-text);
+    opacity: var(--zoom-badge-rest);
+    cursor: zoom-in;
+    transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .video-expand__button:hover { opacity: 1; color: var(--zoom-accent); border-color: var(--zoom-accent); }
+  }
+  .video-expand__button:focus-visible { opacity: 1; color: var(--zoom-accent); border-color: var(--zoom-accent); }
+
+  /* Player mode (a native MP4): no zoom, so no zoom controls, and the video's own controls get normal touch and cursor. */
+  .lightbox[data-player] .lightbox__tools { display: none; }
+  .lightbox[data-player] .lightbox__media { cursor: auto; touch-action: auto; }
+
+  .section-break {
+    counter-increment: section;
+    margin-top: 4rem;
+    margin-bottom: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .section-break::before {
+    content: counter(section, decimal-leading-zero);
+    content: counter(section, decimal-leading-zero) / "";
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+  }
+}
+
+html.lightbox-open { overflow: hidden; }
+
+/* Page transitions (only present when enabled in src/config.ts). A plain cross-fade: the length comes from
+   --vt-duration on <html>. Reduced-motion visitors get no animation (Astro and the rule at the bottom skip it). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--vt-duration, 180ms);
+  animation-timing-function: ease-out;
+}
+
+/* Anchor jumps (TOC, copied section links) land below the fixed navbar instead of under it. */
+.mdx-content :is(h2, h3)[id] { scroll-margin-top: 6rem; }
+
+@keyframes lightbox-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

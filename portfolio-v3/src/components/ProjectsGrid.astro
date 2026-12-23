@@ -8,24 +8,33 @@ interface Project {
     href: string;
     tags?: string[];
     highlight?: boolean;
+    preview?: boolean;
 }
 
 interface Props {
     projects: Project[];
+    /** How many of the first cards load their image immediately. Only the first grid on a page needs any. */
+    eager?: number;
+    /** Card title level: h2 directly under the page's h1, h3 inside a titled section. */
+    cardHeading?: "h2" | "h3";
 }
 
-const { projects } = Astro.props;
+const { projects, eager = 3, cardHeading = "h2" } = Astro.props;
 ---
 
-<div class="grid md:grid-cols-3 gap-6" id="projects-grid">
-    {projects.map((project) => (
+<!-- removed md:grid-cols-3 here for tablet compatibility. `projects-grid` is what FilterBar filters. -->
+<div class="projects-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {projects.map((project, i) => (
             <ProjectCard
+                    priority={i < eager}
                     title={project.title}
                     description={project.description}
                     image={project.image}
                     href={project.href}
                     tags={project.tags}
                     highlight={project.highlight}
+                    preview={project.preview}
+                    heading={cardHeading}
             />
     ))}
 </div>

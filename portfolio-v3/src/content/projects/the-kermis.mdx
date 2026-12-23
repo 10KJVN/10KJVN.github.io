@@ -1,204 +1,409 @@
 ---
 title: "The Kermis"
-description: "A game concept about themes such ephemeral beauty, atmosphere, and the memories we leave with."
-thumbnail: "/images/caustics.svg"
-tags: ["Unity", "Concept", "Design", "Gameplay"]
+description: "A short game themed around ephemeral beauty."
+thumbnail: "/images/thumbnails/image4.png"
+tags: ["Unity", "Design", "Gameplay"]
 highlight: false
-order: 8
+order: 4
+
 year: 2026
-# TODO: links (repo, gameplay video)
+duration: "10 weeks"
+engine: "Unity"
+language: "C#"
+teamSize: "Solo + 3 contributors"
+role: "Game Developer / Designer"
+
+heroStatus: "completed"
+heroVideo: https://www.youtube.com/watch?v=D2BGo7aahJI
+heroNavigation:
+    up: candy-dandy
+    down: first-spark
+
+heroBranding:
+    - image: "/icons/HkuLogo.svg"
+      alt: "School institute"
+      label: "HKU"
+      type: "school"
+
+links:
+  - label: "GitHub Repo"
+    url: "https://github.com/10KJVN/KermisGame"
+  - label: "Download Game"
+    url: "https://10kjvn.itch.io/the-kermis"
+  - label: "Game Trailer"
+    url: "https://youtu.be/D2BGo7aahJI"
+
+about:
+  The Kermis is a short game set on the final day of a Dutch fairground.
+  What started as an idea for a collection of small attractions
+  eventually became a compact game centred around a shooting gallery.
+  The project explores revisiting a familiar place and appreciating
+  the moments that won't be there tomorrow.
+
+learned:
+  - "Translating an abstract theme into a playable experience requires validating the intended feeling."
+  - "Outsourcing art taught me to communicate requirements, references and feedback more clearly."
+  - "Trailer footage and sound design can help communicate a game's identity and set expectations."
 ---
 
 import Split from "../../components/Split.astro";
 import Media from "../../components/Media.astro";
+import Carousel from "../../components/Carousel.astro";
+import Center from "../../components/Center.astro";
+import Gallery from "../../components/Gallery.astro";
+import ComparisonSlider from "../../components/ComparisonSlider.astro";
+import YouTubeEmbed from "../../components/YouTubeEmbed.astro";
+import Term from "../../components/Term.astro";
 
-## Overview
+## Concept
 
-<Split ratio="3:2" align="center">
+<Split ratio="1:1" align="start">
     <div>
-
-        *"The fair won't be here forever."*
-
-        The Kermis is a solo game concept set at a Dutch fairground.
-        It began with a fascination for temporary experiences: the idea that a moment's limited lifespan is part of what makes it meaningful.
-
-        In the Netherlands, a kermis is a temporary fair: it arrives, runs for a few days, and then disappears.
-        The original concept was to let players experience a world filled with small attractions before it eventually vanished, leaving them with the memories they had made.
-
-        During development, I narrowed that idea into a vertical slice: one playable attraction, the shooting gallery, built to test whether a short fairground game could carry the same feeling.
-
-        {/* TODO: 1–2 sentences on how this follows on from Weather Report. */}
-
+        The Kermis started with a broad fascination with `atmosphere.`
+            To turn that into a game concept, I narrowed it down to `memorable
+        moments` and the feeling of wanting to experience them again.
     </div>
-    <Media src="/images/caustics.svg" alt="The Kermis — representative in-game screenshot" caption="The fairground, work in progress" />
+    <div>
+        During concepting, discussions with my buddy group led me towards
+        a temporary fairground: a place that would be gone by the next day,
+        unlike a permanent amusement park.
+    </div>
 </Split>
 
-## The experience
+<Center width="md">
+    An earlier project, `Weather Report`, explored atmosphere through
+    changing weather. For The Kermis, I wanted to explore that interest
+    through a more interactive experience.
+</Center>
 
-<Split ratio="2:3" align="center">
-    <div>
+<Carousel
+    aspect="16:9"
+    autoplay={true}
+    slides={[
+        { src: "/images/kermis/WR01.png", alt: "Weather Report sunny state", caption: "Sunny State" },
+        { src: "/images/kermis/WR02.png", alt: "Weather Report cloudy state", caption: "Cloudy State" },
+        { src: "/images/kermis/WR03.png", alt: "Weather Report rainy state", caption: "Rainy State" },
+        { src: "/images/kermis/WR04.png", alt: "Weather Report stormy state", caption: "Stormy State" },
+        { src: "/images/kermis/WR05.png", alt: "Weather Report sunset state", caption: "Sunset State" },
+    ]}
+/>
 
-        The current slice centres on the shooting gallery: a familiar fairground attraction that gives the player something immediate to engage with.
-
-        The player explores the fair, interacts with the attraction, and tries to earn as many points as possible before time runs out.
-        Afterwards, the experience continues towards its ending sequence.
-
-        The shooting gallery became the project's main gameplay focus.
-        It offered a concrete place to experiment with aiming, shooting, feedback, and the rhythm of a short minigame.
-
-    </div>
-    <Media src="/images/caustics.svg" alt="Gameplay GIF from the shooting gallery" caption="Shooting gallery gameplay" />
-</Split>
-
-## From concept to vertical slice
+## Experience
 
 <Split ratio="1:1">
     <div>
-
-        I started by researching real fairground attractions, with a focus on shooting-stall variations:
-
-        - Shooting nails, where the nails move
-        - An RNG game: cutting for €2
-        - Shooting fingers: the whole finger has to come off, otherwise it doesn't count
-        - A boxing-ball game for inspiration
-
-        The initial ambition was broader, with multiple carnival attractions contributing to the experience.
-        As development progressed, I reconsidered how much of that scope was necessary to demonstrate the game's core idea.
-
+        I came across two Dutch expressions that helped define the experience I wanted to convey:
+        <Term tip="The beauty or melancholy of something gradually changing, fading or passing away.">Vergankelijke Schoonheid</Term> focuses on things gradually passing: `autumn leaves, aging or something slowly falling apart.`
     </div>
     <div>
-
-        After comparing them, I chose the shooting gallery.
-        I blocked out the stall model and its in-engine setup, then wrote model specifications and art outsourcing requests.
-
-        If the stall was large enough for three sections, I could make three variations, each with one open spot:
-        in the first, left and right are occupied so you shoot in the middle, and so on.
-
-        However, I chose to concentrate on one playable attraction instead. That gave me more room to iterate on the gameplay itself, test it with other people, and respond to what made the experience enjoyable.
-
+        <Term tip="The brief but intense beauty of a fleeting moment, valued for its presence rather than its permanence.">Efemere Pracht</Term> focuses on the moment itself: `fireworks, a flower that blooms for a day or rain catching the sunlight.`
     </div>
 </Split>
 
-<Split ratio="1:1">
+<Center width="md">
+    While my earlier weather-focused project explored the former,
+    The Kermis was intended to capture the latter.
+    I also visited the kermis at `Burgemeester in 't Veldpark, Zaandam`,
+    to experience the attractions and observe the atmosphere firsthand.
+</Center>
+
+<Gallery cols={2}>
+    <Media lightbox src="/images/kermis/Punch.png" alt="Fairground attraction reference photographed during the visit" />
+    <Media lightbox src="/images/kermis/Gamble.png" alt="Fairground attraction reference photographed during the visit" />
+    <Media lightbox src="/images/kermis/Ferris.png" alt="Ferris wheel at the kermis" caption="A visit to the kermis" />
+    <Media lightbox src="/images/kermis/Over.jpg" alt="Fairground environment and attractions" />
+</Gallery>
+
+<Center width="md">
+    These observations helped me picture a day at the fair from
+    the player's perspective, before narrowing the experience
+    down to its main attraction.
+</Center>
+
+## Shooting Gallery
+
+<Split ratio="2:1" align="center">
     <div>
+        I considered three possible minigame directions:
+        `RNG`-based, timing-based or aiming-based.
 
-        ### What changed after testing?
-
-        - **Scope:** A larger collection of attractions became a focused vertical slice.
-        - **Priorities:** More attention went towards making the central gameplay enjoyable.
-        - **Narrative:** The relationship between the playable experience and the original fascination remained an area to develop further.
-
+        A quick poll amongst my peers put the shooting stall on top.
+        It was also my personal favourite, so I decided to build around it.
+        I chose shooting `stars` as targets, giving the mechanic
+        room for visual feedback and destruction.
     </div>
-    <Media src="/images/caustics.svg" alt="An earlier iteration of The Kermis" caption="Earlier iteration" />
+    <Media
+        lightbox
+        aspect="16:9"
+        src="/images/kermis/InspoCollage.jpg"
+        alt="Collage of shooting gallery references"
+        caption="References for presentation, targets and destructive feedback"
+    />
 </Split>
 
-## The shooting gallery
+### Presentation
 
-<Split ratio="2:3" align="center">
+I provided reference images, a blockout and model specifications
+for the stall, making sure there was enough room for the target board
+and shooting interaction.
+I integrated the delivered model and fixed several rendering issues,
+including its `URP` decals.
+
+<Gallery cols={3}>
+    <Media lightbox src="/images/kermis/blockout.png" alt="Shooting stall blockout" caption="My Blockout" aspect="16:9" />
+    <Media lightbox src="/images/kermis/VModel.png" alt="Final shooting stall model" caption="Final Model" aspect="16:9" />
+    <Media lightbox src="/images/kermis/earlyINGame.png" alt="Early in-game shooting stall" caption="Early In-game" aspect="16:9" />
+</Gallery>
+
+### Destructible Targets
+
+<Split ratio="1:1" align="center" reverse>
     <div>
+        I prepared the star targets for destruction using Blender's
+        `Breakable` modifier, splitting the models into fragments
+        before integrating them into the shooting mechanic.
 
-        The shooting gallery became the project's main gameplay focus. It offered a concrete place to experiment with aiming, shooting, feedback, and the rhythm of a short minigame.
+        An `unexpected behavior` was that fragments could collide
+        with neighboring stars and break them too. I kept this
+        `accidental chain reaction.`
 
-        I made the star targets breakable in Blender and tested them in game. The first version that worked only aimed linearly, so you couldn't really aim at anything except the middle.
-
-        My checklist for a playtest MVP (29 May):
-
-        - Plastic-breaking sound effect
-        - Rifle fire sound effect on every shot
-        - Score counting
-        - Balancing the stall prefab size and the shooting oscillator
-        - A marker or UI element showing where you aim
-        - Collisions for the stall
-        - Maybe let the cans fall when shot
-
+        Larger stars were worth more points and could trigger
+        `more destructive` reactions.
     </div>
-    <Media src="/images/caustics.svg" alt="Breakable star targets" caption="Breakable stars, work in progress" />
+    <Media
+        src="/videos/kermis/StarBreak.mp4"
+        aspect="16:9"
+        alt="Chain reaction of destructible stars breaking"
+        autoPlay={true}
+        muted={true}
+        loop={true}
+        caption="Chain reaction of stars breaking"
+        lightbox
+    />
 </Split>
 
-<Split ratio="1:1">
+## Gameplay & Systems
+
+<Split ratio="1:1" align="start">
     <div>
+        ### Target Readability
 
-        ### Medals
-
-        I settled on three score tiers:
-
-        - Bronze: 1000 points
-        - Silver: 1500 points
-        - Gold: 2500 points
-
+        The targets needed a clearer `visual hierarchy.`
+        Larger stars received brighter `emissive materials`
+        and were worth more points, encouraging players
+        to prioritize them.
     </div>
     <div>
+        ### Aiming & Hit Detection
 
-        ### Difficulty
-
-        Difficulty modifiers come from the targets' Rigidbody: mass, and potentially gravity. I managed 2000 points, and reached 2600 more easily with less mass.
-
-        - Mass 1.0: hard
-        - Mass 0.8: medium
-        - Mass 0.75: easier
-
-        Fairground games are unfair anyway, so I settled on 0.75.
-
+        I experimented with different collider configurations
+        and camera angles. Eventually, I settled on sphere colliders
+        for more consistent hits and set the camera's `FOV` to `80°`.
     </div>
 </Split>
 
-## Systems
+<ComparisonSlider
+    start={70}
+    beforeSrc="/images/kermis/oldTargets.png"
+    beforeAlt="Original target appearance"
+    afterSrc="/images/kermis/newTargets.png"
+    afterAlt="Improved target appearance"
+    beforeLabel="Old"
+    afterLabel="New"
+/>
 
-<Split ratio="1:1">
+<Split ratio="1:1" align="start">
     <div>
+        ### Reusable Responses
 
+        Rather than making the entire environment shootable,
+        I developed a reusable `hit-response component.`
+        So selected objects could react to player shots.
+        This addressed playtester feedback asking for more interactive elements.
+    </div>
+    <div>
+        ### Gameplay Feedback
+
+        I implemented the result screen and `projectile trail.`
+        Objects could respond to hits with optional scoring,
+        `audio and visual feedback` without requiring
+        a separate implementation for each one.
+    </div>
+</Split>
+
+<Split ratio="1:1" align="start">
+    <div>
         ### Interaction
 
-        For an object to be interactable it needs a box collider, because that is what the player raycasts against. Without colliders on the model, the mouse-world raycast went straight through the building and tried to aim into the skybox, where my max reach of 300 made it fail. Placing proper colliders fixed it.
+        The interaction system lets players engage with objects
+        in the environment. At the shooting stall, it switches
+        the player from exploration into the minigame
+        `without requiring another scene or loading screen.`
 
+        <Media
+            src="/videos/kermis/cameraTransition.mp4"
+            alt="Transition from exploration into the shooting gallery"
+            aspect="16:9"
+            autoPlay={true}
+            muted={true}
+            loop={true}
+            caption="Camera transition into shooting perspective."
+        />
     </div>
     <div>
+        ### Camera Transitions
 
-        ### Camera and game modes
+        Cinemachine handles the transition between exploration
+        and shooting cameras. A `Cinemachine Brain` on the main camera
+        blends between virtual cameras, framing the targets
+        when the player enters the stall.
 
-        A main camera with a `CinemachineBrain` blends to any virtual camera it finds at runtime. Enabling the shoot camera switches to it, and disabling it switches back to the dominant camera. That was a temporary, manual solution, and automating it is next.
-
-        When the timer reaches 0, a Unity Event exits shooting mode and re-enters explore mode.
-
-        To stop the player walking off into the void if disabled mid-input, I plan to call `ClearState()` in `PlayerController.OnDisable`.
-
+        <Media
+            lightbox
+            aspect="16:9"
+            src="/images/kermis/result.png"
+            alt="Shooting gallery end results screen"
+            caption="Result screen"
+        />
     </div>
 </Split>
 
-### HUD and feedback
+## Final Experience
 
-The ammo meter was a placement puzzle. Under the aim marker doesn't work with this point of view, so I considered under the timer — since you're watching the time anyway — and bottom right next to the weapon, possibly as a vertical meter. I wanted to ask someone who plays a lot of shooters, or a UI/UX artist, where they'd expect it.
+The shooting gallery became the main playable attraction.
+I also wanted the introduction and ending to frame it as
+`one last visit to a place that was about to disappear.`
 
-The exploration HUD is intentionally minimal: coins, a time-of-day indication with hard-coded times (16:00, 18:00, 20:00), and maybe a pause button.
+<Split ratio="1:1" align="center">
+    <div>
+        ### Ferris Wheel
 
-## Dev log
+        `I created a top-down blockout` of the park and `storyboarded`
+        a Ferris wheel ride as the transition into the ending.
+        I supplied the references and sequence to a collaborator,
+        who created the environment and pre-rendered cutscene.
+        `I directed the sequence and provided feedback` throughout production.
+    </div>
+    <Media
+        src="/videos/kermis/kermisRender.mp4"
+        aspect="16:9"
+        alt="Pre-rendered Ferris wheel cutscene"
+        autoPlay={true}
+        muted={true}
+        loop={true}
+        caption="Ferris wheel sequence"
+        lightbox
+    />
+</Split>
 
-- 25 May: research into stall variations, stall chosen (1h + 2h)
-- 28 May: model specifications and art outsourcing requests (2h)
-- 29 May: breakable star model made and tested, range somewhat playable (3h), about 85 hours in
-- 30 May: interaction system and Cinemachine research (5h + 1h + 4h)
-- 31 May: shooter minigame about 60% done (8h), 103 hours in
-- 1 Jun: core shooting functionality and UI working (7h)
-- 3 Jun: park layout blockout and cutscene storyboarding (6h)
+<Split ratio="1:1" align="center">
+    <div>
+        ### Narrative Framing
 
-## Earlier experiments
+        The opening establishes the player's `return to a place
+        they remember` from childhood, `but no longer quite recognize.`
+        The ending shifts from that sense of loss towards appreciation:
 
-The Kermis didn't emerge in isolation. Inside Out was an earlier technical experiment that explored atmospheric systems and helped inform the work that followed. It belongs in the project's background rather than as a separate case study here.
+        > "You will be missed."
+        >
+        > "Yet I'm glad you happened."
 
-{/* TODO: replace with real link */}
-[Browse the Inside Out archive on GitHub](https://github.com/your-handle/inside-out)
+        It reflects on the lights, laughter and games that will
+        be gone by tomorrow, ending with the thought that
+        the memories remain.
+    </div>
+    <Media
+        src="/videos/kermis/endSequence.mp4"
+        aspect="16:9"
+        alt="The Kermis ending sequence"
+        autoPlay={true}
+        muted={true}
+        loop={true}
+        caption="Final scene of the game"
+        lightbox
+    />
+</Split>
+
+<Split ratio="1:1" align="center" reverse>
+    <div>
+        <YouTubeEmbed
+            id="D2BGo7aahJI"
+            title="The Kermis - Trailer"
+            start={0}
+            caption="Game Trailer"
+        />
+    </div>
+    <div>
+        ### Trailer
+
+        I made a short trailer combining gameplay,
+        and the Ferris wheel sequence.
+        I sourced carnival sound effects from `Kermisgeluiden.nl`
+        to `reinforce` the setting and `nostalgic atmosphere.`
+    </div>
+</Split>
 
 ## Reflection
 
-The biggest design lesson was learning to distinguish between the idea I wanted to communicate and the experience I could realistically build.
+<Split ratio="1:1" align="start">
+    <div>
+        ### Gameplay Focus
+        Following earlier feedback that Weather Report felt
+        more like a `tech demo,` I deliberately `prioritized`
+        making The Kermis `playable and enjoyable.`
+        The shooting gallery became a functional attraction,
+        and playtesting helped refine its readability,
+        aiming and feedback.
+    </div>
+    <div>
+        ### Conceptual Gap
+        `I moved from concept to production too quickly`
+        and focused more on validating the mechanics
+        than the intended `emotional experience.`
+        The final result apparently communicated something
+        closer to `anti-nostalgia` than the ephemeral splendor
+        I originally envisioned.
+    </div>
+</Split>
 
-Reducing the scope gave the gameplay the attention it needed, but it also made the remaining gap between the original concept and the finished slice more apparent. The project reinforced the value of testing the actual experience early, then using those results to decide what deserves further development.
+<Split ratio="1:1" align="start">
+    <div>
+        ### Collaboration
+        `Outsourcing` allowed me to realize
+        parts of the project I couldn't produce myself.
+        Providing references, model requirements and feedback
+        became an important part of bringing those contributions
+        into the game.
+    </div>
+    <div>
+        ### Next Time
+        I'd spend more time observing and analyzing the subject
+        before committing to production.
+        I'd also validate the intended experience alongside
+        the gameplay, and look for a personal point of interest
+        when working from an abstract brief.
+    </div>
+</Split>
 
-The Kermis remains an exploration of how gameplay, atmosphere, and narrative can work together to make a brief experience feel meaningful.
+<Center width="lg">
+    > I tested whether the gameplay worked,
+    > but not whether the intended experience came across.
+</Center>
 
-Next, I would automate the camera and game-mode switching, finish the ending sequence, and develop the narrative framing around arrival and departure so the shooting gallery feels like one memory inside a larger temporary place.
+## Credits & Resources
 
-## Resources
+<Split ratio="1:1" align="start">
+    <div>
+        ### External Contributions
 
-- [Kenney: Impact Sounds (CC0)](https://www.kenney.nl/assets/impact-sounds)
-- [Boxing bag reference (SkyLark Games)](https://skylarkgames.nl/boksbal-standaard/)
+        - Shooting stall model: [Vincent, ArtStation](https://www.artstation.com/vincentzzzvvv)
+        - Ferris wheel cutscene: [@kwasi.me](https://www.tiktok.com/@kwasi.me)
+        - UI and teddy bear model: [Julia, ArtStation](https://www.artstation.com/kniebeschermer)
+    </div>
+    <div>
+        ### References & Audio
+
+        - [Sven & Koen - €100 Schieten Op De Kermis](https://www.youtube.com/watch?v=4Yv4QXjN-mM)
+        - [Kermisgeluiden.nl](https://kermisgeluiden.nl) - Trailer sound effects
+    </div>
+</Split>

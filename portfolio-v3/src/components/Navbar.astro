@@ -1,10 +1,20 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
+import { NAV_LINKS } from "../data/navigation";
+
+const path: string = Astro.url.pathname;
+
+// "page" for the current section: /projects/dirt-jam keeps Projects current, "/" only matches Home.
+const current = (href: string): "page" | undefined => {
+  const here: string = path.replace(/\/$/, "") || "/";
+  const match: boolean = href === "/" ? here === "/" : here === href || here.startsWith(`${href}/`);
+  return match ? "page" : undefined;
+};
 ---
 
-<nav class="fixed left-0 top-0 z-50 w-full border-b border-border bg-background/75 backdrop-blur-lg">
-  <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-    <!-- Brand -->
+<nav aria-label="Primary" class="fixed left-0 top-0 z-50 w-full border-b border-border bg-background/75 backdrop-blur-lg">
+  <div class="flex w-full items-center justify-between px-6 py-4 md:px-8">
+    <!-- Brand: pinned to the far left of the full-width bar -->
     <a
         href="/"
         class="shrink-0 text-xl font-semibold tracking-wide transition hover:opacity-80"
@@ -17,12 +27,12 @@ import ThemeToggle from "./ThemeToggle.astro";
         id="nav-links"
         class="absolute left-0 top-full hidden w-full flex-col gap-4 border-b border-border bg-background px-6 py-6 text-sm uppercase tracking-wide md:static md:flex md:w-auto md:flex-row md:items-center md:gap-6 md:border-0 md:bg-transparent md:p-0"
     >
-      <li><a class="nav-link" href="/">Home</a></li>
-      <li><a class="nav-link" href="/about">About</a></li>
-      <li><a class="nav-link" href="/features">Features</a></li>
-      <li><a class="nav-link" href="/projects">Projects</a></li>
-      <li><a class="nav-link" href="/contact">Contact</a></li>
+      {NAV_LINKS.map((link) => (
+          <li><a class="nav-link" href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
+      ))}
     </ul>
+
+    {/* TODO: find out whether i want to swap positions of middle and right aligned between theme switch and nav items. */}
 
     <!-- Theme and mobile controls -->
     <div class="flex shrink-0 items-center gap-2 md:ml-6">
@@ -55,31 +65,58 @@ import ThemeToggle from "./ThemeToggle.astro";
 </nav>
 
 <script>
-  const toggle = document.getElementById("nav-toggle");
-  const links = document.getElementById("nav-links");
+  // Elements are looked up on demand: with page transitions the navbar is a new element on every page.
+  const toggleEl = (): HTMLElement | null => document.getElementById("nav-toggle");
+  const linksEl = (): HTMLElement | null => document.getElementById("nav-links");
 
-  if (toggle && links) {
-    const setOpen = (open: boolean): void => {
-      links.classList.toggle("hidden", !open);
-      links.classList.toggle("flex", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    };
+  const setOpen = (open: boolean): void => {
+    const links = linksEl();
+    links?.classList.toggle("hidden", !open);
+    links?.classList.toggle("flex", open);
+    toggleEl()?.setAttribute("aria-expanded", String(open));
+  };
 
-    toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  const isOpen = (): boolean => toggleEl()?.getAttribute("aria-expanded") === "true";
+
+  // Per-page wiring (guarded, safe to call repeatedly).
+  const bind = (): void => {
+    const toggle = toggleEl();
+    const links = linksEl();
+    if (!toggle || !links || toggle.dataset.bound) return;
+    toggle.dataset.bound = "true";
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+    // The links come before this button in the document, so Tab from an open menu would jump past them.
+    toggle.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.shiftKey || !isOpen()) return;
+      event.preventDefault();
+      links.querySelector("a")?.focus();
     });
-
     links.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setOpen(false));
     });
+  };
 
-    // Reset mobile menu state when returning to desktop layout.
-    const desktop = window.matchMedia("(min-width: 768px)");
+  bind();
+  document.addEventListener("astro:page-load", bind);
 
-    desktop.addEventListener("change", (event) => {
-      if (event.matches) setOpen(false);
-    });
-  }
+  // Escape closes the menu and returns focus to the button that opened it.
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape" && isOpen()) {
+      setOpen(false);
+      toggleEl()?.focus();
+    }
+  });
+
+  // A click outside the navbar closes it. The theme toggle and brand sit inside the navbar, so they don't.
+  document.addEventListener("click", (event: MouseEvent) => {
+    const nav = toggleEl()?.closest("nav");
+    if (isOpen() && nav && !nav.contains(event.target as Node)) setOpen(false);
+  });
+
+  // Reset mobile menu state when returning to desktop layout.
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
+    if (event.matches) setOpen(false);
+  });
 </script>
 
 <style>
@@ -96,11 +133,24 @@ import ThemeToggle from "./ThemeToggle.astro";
     bottom: -1px;
     width: 0;
     height: 1px;
-    background: var(--color-accent);
+    background: var(--color-hover); /* warm in light, the accent in dark */
     transition: width 0.25s ease;
   }
 
-  .nav-link:hover::after {
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
     width: 100%;
+  }
+
+  /* Mobile dropdown only: taller tap targets. Desktop nav is unchanged. */
+  @media (max-width: 767px) {
+    .nav-link {
+      display: inline-block;
+      padding-block: 0.625rem; /* 20px line + 20px padding = 40px tall. Lower it to tighten the menu. */
+    }
+
+    .nav-link::after {
+      bottom: 0.5rem; /* keeps the underline close to the text */
+    }
   }
 </style>

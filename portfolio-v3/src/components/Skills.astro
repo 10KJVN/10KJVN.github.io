@@ -1,0 +1,66 @@
+---
+/**
+    * Skills section: two capability cards, then one compact toolbox strip.
+    * Data lives in src/data/skills.ts.
+    */
+import Term from "./Term.astro";
+import BrandIcon from "./BrandIcon.astro";
+import type { SkillGroup } from "../data/skills";
+
+interface Props {
+    capabilities: SkillGroup[];
+    toolbox: SkillGroup[];
+}
+
+const { capabilities, toolbox }: Props = Astro.props;
+---
+
+<div class="flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+        {capabilities.map((group) => (
+                <section class="rounded-frame border border-border bg-surface p-5">
+                    <h3 class="label mb-5 text-accent">{group.title}</h3>
+                    <ul class="flex flex-col gap-5">
+                        {group.entries.map((entry) => (
+                                <li>
+                                    <p class="text-base font-semibold text-text">
+                                        {entry.tip ? <Term tip={entry.tip}>{entry.name}</Term> : entry.name}
+                                    </p>
+                                    {entry.details && (
+                                            <ul class="mt-1.5 flex flex-col gap-1">
+                                                {entry.details.map((line) => (
+                                                        <li class="flex gap-2 text-sm leading-snug text-soft">
+                                                            <span aria-hidden="true" class="text-accent/60">›</span>
+                                                            <span>{line}</span>
+                                                        </li>
+                                                ))}
+                                            </ul>
+                                    )}
+                                </li>
+                        ))}
+                    </ul>
+                </section>
+        ))}
+    </div>
+
+    <section class="rounded-frame border border-border bg-surface p-5">
+        <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
+            {toolbox.map((group) => (
+                    <div>
+                        <h3 class="label mb-3 text-accent">{group.title}</h3>
+                        <ul class="flex flex-col gap-2">
+                            {group.entries.map((entry) => (
+                                    <li class="flex items-center gap-2">
+                                        {entry.icon && <BrandIcon src={entry.icon} mono={entry.mono} />}
+                                        <span class="text-sm font-medium text-text">{entry.name}</span>
+                                        {entry.duration && (
+                                                <span class="label ml-auto shrink-0 tracking-wider">{entry.duration}</span>
+                                        )}
+                                    </li>
+                            ))}
+                        </ul>
+                    </div>
+            ))}
+        </div>
+    </section>
+</div>

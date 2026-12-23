@@ -1,0 +1,165 @@
+/* ============================================================================================
+   THE PROJECT CONSOLE ON THE REAL SITE: which finish, buttons and motif each theme uses.
+   Imported by ProjectConsole.astro after finish.css, dpad.css and dpad-motif.css, whose construction it reuses.
+   Every console on the site carries the classes "finish finish-auto dpad-ds dpad-motif-auto".
+   (Dev compare pages pass their own experiment classes instead and are not affected by this file.)
+
+     DARK    Liquid Chrome housing, dark DualSense buttons, red X with flat tips. Copied from the selected
+             finish-c / dpad-motif-x / dpad-motif-flat. Do not redesign; tweak in place if needed.
+     LIGHT   one of two housings, white DualSense buttons, turquoise Y with smooth rounded tips.
+             The housing is the data-console-housing attribute on <html>:
+                 wii-pearl   A. Clean Wii Pearl: pale pearl / white / silver, no texture
+                 psp-grain   B. PSP Grain / Pearl: silver PSP-like shell with a fine grain, on the housing only
+             Default: siteConfig.lightTheme.consoleHousing in src/config.ts. The dev Theme lab switches it.
+
+   The housings are deliberately independent of the light-theme palette (src/styles/light-theme.css),
+   so a housing can be tuned without touching the site colours and the other way round.
+   The knob names and their safe ranges are documented at the top of finish.css and dpad.css.
+   The media inside the display is never touched: no rule here targets .panel, <img> or <video>.
+   ============================================================================================ */
+
+
+/* ---- DARK: Liquid Chrome (finish-c), red X (dpad-motif-x + dpad-motif-flat) ---- */
+:root[data-theme="dark"] project-console.finish-auto {
+    --fin-base: #1b2523;
+    --fin-hi: #4a5d61;
+    --fin-lo: #0a0e0e;
+    --fin-ink: #d6e6ea;
+    --fin-chrome-hi: #eaf6f8;
+    --fin-chrome-lo: #35484c;
+    --fin-screen: #0b1110;
+    --fin-pearl-a: #1a8e9b;
+    --fin-pearl-b: #55516d;
+    --fin-accent: #5cc9d6;
+    --fin-led: #25aab9;           /* the green/cyan LED illumination */
+    --fin-wash: #d8a345;
+    --fin-ok: #b9d94b;
+    --fin-warn: #d8a345;
+    --fin-contrast: 0.55;
+    --fin-brush: 0;
+    --fin-sheen: 0.5;
+    --fin-pearl: 0;
+    --fin-edge: 1;
+    --fin-chrome: 1;
+    --fin-glow: 0.9;
+    --fin-chrome-shell: 0.8;
+    --fin-chrome-display: 0.9;
+
+    --dp-motif-color: #FF002B;      /* Hyper-Cherry, the beam */
+    --dp-motif-halo-color: #9C0101; /* Cyber Crimson, the halo */
+    --dp-motif-tip-round: 0px;      /* flat tips */
+
+    /* White DualSense buttons in the dark theme too, so the D-pad is easy to spot.
+   Same material as the light theme. */
+    --ds-rim-hi: #ffffff;
+    --ds-rim-lo: #a7b1b7;
+    --ds-groove-c: #4b555b;
+    --ds-bevel-hi: #ffffff;
+    --ds-bevel-lo: #d3d9dd;
+    --ds-face-hi: #ffffff;
+    --ds-face-mid: #f1f3f5;
+    --ds-face-lo: #dce1e5;
+    --ds-arrow: #4a545b;
+    --ds-arrow-shadow: rgb(255 255 255 / 0.8);
+    --ds-gloss: 0.4;
+    --ds-sheen: 0.3;
+}
+
+
+/* ---- LIGHT, shared by both housings: white buttons and the turquoise Y ---- */
+:root[data-theme="light"] project-console.finish-auto {
+    /* White DualSense buttons: they stand out against the dark well and the colourful page around them. */
+    --ds-rim-hi: #ffffff;
+    --ds-rim-lo: #a7b1b7;
+    --ds-groove-c: #4b555b;
+    --ds-bevel-hi: #ffffff;
+    --ds-bevel-lo: #d3d9dd;
+    --ds-face-hi: #ffffff;
+    --ds-face-mid: #f1f3f5;
+    --ds-face-lo: #dce1e5;
+    --ds-arrow: #4a545b;
+    --ds-arrow-shadow: rgb(255 255 255 / 0.8); /* a light edge under the arrow, so it reads as engraved */
+    --ds-gloss: 0.4;
+    --ds-sheen: 0.3;
+
+    --dp-motif-color: #38C9DC;      /* Medium Turquoise */
+    --dp-motif-halo-color: #126E7D; /* the glow follows the beam */
+    --dp-motif-tip-round: 50%;      /* smooth rounded tips */
+}
+
+/* The Y is the X without its lower-right arm. */
+:root[data-theme="light"] project-console.dpad-motif-auto .dpad__well::before { --l-lr: none; }
+
+/* Switched-off buttons: the same white material, flat and faded, instead of the dark-theme navy. */
+:root[data-theme="light"] project-console.finish-auto .pad.pad--off { background: rgb(255 255 255 / 0.3); opacity: 0.6; }
+:root[data-theme="light"] project-console.finish-auto .pad--off .pad__face::before { background: #cfd5d9; }
+:root[data-theme="light"] project-console.finish-auto .pad--off .pad__face::after { background: #c3cacf; }
+
+
+/* ---- LIGHT housing A: Clean Wii Pearl (also the fallback) ---- */
+:root[data-theme="light"] project-console.finish-auto {
+    --fin-base: #e6e9eb;          /* pale pearl */
+    --fin-hi: #ffffff;
+    --fin-lo: #b4bcc2;
+    --fin-ink: #303746;
+    --fin-chrome-hi: #ffffff;
+    --fin-chrome-lo: #9ba6ad;
+    --fin-screen: #1c2529;        /* a dark screen set into the pale shell, like a TV in a white room */
+    --fin-pearl-a: #d8d5f2;       /* Hologram Lilac */
+    --fin-pearl-b: #d6ddc5;       /* Mint Spill */
+    --fin-accent: #126a74;
+    --fin-led: #1a8e9b;           /* Cyan Glass */
+    --fin-wash: #d8a345;          /* a faint sunset low on the backplate, behind the media */
+    --fin-ok: color-mix(in srgb, #b9d94b 70%, #18211f);
+    --fin-warn: color-mix(in srgb, #d8a345 82%, #18211f);
+
+    --fin-contrast: 0.4;
+    --fin-brush: 0;               /* no brushed metal (rejected) */
+    --fin-sheen: 0.3;
+    --fin-pearl: 0.25;
+    --fin-edge: 0.8;
+    --fin-chrome: 0.6;
+    --fin-glow: 0.35;
+}
+
+/* ---- LIGHT housing B: PSP Grain / Pearl ---- */
+:root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto {
+    --fin-base: #CFD5E0;          /* PSP silver - Pearl Silver */
+    --fin-hi: #f6f8fa;
+    --fin-lo: #8892AA;
+    --fin-ink: #252C38;
+    --fin-chrome-hi: #ffffff;
+    --fin-chrome-lo: #75808A;
+    --fin-pearl-a: #C5B9DF;       /* Dream Pop lilac tint */
+    --fin-pearl-b: #BCE3E6;       /* Gen-X Soft Club aqua tint */
+
+    --fin-contrast: 0.55;
+    --fin-brush: 0;
+    --fin-sheen: 0.65;
+    --fin-pearl: 0.45;            /* lifted from 0.15 so the iridescent sheen reads clearly */
+    --fin-edge: 0.95;
+    --fin-chrome: 0.95;
+
+    /* The grain. Only drawn on the housing surface: the display, the buttons and the media cover it.
+       --fin-grain       strength. 0 = none, 0.2 = barely there, 0.35 = safe, 0.6 = coarse.
+       --fin-grain-size  size of one noise tile. Smaller = finer grain. 120px to 200px. */
+    --fin-grain: 0.32;
+    --fin-grain-size: 160px;
+
+    --fin-screen: #DDF4FF;        /* Frosted Sky backlit LCD */
+    --fin-led: #1F95A6;           /* Cyan Glass top LEDs */
+    --fin-wash: #D38A79;          /* Sunset rose-coral bottom LCD glow */
+    --fin-accent: #126E7D;        /* Deep Teal active controls */
+    --fin-glow: 0.45;
+}
+
+:root[data-theme="light"][data-console-housing="psp-grain"] project-console.finish-auto .inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--fin-grain);
+    mix-blend-mode: overlay; /* lightens and darkens around the housing colour instead of greying it */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: var(--fin-grain-size);
+}

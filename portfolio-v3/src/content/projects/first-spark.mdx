@@ -1,15 +1,28 @@
 ---
 title: "First Spark"
-description: "Concept and design project — application piece for HKU."
-thumbnail: "/images/caustics.svg"
-tags: ["Unity", "HLSL", "Concept", "Design"]
-highlight: false
-order: 6
+description: "Concept and design project, my application piece for HKU."
+thumbnail: "/images/firstspark/finale.png"
+tags: ["Unity", "HLSL", "Design"]
+highlight: true
+order: 5
+
+heroLayout: "stacked"
+heroVideo: "/videos/firstspark/FLQHDGameplay_squished.mp4"
+heroNavigation:
+    up: the-kermis
+    down: dirt-jam
 
 year: 2025
+duration: "7 days"
+engine: "Unity"
+language: "C#, HLSL"
+teamSize: "Solo"
+
+heroStatus: "completed"
+
 links:
   - label: "GitHub Repo"
-    url: "https://github.com/10KJVN/REPO-NAME" # TODO: real URL
+    url: "https://github.com/10KJVN/OntwerpHKU/tree/develop"
 ---
 
 import Split from "../../components/Split.astro";
@@ -17,25 +30,27 @@ import Media from "../../components/Media.astro";
 
 ## Concept
 
-<Split ratio="2:3" align="center">
+<Split ratio="1:1" align="center">
     <div>
-
-        First Spark is a short experimental game inspired by the concept of Homo Ludens — "the playing human."
+        First Spark is a short experimental game inspired by the concept of Homo Ludens - "the playing human."
         The game invites players to explore without explicit instructions, relying purely on instinct and environmental cues.
 
         You begin as a primitive human inside a dark cave, your fire extinguished.
         The world is obscured in shadow and mist, pushing you to move forward guided only by faint glimmers of light.
-        This gradual transition — from almost complete darkness to a blindingly bright finale — is intentional, reflecting the idea of finding the "light" within yourself.
-
-        *Trigger warning: volume might be loud.*
-
+        This gradual transition - from almost complete darkness to a blindingly bright finale - is intentional, reflecting the idea of finding the "light" within yourself.
     </div>
-    <Media src="/images/caustics.svg" alt="The first spark" caption="The First Spark" />
+    <Media
+        lightbox
+        src="/videos/firstspark/FirstSparkIntro.gif"
+        fullSrc="/videos/firstspark/FirstSparkIntro.mp4"
+        alt="First Spark gameplay"
+        caption="The First Spark"
+    />
 </Split>
 
 ## Design Pillars
 
-The concept was born from the metaphor of losing something essential and instinctively searching to reclaim it — just as ancient humans would guard their fire.
+The concept was born from the metaphor of losing something essential and instinctively searching to reclaim it - just as ancient humans would guard their fire.
 This primal urge is paired with modern design sensibilities to create a layered, symbolic experience.
 
 <Split ratio="2:3" align="center">
@@ -46,7 +61,10 @@ This primal urge is paired with modern design sensibilities to create a layered,
         Instead of tutorials or UI markers, the game uses light, shadow, and subtle visual hints to guide the player.
 
     </div>
-    <Media src="/images/caustics.svg" alt="Environmental level design" caption="Environmental level design" />
+    <Media lightbox
+           src="/images/firstspark/level-layout.png"
+           alt="Layout of the cave level"
+           caption="Environmental level design" />
 </Split>
 
 <Split ratio="2:3" reverse align="center">
@@ -57,18 +75,22 @@ This primal urge is paired with modern design sensibilities to create a layered,
         The player's vision expands throughout the game, creating a physical and emotional journey from obscurity to clarity.
 
     </div>
-    <Media src="/images/caustics.svg" alt="Visibility expanding through the game" caption="Visibility as narrative" />
+    <Media lightbox
+           src="/videos/firstspark/vision-state.gif"
+           alt="The player's visibility expanding through the game" />
 </Split>
 
-<Split ratio="2:3" align="center">
+<Split ratio="2:3" align="center" reverse="true">
     <div>
 
         ### Open interpretation
 
-        Entities encountered in the mist carry no fixed meaning — players are free to interpret their role in the story.
+        Entities encountered in the mist carry no fixed meaning - players are free to interpret their role in the story.
 
     </div>
-    <Media src="/images/caustics.svg" alt="Entities in the mist" caption="Open interpretation" />
+    <Media lightbox
+           src="/images/firstspark/Entity.png"
+           alt="An entity encountered in the mist" />
 </Split>
 
 ## Technical Work
@@ -93,6 +115,13 @@ This primal urge is paired with modern design sensibilities to create a layered,
     </div>
 </Split>
 
+<Media
+    src="/videos/firstspark/MistTransition.mp4"
+    alt="Animated mist in the cave"
+    autoPlay={true} muted={true} loop={true}
+    caption="Animated mist"
+/>
+
 ## Reflection
 
 First Spark is aimed at players who enjoy atmospheric, symbolic experiences and are willing to explore without being told exactly what to do.
@@ -109,7 +138,12 @@ First Spark is aimed at players who enjoy atmospheric, symbolic experiences and 
     </div>
     <div>
 
-        First Spark is a small but complete prototype — museum-worthy in its symbolism and design intent — and a personal exploration of how play, instinct, and meaning intersect.
+        First Spark is a small but complete prototype - museum-worthy in its symbolism and design intent - and a personal exploration of how play, instinct, and meaning intersect.
 
     </div>
 </Split>
+
+<Media lightbox
+       src="/images/firstspark/finale.png"
+       alt="The player silhouetted against a bright opening, with an interact prompt"
+       caption="The cave's exit" />

@@ -1,4 +1,4 @@
-# Portfolio V3 — MVP
+># Portfolio V3 — MVP
 
 In my own words:
 - '+' means satisfied for now
@@ -16,18 +16,18 @@ In my own words:
 ## NEXT
 
 - [ ✓ ] Rewrite Operation Starfall
-- [ - ] Write Outer Wilds / Inside Out
-- [ ? ] Write Parachute
+- [ ✓ ] Write Outer Wilds / Inside Out
+- [ W.I.P. ] Write Parachute
 - [ +/? ] Rewrite remaining projects
 
 ## POLISH
 
-- [ ] Responsive pass
-- [ ] Accessibility pass
-- [ ] Animation pass
-- [ ] Night theme
-- [ ] Experimental graphics
-- [ ] Performance pass
+- [ - ] Responsive pass
+- [ ✓ ] Accessibility pass
+- [ - ] Animation pass
+- [ ✓ ] Night theme
+- [ ? ] Experimental graphics
+- [ ✓/- ] Performance pass
 
 ## DONE
 

@@ -1,0 +1,28 @@
+---
+/** One big row on the Contact page: icon + text. External links open in a new tab and say so. */
+import Icon from "./Icon.astro";
+import type { IconName } from "../lib/icons";
+
+interface Props {
+    href: string;
+    icon: IconName;
+    /** Saves the file instead of opening it. */
+    download?: boolean;
+    /** Accent frame, for the one link that matters most. */
+    primary?: boolean;
+}
+
+const { href, icon, download = false, primary = false } = Astro.props;
+const external: boolean = /^https?:/.test(href);
+---
+
+<a
+        href={href}
+        download={download}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+        class={`lt-contact-link flex items-center justify-center gap-3 px-6 py-4 rounded-frame border bg-surface hover:bg-surface-alt transition ${primary ? "border-accent/50" : "border-border"}`}
+>
+    <Icon name={icon} />
+    <span class="min-w-0 text-text/80 wrap-anywhere"><slot />{external && <span class="sr-only"> (opens in a new tab)</span>}</span>
+</a>

@@ -1,0 +1,19 @@
+---
+/** Built as /404.html, which GitHub Pages serves for every address that doesn't exist. */
+import Layout from "../layouts/Layout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+---
+
+<Layout title="Page not found | Jahva's Portfolio" description="This page doesn't exist." noindex>
+    <section class="py-28">
+        <div class="mx-auto max-w-2xl px-6 text-center">
+            <p class="label mb-3 text-accent">404</p>
+            <SectionHeader as="h1" title="Page not found" />
+            <p class="mb-10 text-muted">This address doesn't lead anywhere. It may have moved, or the link has a typo.</p>
+            <div class="flex flex-wrap justify-center gap-4 font-mono">
+                <a href="/projects" class="cta-sheen rounded-md bg-accent px-5 py-2 text-sm font-medium text-on-accent transition hover:brightness-110">See the projects</a>
+                <a href="/" class="rounded-md border border-border-strong px-5 py-2 text-sm font-medium text-text transition hover:border-hover hover:text-hover">Go home</a>
+            </div>
+        </div>
+    </section>
+</Layout>

@@ -1,12 +1,18 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import ProjectLinks from "../../components/ProjectLinks.astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import HeadingLinks from "../../components/HeadingLinks.astro";
+import PageHero from "../../components/PageHero.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BackToTop from "../../components/BackToTop.astro";
+import PageEndNav from "../../components/PageEndNav.astro";
+import { getPageNav } from "../../lib/pageNav";
+import { isInBuild, isPreview } from "../../lib/content";
+import PreviewBanner from "../../components/PreviewBanner.astro";
 
 export async function getStaticPaths() {
-    const features = await getCollection("features");
+    // Preview features only get a page in `npm run dev`.
+    const features = await getCollection("features", isInBuild);
 
     // Only standalone features get a real page — anchored and external ones resolve elsewhere.
     const standalone = features.filter(
@@ -24,115 +30,62 @@ interface Props {
 }
 
 const { feature } = Astro.props;
-const { Content } = await render(feature);
+const { Content, headings } = await render(feature);
 
-const projects = await getCollection("projects");
+const projects = await getCollection("projects", isInBuild);
 
 const parentProject = feature.data.projectSlug
     ? projects.find((project) => project.id === feature.data.projectSlug)
     : undefined;
+
+const trail: { label: string; href?: string }[] = parentProject
+    ? [
+        { label: "Projects", href: "/projects" },
+        { label: parentProject.data.title, href: `/projects/${parentProject.id}` },
+        { label: feature.data.title },
+    ]
+    : [
+        { label: "Features", href: "/features" },
+        { label: feature.data.title },
+    ];
+
+const nav = await getPageNav("feature", feature.id);
 ---
 
 <Layout
         title={`${feature.data.title} | Jahva's Portfolio`}
         description={feature.data.description}
+        image={feature.data.thumbnail}
+        type="article"
         width="wide"
 >
     <article class="mx-auto max-w-[1600px] px-8 py-16 lg:px-12 xl:px-16">
+        {isPreview(feature) && <PreviewBanner />}
 
-        <Breadcrumb
-                trail={
-                    parentProject
-                        ? [
-                            { label: "Projects", href: "/projects" },
-                            {
-                                label: parentProject.data.title,
-                                href: `/projects/${parentProject.id}`
-                            },
-                            { label: feature.data.title }
-                        ]
-                        : [
-                            { label: "Features", href: "/features" },
-                            { label: feature.data.title }
-                        ]
-                }
-        />
+        <PageHero trail={trail} data={feature.data} />
 
-        <header class="mx-auto max-w-4xl">
-            <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">
-                Feature · {feature.data.year}
-            </p>
-
-            <h1 class="mt-4 font-display text-5xl uppercase tracking-wide md:text-7xl">
-                {feature.data.title}
-            </h1>
-
-            <!-- This might need refactoring into a component so i can optionally leave out certain metadata per unique feature case.-->
-            <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-border py-4">
-            <span class="font-mono text-[10px] uppercase text-muted">
-                {feature.data.year}
-            </span>
-
-                {feature.data.duration && (
-                        <span class="font-mono text-[10px] uppercase text-muted">
-                            {feature.data.duration}
-                        </span>
-                )}
-
-                <!-- Octo and Radial don't need this for example, its sort of the child feature of a project tagged with Unity -->
-                {feature.data.engine && (
-                        <span class="font-mono text-[10px] uppercase text-muted">
-                            {feature.data.engine}
-                        </span>
-                )}
-
-                {feature.data.language && (
-                        <span class="font-mono text-[10px] uppercase text-muted">
-                            {feature.data.language}
-                        </span>
-                )}
-
-                {feature.data.teamSize && (
-                        <span class="font-mono text-[10px] uppercase text-muted">
-                            {feature.data.teamSize}
-                        </span>
-                )}
-
-                {feature.data.role && (
-                        <span class="font-mono text-[10px] uppercase text-muted">
-                            {feature.data.role}
-                        </span>
-                )}
-            </div>
-
-            <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
-                {feature.data.description}
-            </p>
-
-        </header>
-
-        <!-- Keep the title and summary readable while allowing the hero and MDX compositions to use the wider canvas. -->
-        <figure class="mx-auto mt-14 max-w-[1440px] overflow-hidden rounded-2xl border border-border">
-            <img src={feature.data.thumbnail} alt={feature.data.title} class="w-full" />
-        </figure>
-
-        <div class="mdx-content mt-16">
-            <Content />
+        <div class="mt-16">
+            <TableOfContents headings={headings}>
+                <div class="mdx-content">
+                    <Content />
+                </div>
+            </TableOfContents>
         </div>
+        <HeadingLinks />
 
-        <ProjectLinks links={feature.data.links} />
-
-        {parentProject ? (
-                <a href={`/projects/${parentProject.id}`}
-                   class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted transition hover:text-text">
-                    ← Back to {parentProject.data.title}
-                </a>
-        ) : (
-                <a href="/features"
-                   class="mt-16 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted transition hover:text-text">
-                    ← Back to Features
-                </a>
-        )}
+        <PageEndNav left={nav.left} right={nav.right}>
+            {parentProject ? (
+                    <a href={`/projects/${parentProject.id}`}
+                       class="inline-flex items-center gap-2 py-2 label transition hover:text-text">
+                        ← Back to {parentProject.data.title}
+                    </a>
+            ) : (
+                    <a href="/features"
+                       class="inline-flex items-center gap-2 py-2 label transition hover:text-text">
+                        ← Back to Features
+                    </a>
+            )}
+        </PageEndNav>
 
     </article>
 

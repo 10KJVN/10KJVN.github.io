@@ -2,7 +2,7 @@
 title: "Octodrone"
 description: "The first ground-based enemy in Operation Starfall."
 thumbnail: "/images/starfall/OctoThumb.png"
-tags: ["Gameplay", "AI", "C#"]
+tags: ["C#", "Gameplay", "AI"]
 highlight: false
 projectSlug: "operation-starfall"
 order: 0
@@ -13,28 +13,33 @@ engine: "Unity"
 language: "C#"
 teamSize: "2 devs"
 role: "Gameplay Programmer"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+heroNavigation:
+   right: operation-starfall
+heroVideo: "/videos/starfall/octoattackingfinal.gif"
 ---
 
 import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
 
-##
+## Overview
 
 <Split ratio="2:3" align="center">
     <div>
-
-        ### Overview
         Octodrone was the first ground-based enemy developed for Operation Starfall.
         Its behavior combines state-driven AI, patrol and detection logic, and a custom jump attack.
 
         I worked on this feature together with my co-worker [Jason Siegersma](https://j5x.github.io/projectgame3.html).
-
-        [//]: # (with both of us working across the AI and animation systems.)
-
     </div>
-    <img src="/videos/starfall/octoattackingfinal.gif" alt="Octodrone detecting and attacking the player" class="rounded-xl" />
+    <Media lightbox
+           src="/videos/starfall/octoattackingfinal.gif"
+           fullSrc="/videos/starfall/octoattackingfinal.gif"
+           aspect="16:9"
+           alt="" caption="Octodrone detecting and attacking the player"
+    />
 </Split>
-
-[//]: # (## State Machine & Animation)
 
 <Split ratio="3:2" reverse>
     <div>
@@ -53,7 +58,11 @@ import Split from "../../components/Split.astro";
         **Visuals & animations:** [Alex Kentie](https://nl.linkedin.com/in/alexkentie), Creative Director at Neon Origins.
 
     </div>
-    <img src="/videos/starfall/OctoAnim.gif" alt="Octodrone animation states" />
+    <Media lightbox
+           src="/videos/starfall/OctoAnim.gif"
+           fullSrc="/videos/starfall/OctoAnim.gif"
+           alt="" caption="Octodrone animation states"
+    />
 </Split>
 
 ## Patrol & Detection
@@ -87,7 +96,12 @@ A small but important part of the implementation was keeping Octo facing the dir
         allowing Octo to turn around correctly while patrolling.
 
     </div>
-    <img src="/videos/starfall/Patrolling.gif" alt="Octodrone patrolling" />
+    <Media lightbox
+           src="/videos/starfall/Patrolling.gif"
+           fullSrc="/videos/starfall/Patrolling.gif"
+           aspect="4:3"
+           alt="" caption="Octodrone patrolling"
+    />
 </Split>
 
 ## Jump Attack
@@ -107,41 +121,49 @@ The attack state inherits from the existing `AttackState` and coordinates the an
             base.Attack();
             EnemyAI.TargetLookAt(stepToPlayer);
             EnemyAI.forceBody.onCollisionEvent.AddListener(OnLand);
+
             var moveDirection = movementForce.Direction;
             moveDirection.x = stepToPlayer.x;
             movementForce.Duration = attackForce.Duration * 2;
-            movmentForce.Direction = moveDirection;
+            movementForce.Direction = moveDirection;
 
             EnemyAI.forceBody.Add(attackForce, new CallbackConfig()
-        {
-            OnFinish = OnJumpPeak,
-            OnCancel = AttackFinished
-        }
-            );
+            {
+                OnFinish = OnJumpPeak,
+                OnCancel = AttackFinished
+            });
 
             EnemyAI.forceBody.Add(movementForce, new CallbackConfig()
-        {
-            OnFinish = OnJumpFinish,
-            OnCancel = AttackFinished
-        }
-            );
+            {
+                OnFinish = OnJumpFinish,
+                OnCancel = AttackFinished
+            });
         }
         ```
 
     </div>
-    <img src="/videos/starfall/OctoAttack.gif" alt="Octodrone performing its jump attack" />
+    <Media lightbox
+           src="/videos/starfall/OctoAttack.gif"
+           fullSrc="/videos/starfall/OctoAttack.gif"
+           aspect="1:1"
+           alt="" caption="Octodrone performing its jump attack"
+    />
 </Split>
 
-The attack state ties the animation timing and Force System together,
-allowing the jump to transition into the forward strike.
-
-The most interesting part was learning how Octo's states interacted with the existing Force System.
+<Split>
+    <div>
+        The attack state ties the animation timing and Force System together,
+        allowing the jump to transition into the forward strike.
+    </div>
+    <div>
+        The most interesting part was learning how Octo's states interacted with the existing Force System.
+    </div>
+</Split>
 
 ## Collaboration
 
 The other dev took the stronger role in the underlying gameplay code, while I focused more heavily on the Animator.
 We regularly switched between implementation and debugging as the feature came together.
-
 This overlap was especially useful when debugging the interaction between the AI, animation-, and Force Systems.
 
 ## Takeaway

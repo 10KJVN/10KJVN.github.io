@@ -1,0 +1,320 @@
+---
+title: "Catch Mechanic"
+description: "Event-driven VR catch and deflect system in Z0NΞ."
+thumbnail: "/images/caustics.svg"
+tags: ["Unity", "VR", "C#", "Gameplay"]
+highlight: false
+visibility: "preview"
+projectSlug: "zone"
+order: 0
+
+year: 2026
+engine: "Unity"
+language: "C#"
+role: "Gameplay Programmer"
+duration: "4 weeks"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+# heroVideo: "/videos/zone/TODO-catch-clip.mp4" # add once VR capture is ready
+heroNavigation:
+    right: zone
+---
+
+import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
+import Gallery from "../../components/Gallery.astro";
+import Term from "../../components/Term.astro";
+import Center from "../../components/Center.astro";
+
+## Overview
+
+<Split ratio="3:2" align="center">
+    <div>
+        The catch mechanic is one of the core gameplay mechanics in `Z0NΞ`.
+        Hear an enemy wind up, catch its laser in VR, hold the energy, and fire it back.
+
+        Before building the loop itself, I got Quest 2 controller input
+        behaving with `Press`, `Hold`, and `Release` states plus haptics, and
+        cut hand tracking early with the designers for reliability.
+
+        The coolest part under the hood? **Both hands run their own independent**
+        `Catch` **component.** Neither hand knows the other exists, and enemies
+        don't hold references to either. Everything talks through events and
+        a shared window claim check.
+    </div>
+    <Media
+        lightbox
+        src="/images/zone/earlyss.png"
+        aspect="4:3"
+        position="center 42%"
+        alt="VR test view showing a turret, two blue hands with thin red aim lines, and the right hand holding a caught energy orb"
+        caption="Early VR test scene screenshot"
+    />
+</Split>
+
+## Design Specs
+
+<Split ratio="1:1" align="start">
+    <div>
+        The initial design doc left too much unsaid to code straight from, so
+        I asked both designers directly: `"Okay, you say 'player' and
+        'enemy'. What can they actually do, when, and how?"` Our lead designer
+        Tres came back with a concrete mechanic flowchart that unlocked the
+        build.
+    </div>
+    <div>
+        I also mapped out the technical flow with Yntze, the more technical designer.
+        Input states, outcomes, and how player and
+        enemy scripts would stay loosely coupled if design shifted later.
+        Once the other dev signed off on the notes,
+        I went heads-down into the implementation.
+    </div>
+</Split>
+
+<Gallery cols={2}>
+    <Media lightbox src="/images/zone/MFlow4by5.png" alt="Mechanic flowchart created after clarifying the initial design doc" caption="Clarified mechanic chart" aspect="4:5" />
+    <Media lightbox src="/images/zone/MNotes.png" alt="Hand-written architecture notes mapping player and enemy states" caption="Initial state & input notes" aspect="4:5" />
+</Gallery>
+
+## Modular Communication
+
+<Split ratio="2:3" align="start" reverse>
+    <div>
+        Each controller runs the same `Catch` script with its own `CatchState`,
+        input binding, `_activeAttackers` list, VFX,
+        and haptic feedback, all layered on top of the audio cues in-game.
+
+        ```csharp
+        public enum CatchState
+        {
+            Idle,
+            Catching,       // attempt to intercept attack.
+            HoldingLaser,   // catch succeeded.
+            Releasing,      // fires back captured attack.
+            Missed
+        }
+        ```
+
+        Because `ConsumeAttackWindow()` lives on the enemy, there is zero cross-hand coupling.
+        Whichever controller grabs the laser first claims it, and the other hand cleanly bails out.
+
+        On release, `Catch` also broadcasts `OnPlayerLaserHitEnemy` or `OnPlayerLaserWhiffed`,
+        keeping [Jarvis UI](/features/jarvis-ui) decoupled from gameplay input.
+
+        <Media
+            lightbox
+            src="/images/zone/evt-diagram.svg"
+            aspect="3:2"
+            alt="svg of the event flow"
+            caption="Event Flow Diagram"
+        />
+    </div>
+    <div>
+        When an enemy opens or closes its window, it fires a static event, `OnWindowChanged`.
+        Both hands subscribe independently and track their own list of active threats.
+        That replaced an earlier single-bool prototype that couldn't handle overlapping attackers.
+
+        ```csharp
+        // Populates the list of attackers
+        private void EvaluateWindowStatus(MainEnemy sender, bool status)
+        {
+            if (status)
+            {
+                if (!_activeAttackers.Contains(sender))
+                    _activeAttackers.Add(sender);
+            }
+            else
+            {
+                _activeAttackers.Remove(sender);
+            }
+        }
+
+        private bool TryAcquireCatch()
+        {
+            if (!ValidateCatch() || _currentValidAttacker == null)
+                return false;
+
+            // Prevents both hands from claiming the same incoming laser
+            if (!_currentValidAttacker.ConsumeAttackWindow())
+                return false;
+
+            TransitionToState(CatchState.HoldingLaser);
+            CatchSFXEmitter.Play();
+            return true;
+        }
+        ```
+    </div>
+</Split>
+
+<Center>
+    My earliest prototype tried looking up the first physical object carrying a laser tag in the scene.
+    That locked the player into one attack at a time,
+    whereas Tres envisioned enemies attacking relentlessly until destroyed.
+    Switching to the static `OnWindowChanged` broadcast let players catch whichever valid attack they wanted,
+    in any order.
+</Center>
+
+## Attack Pipeline
+
+<Center width="md">
+    Our enemy attack setup evolved across `three iterations` before landing on a hybrid of visual presentation and `instant validation.`
+    To unblock player work early, I built a rough, boolean-driven `EnemyAttack` script firing physical `Rigidbody` projectiles.
+</Center>
+
+<Media
+    lightbox
+    autoPlay={true} loop={true} muted={true}
+    src="/videos/zone/DaCatch.mp4"
+    alt="Unity Editor debug layout showing two enemy Inspectors on the left, both Catch scripts on the right, Game view, Console, and Scene view cone gizmos."
+    caption="Live debug layout: Enemy scripts (left), Catch scripts (right)"
+/>
+
+<Split>
+    <div>
+        I asked Jesse to refactor the enemy into a **proper** state machine with
+        `Idle`, `Detection`, and `Shooting` states so I could move on to UI.
+        He also made shots home toward the player over a fixed time like `1.3s`,
+        regardless of distance, to match his `FMOD` sound effects.
+    </div>
+    <div>
+        Opening the catch window while a turret was still `charging` made audio syncing awkward,
+        since players could deflect shots before they fired.
+        After checking in with him,
+        we switched from a two-branch parallel flow to a linear flow where the window opens only after `SpawnLaser()` runs.
+    </div>
+</Split>
+
+<Gallery cols={2}>
+    <Media
+        lightbox
+        src="/images/zone/parallel-flowchart.svg"
+        aspect="5:7"
+        position="center 17%"
+        alt="Original two-branch flow where charging and the catch window ran in parallel"
+        caption="Before: window opened during charge"
+    />
+    <Media
+        lightbox
+        src="/images/zone/linear-flowchart.svg"
+        aspect="5:7"
+        position="center 32%"
+        alt="Shipped linear flow opening the catch window after SpawnLaser runs"
+        caption="After: window opens after firing"
+    />
+</Gallery>
+
+### Aim & Hitscan
+
+<Split ratio="2:3" align="start">
+
+    <div>
+        Because the player rides a moving monorail, early `Rigidbody` shots ignored player velocity and drifted off target.
+        After sparring on the math with Yntze, I kept the `45°` cone for forgiving catches and switched shooting logic to
+        <Term tip="Instant raycast hit detection along the controller's forward vector. Think laser tag.">hitscan</Term>.
+
+        After the first playtest averaged `~3` kills, we added thin red aim lines, scaled hitboxes `10` to `15`, then `22.5`,
+        and gave every enemy a repositionable `Visual Impact Point` so edge hits still snap cleanly into center.
+
+        <Media
+            lightbox
+            src="/images/zone/vip.png"
+            aspect="5:7"
+            alt="Close-up Unity Scene view of an upside-down turret with the yellow diamond VisualImpactPoint gizmo centered in its eye"
+            caption="Isolated Impact Point gizmo centered inside turret"
+        />
+    </div>
+
+    <div>
+        ```csharp
+        // If holding a laser, launch it and clean up the held visual.
+        private void OnCatchCanceled(InputAction.CallbackContext ctx)
+        {
+              ...
+
+              // Origin & Direction
+              var ctrlPos = _controllerTransform.position;
+              var ctrlFwd = _controllerTransform.forward;
+
+              var targetPoint = ctrlPos + ctrlFwd * maxAttackDistance;
+              bool hitEnemy = false;
+
+              // Raycast against Enemy LayerMask
+              if (Physics.Raycast(ctrlPos, ctrlFwd, out var hit,
+                      maxAttackDistance, whatIsEnemy, QueryTriggerInteraction.Collide))
+              {
+                  var enemyHP = hit.collider.GetComponent<Health>();
+
+                  if (enemyHP != null)
+                  {
+                      hitEnemy = true;
+                      targetPoint = enemyHP.VisualImpactPoint.position;
+                      enemyHP.TakeDamage(2);
+                  }
+                  else
+                  {
+                      targetPoint = hit.point; // fallback to transform
+                  }
+              }
+
+              // Publish the result of the released laser.
+              if (hitEnemy) { OnPlayerLaserHitEnemy?.Invoke(); }
+              else { OnPlayerLaserWhiffed?.Invoke(); }
+
+              VisualizeShoot(ctrlPos,  targetPoint);
+
+              ...
+        }
+        ```
+  </div>
+</Split>
+
+<Center width="md">
+    **The** `(0, 0, 0)` **laser bug:**
+    merging my `v1` cylinder test and Jesse's `v2` homing script into one shared `LaserVisualTravel` class stopped per-frame `FindGameObjectWithTag` calls,
+    but initially left both shots sharing one targeting path.
+    It looked fine in my static test scene at `(0, 0, 0)` until the moving monorail fired enemy beams at stale positions and world origin.
+    Splitting `Initialize` into two overloads, a fixed `Vector3` for player shots and a cached `Transform` for enemies, fixed it cleanly.
+    Never trust a static `(0, 0, 0)` test scene for moving gameplay.
+</Center>
+
+## Playtest Pivots
+
+<Split ratio="1:1" align="center">
+    <div>
+        Without an aim indicator yet,
+        our very first external playtester tried physically reaching out to grab
+        and throw the incoming laser instead of aiming at the turret.
+        Watching that confusion firsthand led the designers to build the tutorial and info poster spelling out where to aim.
+
+        One surprising win came from a design mentor testing the demo.
+        While nearly everyone panic-tapped the button and fired immediately,
+        he was one of the few who actually held it down and watched the captured energy shrink over time.
+        Seeing that shrinking VFX read clearly on its own pushed us to emphasize pressing and holding in the tutorial copy.
+    </div>
+    <div>
+        <Media
+            lightbox
+            src="/images/zone/Info.png"
+            aspect="4:3"
+            alt="Z0NΞ booth info poster explaining charge/fire timing, aiming at the turret, and pressing and holding the trigger"
+            caption="Tutorial poster built after the first playtest"
+        />
+    </div>
+</Split>
+
+<Media
+    lightbox
+    autoPlay={true} loop={true} muted={true}
+    src="/videos/zone/DaGoat.mp4"
+    alt="A playtester spinning around to destroy an enemy behind him while I react excitedly on camera"
+    caption="Hotfixed tech demo playtest. Unmute for SFX, laptop bottom-right."
+/>
+
+Building `Catch` around independent per-hand scripts,
+clear events, and tight back-and-forth with both designers and the other dev
+kept multi-enemy overlaps, audio refactors, and UI hooks clean.
+Combined with hitscan and visual feedback,
+it turned an unforgiving tech demo into something players could actually read and hit.
+
+Thanks for reading.

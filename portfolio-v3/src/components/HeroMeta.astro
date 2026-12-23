@@ -1,0 +1,110 @@
+---
+/**
+ * The strip directly under a project/feature hero image: tags left, year center, links right.
+ *   - Up to `maxTags` tags (default 5).
+ *   - Every part is optional: a missing part simply isn't rendered.
+ *   - Below lg the three parts stack (tags, year, links), all left-aligned.
+ */
+import ProjectLinks from "./ProjectLinks.astro";
+import type { ProjectLink } from "../lib/projectLinks";
+
+interface Props {
+    tags?: string[];
+    links?: ProjectLink[];
+    year?: number | string;
+    maxTags?: number;
+    class?: string;
+}
+
+const { tags = [], links = [], year, maxTags = 5, class: className = "" } = Astro.props;
+const shownTags: string[] = tags.slice(0, maxTags);
+const show: boolean = shownTags.length > 0 || links.length > 0 || year !== undefined;
+
+// A year is full ("2025") or abbreviated ("'25"), and is shown exactly as written.
+// The machine-readable `datetime` always gets the full year ('25 -> 2025).
+const YEAR: string = String.raw`(\d{4}|['’]\d{2})`;
+const fullYear = (token: string): string => (token.length === 4 ? token : `20${token.slice(1)}`);
+
+const yearText: string = year === undefined ? "" : String(year).trim();
+const yearRange = yearText.match(new RegExp(`^${YEAR}\\s*([-–—])\\s*${YEAR}$`));
+const singleYear: string | null = new RegExp(`^${YEAR}$`).test(yearText) ? yearText : null;
+---
+
+{show && (
+        <div class={`grid gap-3 rounded-frame border border-border bg-surface px-4 py-2.5 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 ${className}`}>
+                {shownTags.length > 0 && (
+                    <div class="min-w-0 lg:col-start-1">
+                            <p class="sr-only">Tags</p>
+                            <ul class="flex flex-wrap gap-2">
+                                    {shownTags.map((tag) => (
+                                        <li class="rounded-full border border-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-muted">{tag}</li>
+                                    ))}
+                            </ul>
+                    </div>
+                )}
+
+                {yearRange ? (
+                        <span class="year-range" aria-label={`${fullYear(yearRange[1])} to ${fullYear(yearRange[3])}`}>
+                            <time datetime={fullYear(yearRange[1])} class="year">{yearRange[1]}</time>
+                            <span class="year-separator" aria-hidden="true">
+                                {yearRange[2]}
+                            </span>
+                            <time datetime={fullYear(yearRange[3])} class="year">{yearRange[3]}</time>
+                        </span>
+                ) : singleYear ? (
+                        <time datetime={fullYear(singleYear)} class="year">{singleYear}</time>
+                ) : year !== undefined && (
+                        <span class="year">{year}</span>
+                )}
+
+                {links.length > 0 && (
+                    <div class="min-w-0 max-lg:[&>div]:justify-start lg:col-start-3 lg:justify-self-end">
+                            <p class="sr-only">Links</p>
+                            <ProjectLinks links={links} variant="compact" />
+                    </div>
+        )}
+  </div>
+)}
+
+<style>
+    /* Silver year. Each colour is light-dark(light, dark), the same pattern as global.css.
+       Softer or brighter silver: edit the two dark values (#d5deec at the top, #9faec6 at the bottom).
+       Bigger or smaller year: change font-size (1.25rem = 20px). */
+    .year {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        color: light-dark(#434c5b, #9faec6);
+        background: linear-gradient(
+                180deg,
+                light-dark(#69727f, #d5deec),
+                light-dark(#434c5b, #9faec6)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .year-range {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.18em;
+        white-space: nowrap;
+    }
+
+    .year-separator {
+        position: relative;
+        top: -0.10em;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1;
+        color: light-dark(#6a7280, #aebbd0);
+        opacity: 0.75;
+    }
+</style>

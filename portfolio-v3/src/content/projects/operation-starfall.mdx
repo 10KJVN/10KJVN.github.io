@@ -1,38 +1,71 @@
 ---
 title: "Operation Starfall"
-description: "A 2.5D Metroidvania Couch Co-op based on 80's Sci-Fi cartoons."
-thumbnail: "/images/octo-radialThumb.png"
+description: "A 2.5D Metroidvania Couch Co-op game based on 80's Sci-Fi cartoons."
+thumbnail: "/images/thumbnails/octo-radialThumb.png"
 tags: ["Unity", "Gameplay", "Shaders"]
 highlight: true
 order: 1
 
-year: 2023
+year: "2023–2024"
 duration: "16 weeks"
 engine: "Unity"
 language: "C#"
 teamSize: "20+ developers / artists"
 role: "Gameplay Programmer / Technical Artist"
+
+heroLayout: "stacked"
+about: "A 2D local co-op Metroidvania inspired by 1980s cartoons,
+developed at NeoN Origins. I contributed to gameplay and rendering features,
+from adapting enemy logic for ground navigation to developing a ShaderGraph-driven radial stamina indicator."
+
+learned:
+  - "I learned to understand existing systems before extending them."
+  - "Enemy states taught me how gameplay logic connects to animation."
+  - "ShaderGraph showed me how pixel math can drive gameplay visuals."
+
+links:
+  - unavailable: true
+
+heroStatus: "completed"
+heroNavigation:
+   left: octodrone
+   right: radial-stamina
+   up: zone
+   down: urp
+#heroBranding:
+#   - image: "/images/urp/4k_nglogo.png"      # PLACEHOLDER
+#     alt: "Example institution"
+#     label: "NeoN Origins"
+#     type: "school"
 ---
+
+import Split from "../../components/Split.astro";
 
 ## Collaboration
 
-Both features were developed collaboratively through pair programming.
-
-Working inside an existing codebase meant that a significant part of the development process involved understanding systems that had already been established by the team.
-For Octodrone, this meant learning how the existing ForceSystem and enemy architecture interacted before extending it for ground-based behavior.
-For Radial Stamina, it meant stepping outside my usual code-focused workflow and learning how gameplay data could drive a visual system through ShaderGraph.
+<Split ratio="1:1" align="start">
+    <div>
+        Both features were developed collaboratively through `pair programming.`
+        Working inside an `existing codebase` meant that a significant part of the development process involved understanding systems that had already been established by the team.
+    </div>
+    <div>
+        For `Octodrone,` this meant learning how the `existing` ForceSystem and `enemy architecture` interacted before extending it for ground-based behavior.
+        For `Radial Stamina,` it meant stepping outside my usual code-focused workflow and learning how gameplay data could drive a visual system through `ShaderGraph.`
+    </div>
+</Split>
 
 ## Takeaway
 
-Operation Starfall was a pivotal project in my game development journey and the oldest in my portfolio.
-It marked my turning point, where I've picked up foundational skills that I still apply daily as a developer.
-To name a few examples: SOLID principles such as writing maintainable code and why we strive to do so.
-Documenting your work, refactoring, SCRUM, User Testing, Shaders & Rendering.
-
-A big thank you to Alex Kentie and Berend Weij,
-whose guidance was very enlightening throughout- and beyond this project.
-Their mentorship has opened up my eyes to new areas of game development I hold dearly and am still actively exploring!
-
-## Resources
-
-- [Neon Origins](https://neonorigins.com)
+<Split ratio="1:1" align="start">
+    <div>
+        Operation Starfall was a `pivotal` project in my game development journey and the oldest in my portfolio.
+        It marked my turning point, where I've picked up `foundational skills` that I still apply daily as a developer.
+        To name a few examples: `SOLID` principles such as writing maintainable code and why we strive to do so.
+        Documenting your work, refactoring, `Scrum, User Testing, Shaders & Rendering.`
+    </div>
+    <div>
+        A big thank you to `Alex Kentie` and `Berend Weij,`
+        whose guidance was very enlightening throughout- and beyond this project.
+        Their mentorship has opened up my eyes to new areas of game development I hold dearly and am `still actively exploring!`
+    </div>
+</Split>

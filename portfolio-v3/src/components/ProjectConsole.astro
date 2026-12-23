@@ -1,0 +1,949 @@
+---
+/**
+ * The Project Console: the hero at the top of every project and feature page (rendered by PageHero.astro).
+ * A cut-corner housing with a 16:9 display in the middle, the D-pad and media selector on the left,
+ * and engine / status / branding / playback on the right.
+ *
+ * This file has three parts:
+ *   frontmatter  decides what to show (video kind, poster, D-pad links, branding) from the page's front matter.
+ *   style block  layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
+ *                files in src/styles/console/ and follow the site theme (see theme.css there).
+ *   script block the <project-console> element: media switching, playback, the drag knob. See the class comment.
+ *   <script>     the <project-console> element - media switching, playback, the drag knob. See the class comment.
+ *
+ * Media rules:
+ *   Still + video -> video first. The still stays selectable.
+ *   Still only    -> just the still, no selector, no playback controls.
+ *   MP4           -> muted autoplay attempt, with Play/Pause and Sound in the right panel. Loops unless loop={false}.
+ *   YouTube       -> the click-to-load embed (YouTubeEmbed.astro). YouTube keeps its own controls.
+ *
+ * Media integrity: the display is always 16:9 and the media is always `contain`. Scanlines, gradients and glow
+ * live on the backplate BEHIND the media. Nothing is ever drawn over it: no filter, overlay, blur, grain or radius.
+ *
+ * Numbers you may want to tweak (all on `project-console` at the top of the style block):
+ *   --chamfer        size of the cut corners. 22px = cut. 0px = square corners. 40px = a deeper cut.
+ *   --side           width of the left and right panels. Fluid between 180px and 264px.
+ *                    A fixed width: --side: 240px. A wider display: lower the 18.3vw, e.g. 16vw.
+ *   --gap            space between the three columns.
+ *   --pad            space between the shell edge and its content.
+ *   --dpad-offset-y  how far the D-pad sits below the top of the left panel (three-column layout only).
+ * The D-pad's button shape (size, gap, rim) is in src/lib/dpad.ts.
+ */
+import Img from "./Img.astro";
+import YouTubeEmbed from "./YouTubeEmbed.astro";
+import { resolveVideo, singleImageUrl } from "../lib/media";
+import { resolveEngines, type EngineMark } from "../lib/engineLogos";
+import type { Direction, ResolvedNav } from "../lib/heroNav";
+import { buildPads, type PadView } from "../lib/dpad";
+import BrandIcon from "./BrandIcon.astro";
+import "../styles/console/finish.css";
+import "../styles/console/dpad.css";
+import "../styles/console/dpad-motif.css";
+import "../styles/console/theme.css";
+import "../styles/console/dots.css";
+
+type Status = "ongoing" | "on-hold" | "completed";
+
+interface Branding {
+    image: string;
+    alt: string;
+    label?: string;
+    type?: "project" | "company" | "studio" | "school" | "other";
+}
+
+interface Props {
+    /** The still image (the page's `thumbnail`). */
+    thumbnail: string;
+    alt: string;
+    /** Finished-gameplay video: a YouTube link or an .mp4 path. Empty = still only. */
+    video?: string;
+    /** YouTube only: start position in seconds when the visitor presses play. MP4 ignores it. */
+    videoStart?: number;
+    loop?: boolean;
+    /** Free text from the front matter, e.g. "Unity". A comma means several engines. */
+    engine?: string;
+    /** Unset stays unset. Nothing is ever inferred. */
+    status?: Status;
+    /** Up to two supplied marks. Nothing is generated. */
+    branding?: Branding[];
+    /** From resolveHeroNav(). Each direction is a destination or null (drawn inactive). */
+    navigation?: ResolvedNav;
+    class?: string;
+}
+
+const { thumbnail, alt, video = "", videoStart, loop = true, engine, status, branding = [], navigation, class: className = "" } = Astro.props;
+
+// The 11-character video id from any common YouTube link (watch?v=, youtu.be/, embed/).
+const youtubeId: string | null =
+    video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1] ?? null;
+const clip = !youtubeId && /\.(mp4|gif)$/i.test(video) ? await resolveVideo(video) : null;
+const kind: "youtube" | "mp4" | "none" = youtubeId ? "youtube" : clip ? "mp4" : "none";
+// Poster: the page's still (what the Still panel shows), so nothing changes when the video takes over.
+// As a ~1280px WebP: a poster can't use a srcset, and the original is often a multi-MB PNG. It is the
+// first thing painted in the hero (the LCP image), so its size matters most on mobile.
+const poster: string = singleImageUrl(thumbnail);
+const hasVideo: boolean = kind !== "none";
+
+// An unusable heroVideo would otherwise silently fall back to the still, which is easy to miss.
+if (video !== "" && kind === "none") {
+    console.warn(
+        `[ProjectConsole] heroVideo "${video}" is not usable and the still is shown instead. ` +
+        `It must be a YouTube link, or a path starting with "/" to an .mp4 (or a .gif that has a ".web.mp4" next to it).`,
+    );
+}
+
+const engines: EngineMark[] = resolveEngines(engine);
+const marks: Branding[] = branding.slice(0, 2);
+// The first mark (a school, client or studio) sits in the top-left corner, like the logo on a PSP.
+// The engine already fills the top with the right panel, so a second mark goes under the status there.
+const cornerMark: Branding | undefined = marks[0];
+const sideMarks: Branding[] = marks.slice(1);
+
+// The console's look (src/styles/console/theme.css). Dev compare pages pass their own experiment classes,
+// which always include "finish"; they then get none of these, so the comparisons keep rendering as before.
+const DEFAULT_SKIN: string = "finish finish-auto dpad-ds dpad-motif-auto";
+const skin: string = /\bfinish\b/.test(className) ? "" : DEFAULT_SKIN;
+
+// The four D-pad buttons. An unset direction is drawn inactive.
+const nav: ResolvedNav = navigation ?? { left: null, right: null, up: null, down: null };
+const pads: PadView[] = buildPads(nav);
+const ARROW: Record<Direction, string> = { up: "↑", right: "→", down: "↓", left: "←" };
+
+const STATUS_LABEL: Record<Status, string> = {
+    ongoing: "Ongoing",
+    "on-hold": "On hold",
+    completed: "Completed",
+};
+---
+
+<project-console class={`${skin} console-dots ${className}`.trim()} data-active={hasVideo ? "video" : "still"} data-kind={kind}>
+    <div class="shell">
+        <div class="inner">
+
+            <!-- LEFT: optional second brand mark, the D-pad, then playback (MP4 only) at the bottom. -->
+            <div class="left">
+                <div class={cornerMark ? "corner-brand" : "corner-brand corner-brand--empty"} title={cornerMark?.label}>
+                    {cornerMark && <Img src={cornerMark.image} alt={cornerMark.alt} sizes="160px" />}
+                </div>
+
+                <nav class="dpad" aria-label="Project navigation">
+                    {/* Optional caption above the pad: uncomment to show it. The nav already has its own accessible name. */}
+                    {/* <p class="dpad__title" aria-hidden="true">Curated project index</p> */}
+
+                    <div class="dpad__pad">
+                        <div class="dpad__well" aria-hidden="true"></div>
+                        {pads.map((pad: PadView) => {
+                            const Tag = pad.target ? "a" : "span";
+                            return (
+                                    <Tag
+                                            class={pad.target ? "pad" : "pad pad--off"}
+                                            href={pad.target?.href}
+                                            data-dir={pad.dir}
+                                            aria-label={pad.target ? `Go to ${pad.target.label} (${pad.dir})` : undefined}
+                                            aria-hidden={pad.target ? undefined : "true"}
+                                            style={`--turn: ${pad.turn}deg; clip-path: ${pad.rim};`}
+                                    >
+                                        <span class="pad__face" style={`clip-path: ${pad.face};`}></span>
+                                        <span class="pad__arrow" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="22" height="22">
+                                            <path d="M12 19V6M6 11.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </span>
+                                    </Tag>
+                            );
+                        })}
+                    </div>
+
+                    <!-- One fixed slot, so showing a label never moves anything. Hidden from screen readers
+                         because each link already carries its own aria-label. -->
+                    <div class="dpad__labels" aria-hidden="true">
+                        {pads.map((pad: PadView) =>
+                            pad.target && <p class="dpad__label" data-for={pad.dir}>{ARROW[pad.dir]} {pad.target.label}</p>
+                        )}
+                    </div>
+                </nav>
+
+                {kind === "mp4" && (
+                        <div class="transport" data-controls>
+                            <button type="button" class="tbtn tbtn--primary" data-action="play" data-bar-play aria-label="Play">
+                                <svg class="icon icon--play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+                                <svg class="icon icon--pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
+                            </button>
+                            <button type="button" class="tbtn" data-action="sound" aria-label="Sound" aria-pressed="false">
+                                <svg class="icon icon--sound-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                                <svg class="icon icon--sound-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                                    <path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                )}
+            </div>
+
+            <!-- CENTRE: the display. Fixed 16:9, media is contained, backplate shows in the unused space. -->
+            <div class="display">
+                <div class="screen">
+                    {kind === "mp4" && clip && (
+                            <div class="panel" data-panel="video">
+                                <video
+                                        data-video
+                                        src={clip.src}
+                                        poster={poster}
+                                        width={clip.width}
+                                        height={clip.height}
+                                        muted
+                                        playsinline
+                                        preload="metadata"
+                                        loop={loop || clip.fromGif}
+                                        aria-label={`${alt} gameplay video`}
+                                        data-skeleton
+                                ></video>
+                            </div>
+                    )}
+
+                    {kind === "youtube" && youtubeId && (
+                            <div class="panel" data-panel="video">
+                                <YouTubeEmbed id={youtubeId} title={`${alt} gameplay video`} start={videoStart} priority />
+                            </div>
+                    )}
+
+                    <div class="panel" data-panel="still" hidden={hasVideo}>
+                        <Img src={thumbnail} alt={alt} loading="eager" sizes="(min-width: 1440px) 880px, 100vw" />
+                    </div>
+                </div>
+
+                {hasVideo && (
+                    <!-- Hull indicator dots. Positioned by src/styles/console/dots.css, outside the display's flow. -->
+                        <div class="choices" role="radiogroup" aria-label="Hero media">
+                            <button type="button" role="radio" data-select="still" aria-checked="false" tabindex="-1" class="choice">Still</button>
+                            <button type="button" role="radio" data-select="video" aria-checked="true" tabindex="0" class="choice">Gameplay</button>
+                        </div>
+                )}
+
+                {!hasVideo && (
+                    <!-- Still only: one lit dot, no switching. Decorative, so hidden from screen readers. -->
+                        <div class="choices choices--single" aria-hidden="true">
+                            <span class="choice" aria-checked="true"></span>
+                        </div>
+                )}
+            </div>
+
+            <!-- RIGHT: engine, status, branding, then playback at the bottom. Empty parts are not rendered. -->
+            <div class="right">
+                {engines.length > 0 && (
+                        <ul class="engines" aria-label="Engine">
+                            {engines.map((mark: EngineMark) => (
+                                    <li class="engine">
+                                        {mark.logo && (
+                                            mark.mono
+                                                ? <BrandIcon src={mark.logo} mono size={36} />
+                                                : <img class="engine__logo" src={mark.logo} alt="" />
+                                        )}
+                                        <!-- If your logo file already contains the word, delete this span. -->
+                                        <span class="engine__name">{mark.name}</span>
+                                    </li>
+                            ))}
+                        </ul>
+                )}
+
+                {status && (
+                        <div class="status" data-status={status}>
+                            <p class="status__label">Project status</p>
+                            <p class="status__value"><span class="status__dot" aria-hidden="true"></span>{STATUS_LABEL[status]}</p>
+                        </div>
+                )}
+
+                {sideMarks.length > 0 && (
+                        <ul class="brands" aria-label="Associated marks">
+                            {sideMarks.map((mark: Branding) => (
+                                    <li class="brand" title={mark.label}>
+                                        <Img src={mark.image} alt={mark.alt} sizes="160px" />
+                                    </li>
+                            ))}
+                        </ul>
+                )}
+
+                {hasVideo && (
+                        <div class="selector">
+                            <!-- The knob is a pointer-only extra. The two dots under the display are the accessible control. -->
+                            <div class="stick" aria-hidden="true" data-stick>
+                                <span class="stick__knob"></span>
+                            </div>
+                            <p class="selector__caption" aria-hidden="true">← Media →</p>
+                        </div>
+                )}
+
+            </div>
+
+        </div>
+    </div>
+</project-console>
+
+<style>
+    project-console {
+        display: block;
+        --chamfer: 22px;
+        --chamfer-inner: calc(var(--chamfer) - 0.59px); /* keeps the 1px outline even along the diagonal cut */
+        --side: clamp(180px, 18.3vw, 264px);
+        --gap: 12px;
+        --pad: 16px;
+        /* D-pad drop: extra space above the D-pad in the three-column layout. It moves the whole pad,
+           so the buttons' hit areas move with it. 0 = flush with the top. 0.75rem = slightly lower. 2rem = clearly lower. */
+        --dpad-offset-y: 0.75rem;
+        --status-ongoing: #4ade80;
+        --status-on-hold: #fbbf24;
+        --status-completed: var(--color-chrome);
+    }
+
+    /* ---- Shell: two nested cut-corner shapes make a 1px outline that follows the diagonals ---- */
+    .shell {
+        padding: 1px;
+        background: var(--color-border-strong);
+        clip-path: polygon(
+                var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer),
+                100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%,
+                var(--chamfer) 100%, 0 calc(100% - var(--chamfer)), 0 var(--chamfer)
+        );
+    }
+
+    .inner {
+        position: relative;
+        display: grid;
+        gap: var(--gap);
+        padding: calc(var(--pad) + 8px) var(--pad) calc(var(--pad) + 14px);
+        background:
+                radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%),
+                var(--color-surface);
+        clip-path: polygon(
+                var(--chamfer-inner) 0, calc(100% - var(--chamfer-inner)) 0, 100% var(--chamfer-inner),
+                100% calc(100% - var(--chamfer-inner)), calc(100% - var(--chamfer-inner)) 100%,
+                var(--chamfer-inner) 100%, 0 calc(100% - var(--chamfer-inner)), 0 var(--chamfer-inner)
+        );
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "display" "left" "right";
+    }
+
+    /* A thin inset line near the bottom edge. */
+    .inner::after {
+        content: "";
+        position: absolute;
+        left: var(--chamfer);
+        right: var(--chamfer);
+        bottom: 9px;
+        height: 1px;
+        background: var(--color-border);
+        pointer-events: none;
+    }
+
+    .left { grid-area: left; }
+    .display { grid-area: display; }
+    .right { grid-area: right; }
+    .left, .display, .right { position: relative; min-width: 0; }
+
+    /* Upper accent lines. One per column, so they mirror each other across the shell. */
+    .display::before,
+    .left::before,
+    .right::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -10px;
+        height: 2px;
+        background: color-mix(in srgb, var(--color-primary) 85%, transparent);
+        box-shadow: 0 0 10px var(--glow);
+        pointer-events: none;
+    }
+    .left::before, .right::before { display: none; } /* only from lg up, see below */
+
+    /* ---- Layout: stacked on phones, display + two panels on tablets, three columns from lg ---- */
+    @media (min-width: 640px) {
+        .inner {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-areas: "display display" "left right";
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .inner {
+            grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr) minmax(0, var(--side));
+            grid-template-areas: "left display right";
+        }
+        .left::before, .right::before { display: block; }
+
+        /* Vertical decorative stripe beside the display. */
+        .display::after {
+            content: "";
+            position: absolute;
+            left: calc(var(--gap) / -2 - 1px);
+            top: 12%;
+            bottom: 12%;
+            width: 2px;
+            background: color-mix(in srgb, var(--color-primary) 85%, transparent);
+            box-shadow: 0 0 8px var(--glow);
+            pointer-events: none;
+        }
+
+        .right { padding-left: var(--gap); border-left: 1px solid var(--color-border); }
+
+        .dpad { margin-top: var(--dpad-offset-y); }
+    }
+
+    /* ---- Display ---- */
+    .display {
+        padding: 6px;
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-background);
+    }
+
+    /* The backplate: scanlines + blue/violet wash. Painted as backgrounds, so it is always BEHIND the media. */
+    .screen {
+        display: grid;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background:
+                repeating-linear-gradient(0deg, rgb(143 168 224 / 0.05) 0 1px, transparent 1px 3px),
+                radial-gradient(80% 60% at 50% 100%, color-mix(in srgb, var(--color-violet) 16%, transparent), transparent 70%),
+                linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 55%),
+                var(--color-background);
+        box-shadow:
+                inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
+                inset 0 0 24px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    }
+
+    /* Panels share one grid cell, so switching between them never changes the stage size. */
+    .panel { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .panel video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* Img.astro renders <picture><img>. The media fills the 16:9 stage and is contained, never cropped. */
+    .screen :global(picture) { display: contents; }
+    .panel :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* YouTubeEmbed (unchanged) brings its own figure margin, border and 16:9 box. The stage already frames it. */
+    .screen :global(figure) { margin: 0; width: 100%; height: 100%; }
+
+    /* The YouTube box fills the stage from its corners, so it can't shrink to its own content.
+       inset: 0 = all four sides touch the stage. aspect-ratio: auto = the stage's 16:9 decides the shape. */
+    .screen :global([data-yt]) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+
+    /* ---- Left: media selector ---- */
+    .left { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+    /* ---- D-pad ----
+   These are the base styles. The buttons actually shown (dark in the dark theme, white in the light theme) are
+   drawn by src/styles/console/dpad.css and theme.css on top of them. */
+    .dpad { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+
+    .dpad__title {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    /* Pad size: 11rem = 176px. Larger: 12rem. Smaller: 9.5rem. */
+    .dpad__pad { position: relative; width: min(100%, 11rem); aspect-ratio: 1; }
+
+    .dpad__well {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 50% 38%, #0e1222, #05070d 80%);
+        box-shadow: inset 0 4px 12px rgb(0 0 0 / 0.75), 0 0 0 1px var(--color-border-strong);
+    }
+
+    /* The wedge itself is the rim: a clipped box whose colour is the rim colour. */
+    .pad {
+        position: absolute;
+        inset: 0;
+        display: block;
+        background: rgb(190 205 240 / 0.16);
+        color: #e6eaf4;
+        text-decoration: none;
+        outline: none; /* the rim replaces the outline, which the wedge shape would clip anyway */
+        transition: background-color 0.15s ease;
+    }
+
+    /* The face: the same wedge, smaller. The gloss band always starts at the button's outer edge. */
+    .pad__face {
+        position: absolute;
+        inset: 0;
+        background:
+                linear-gradient(calc(180deg + var(--turn)), rgb(255 255 255 / 0.17) 0%, rgb(255 255 255 / 0.05) 34%, transparent 35%),
+                linear-gradient(calc(180deg + var(--turn)), #252d49 0%, #171c31 55%, #0d101e 100%);
+        transition: filter 0.15s ease;
+    }
+
+    .pad__arrow { position: absolute; inset: 0; transform: rotate(var(--turn)); pointer-events: none; }
+    .pad__arrow svg { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); }
+
+    a.pad:hover, a.pad:focus-visible { background: var(--color-accent); }
+    a.pad:hover .pad__face, a.pad:focus-visible .pad__face { filter: brightness(1.35); }
+    a.pad:active .pad__face { filter: brightness(0.85); }
+
+    /* Inactive direction: same shape, flat, dim, no hover, not focusable. */
+    .pad--off { background: rgb(190 205 240 / 0.07); pointer-events: none; }
+    .pad--off .pad__face { background: linear-gradient(180deg, #121730, #0a0d18); }
+    .pad--off .pad__arrow { opacity: 0.22; }
+
+    /* Destination label: a fixed one-line slot under the pad, shown on hover and keyboard focus. */
+    .dpad__labels { position: relative; width: 100%; height: 1.25rem; }
+    .dpad__label {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        text-align: center;
+        line-height: 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        pointer-events: none;
+    }
+    .dpad:has(.pad[data-dir="up"]:is(:hover, :focus-visible)) .dpad__label[data-for="up"],
+    .dpad:has(.pad[data-dir="right"]:is(:hover, :focus-visible)) .dpad__label[data-for="right"],
+    .dpad:has(.pad[data-dir="down"]:is(:hover, :focus-visible)) .dpad__label[data-for="down"],
+    .dpad:has(.pad[data-dir="left"]:is(:hover, :focus-visible)) .dpad__label[data-for="left"] { opacity: 1; }
+
+    .selector {
+        margin-top: auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        ///* With the MP4 transport buttons present, they take the free space and the stick sits just below them. */
+        //.transport + .selector { margin-top: 1rem; }
+    }
+
+    .stick {
+        --stick-x: 0px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 9999px;
+        cursor: grab;
+        touch-action: none;
+        background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-surface-alt) 70%, transparent), var(--color-background) 75%);
+        box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55), 0 0 0 1px var(--color-border-strong);
+    }
+    /* The knob rests to the side of the selected option. The script overrides --stick-x while dragging. */
+    project-console[data-active="video"] .stick { --stick-x: 0.8rem; }
+    project-console[data-active="still"] .stick { --stick-x: -0.8rem; }
+
+    .stick__knob {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        transform: translateX(var(--stick-x));
+        transition: transform 0.15s ease;
+        background:
+                radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.2px) 0 0 / 6px 6px,
+                radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.2), transparent 55%),
+                linear-gradient(180deg, var(--color-surface-alt), var(--color-surface));
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border-strong);
+    }
+
+    /* While dragging, the knob follows the pointer directly instead of easing. */
+    .stick--drag { cursor: grabbing; }
+    .stick--drag .stick__knob { transition: none; }
+
+    .selector__caption {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem; /* label size: 0.8125rem = 13px. 0.75rem = 12px. 1rem = 16px. */
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-text);
+    }
+
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; }
+
+    .choice {
+        min-height: 2.75rem;
+        padding: 0 0.5rem;
+        border: 1px solid var(--color-border-strong);
+        background: transparent;
+        color: var(--color-muted);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .choice:hover { color: var(--color-text); }
+    .choice[aria-checked="true"] {
+        background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface));
+        border-color: var(--color-accent);
+        color: var(--color-on-primary);
+    }
+
+    /* ---- Right: engine, status, branding, transport ---- */
+    .right { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .engines, .brands { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+    .engine { display: flex; align-items: center; gap: 0.75rem; }
+    .engine__logo { display: block; height: 2.25rem; width: auto; max-width: 5rem; object-fit: contain; }
+    .engine__name { font-size: 1.125rem; font-weight: 500; color: var(--color-text); }
+
+    .status { --status-color: var(--status-completed); }
+    .status[data-status="ongoing"] { --status-color: var(--status-ongoing); }
+    .status[data-status="on-hold"] { --status-color: var(--status-on-hold); }
+    .status__label {
+        margin: 0 0 0.375rem;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+    .status__value {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text);
+    }
+    .status__dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background: var(--status-color);
+        box-shadow: 0 0 8px var(--status-color);
+    }
+
+    /* Logos keep their own proportions: fixed height, automatic width. */
+    .brand :global(picture), .corner-brand :global(picture) { display: contents; }
+    .brand :global(img) { display: block; height: 2.5rem; width: auto; max-width: 100%; object-fit: contain; }
+
+    /* The second mark, top-left. Left-aligned in a panel that otherwise centres its content. */
+    .corner-brand { align-self: flex-start; }
+
+    /* No mark: keeps the D-pad at the same height on every project.
+       min-height 2rem matches the logo height (.corner-brand img). */
+    .corner-brand--empty { display: block; min-height: 2rem; }
+
+    /* On phones and tablets there is nothing to line up, so the empty slot is hidden. */
+    @media (max-width: 1023px) {
+        .corner-brand--empty { display: none; }
+    }
+
+    .corner-brand :global(img) { display: block; height: 2rem; width: auto; max-width: 8rem; object-fit: contain; }
+    /* The logo is black. In the dark theme, flip it to white. */
+    :global(:root[data-theme="dark"]) .corner-brand :global(img) { filter: invert(1); }
+
+    .transport { margin-top: auto; display: flex; gap: 0.5rem; }
+    .tbtn {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--color-border-strong);
+        background: color-mix(in srgb, var(--color-surface-alt) 80%, transparent);
+        color: var(--color-text);
+        cursor: pointer;
+        transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .tbtn:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); }
+    .tbtn:disabled { opacity: 0.4; cursor: default; }
+    .tbtn--primary {
+        background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface));
+        border-color: var(--color-accent);
+        color: var(--color-on-primary);
+    }
+    .tbtn[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+    /* Waiting for data: the icon breathes. Only after half a second, so a normal start never shows it. */
+    .tbtn[data-buffering] .icon { animation: buffering 1.1s ease-in-out 0.5s infinite alternate; }
+    @keyframes buffering { to { opacity: 0.3; } }
+
+    /* Icons: which one shows is driven by state. The script sets data-playing on the Play/Pause button. */
+    .tbtn .icon--pause { display: none; }
+    .tbtn[data-playing="true"] .icon--play { display: none; }
+    .tbtn[data-playing="true"] .icon--pause { display: block; }
+    .tbtn .icon--sound-on { display: none; }
+    .tbtn[aria-pressed="true"] .icon--sound-on { display: block; }
+    .tbtn[aria-pressed="true"] .icon--sound-off { display: none; }
+
+    /* Hover and drag cue: the knob lights up, so it reads as a control. */
+    .stick:hover .stick__knob,
+    .stick--drag .stick__knob {
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-accent), 0 0 10px var(--glow);
+    }
+
+    /* ---- Phones (under 640px): controller layout ----
+   Top: engine + status. Middle: the display. Bottom: D-pad left, media stick right.
+   .left and .right stop being boxes (display: contents), so their children can be placed
+   on one shared grid. The markup doesn't change. */
+    @media (max-width: 639px) {
+        .left, .right { display: contents; }
+
+        .inner {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-areas:
+            "engines   status"
+            "display   display"
+            "dpad      selector"
+            "transport transport";
+            align-items: center;
+        }
+
+        /* Phones: branding marks are hidden. The engine and the display get the space. */
+        .corner-brand, .brands { display: none; }
+        .engines      { grid-area: engines; }
+        .status       { grid-area: status; justify-self: end; }
+        .display      { grid-area: display; }
+        .dpad         { grid-area: dpad; }
+        .selector     { grid-area: selector; margin-top: 0; }
+        .transport    { grid-area: transport; justify-self: center; margin-top: 0; }
+    }
+</style>
+
+<script>
+    type Media = "still" | "video";
+
+    const isMedia = (value: string | undefined): value is Media => value === "still" || value === "video";
+    const prefersReducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Must match the 0.8rem --stick-x offsets in the style block. Used to limit how far the knob follows a drag.
+    const STICK_TRAVEL_REM: number = 0.8;
+
+    // Dead zone around the stick's centre, in px.
+    // Pushing the knob further than this switches the media at once (the waggle).
+    // Releasing without ever passing it is a tap, which toggles.
+    // 6 = reacts to a small nudge. 10 = needs a firmer push.
+    // Keep it under 12, because the knob stops at about 12.8px.
+    const STICK_TAP_PX: number = 6;
+
+    /**
+     * <project-console>: the interactive part of the console. Responsible for
+     *   - switching between the Still and Gameplay panels (buttons, arrow keys, or the drag knob),
+     *   - MP4 playback: the muted autoplay attempt, Play/Pause, Sound, and reduced-motion handling,
+     *   - resetting a YouTube embed when the visitor switches to the still.
+     * D-pad links are plain <a> elements and need no script.
+     *
+     * Lifecycle: the browser calls connectedCallback whenever a console is put on the page. With page
+     * transitions every navigation brings a brand-new element, so each page gets a fresh instance and the old
+     * one is simply thrown away with its listeners (all of them are on the element itself, never on document).
+     *
+     * State: the DOM is the state. `data-active` = selected media, `video.paused` / `video.muted` = playback,
+     * the `stick--drag` class = a drag in progress. Nothing is mirrored in JS variables.
+     */
+    class ProjectConsole extends HTMLElement {
+        private video: HTMLVideoElement | null = null;
+        private playButton: HTMLElement | null = null;
+        private soundButton: HTMLElement | null = null;
+        private stick: HTMLElement | null = null;
+        private options: HTMLButtonElement[] = [];
+        // The original YouTube facade button. YouTubeEmbed swaps it for an iframe on click and keeps its click
+        // listener on `document`, so putting this exact node back resets the embed (and stops its audio).
+        private ytButton: HTMLElement | null = null;
+        private stickCenter: number = 0; // drag only
+        private stickDragged: boolean = false; // drag only: true once the knob has left the dead zone
+
+        connectedCallback(): void {
+            this.video = this.querySelector<HTMLVideoElement>("video[data-video]");
+            this.playButton = this.querySelector<HTMLElement>("[data-bar-play]");
+            this.soundButton = this.querySelector<HTMLElement>("[data-action='sound']");
+            this.stick = this.querySelector<HTMLElement>("[data-stick]");
+            this.ytButton = this.querySelector<HTMLElement>("[data-yt-play]");
+            this.options = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-select]"));
+
+            // Still-only pages have no selector and no video: nothing to wire up.
+            if (this.options.length === 0 && !this.video) return;
+
+            // Two listeners on the root cover every button (event delegation).
+            this.addEventListener("click", this.onClick);
+            this.addEventListener("keydown", this.onKeydown);
+
+            if (this.stick) {
+                this.stick.addEventListener("pointerdown", this.onStickDown);
+                this.stick.addEventListener("pointermove", this.onStickMove);
+                this.stick.addEventListener("pointerup", this.onStickUp);
+                this.stick.addEventListener("pointercancel", this.onStickUp);
+            }
+
+            if (this.video) {
+                // `pause` also fires when playback ends, so these two keep the Play/Pause button right for every cause.
+                this.video.addEventListener("play", this.syncPlayState);
+                this.video.addEventListener("pause", this.syncPlayState);
+                // `waiting` = playing, but out of data (a slow connection). These end it.
+                this.video.addEventListener("waiting", () => this.playButton?.setAttribute("data-buffering", ""));
+                ["playing", "pause", "error"].forEach((type: string) =>
+                    this.video?.addEventListener(type, () => this.playButton?.removeAttribute("data-buffering")));
+                this.syncPlayState();
+                this.startVideo();
+            }
+        }
+
+        // Click covers mouse, touch, and Enter/Space on the focused button.
+        private onClick = (event: Event): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof Element)) return;
+
+            const choice: string | undefined = target.closest<HTMLElement>("[data-select]")?.dataset.select;
+            if (isMedia(choice)) {
+                this.select(choice);
+                return;
+            }
+
+            const action: string | undefined = target.closest<HTMLElement>("[data-action]")?.dataset.action;
+            if (action === "play") this.togglePlay();
+            if (action === "sound") this.toggleSound();
+        };
+
+        // Directional snap between the two options. Arrows clamp at the ends instead of wrapping.
+        // Order matches the screen: Still on the left, Gameplay on the right.
+        private onKeydown = (event: KeyboardEvent): void => {
+            const target: EventTarget | null = event.target;
+            if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "radio") return;
+
+            const order: Media[] = ["still", "video"];
+            const current: number = order.indexOf(this.dataset.active === "still" ? "still" : "video");
+            let next: number = current;
+
+            if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, current - 1);
+            else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(order.length - 1, current + 1);
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = order.length - 1;
+            else return;
+
+            event.preventDefault();
+            this.select(order[next]);
+            this.options[next]?.focus();
+        };
+
+        // Knob: follow the pointer left and right while held, then snap to the nearer side on release.
+        // A tap near the centre toggles. No physics.
+        private onStickDown = (event: PointerEvent): void => {
+            if (!this.stick) return;
+            const rect: DOMRect = this.stick.getBoundingClientRect();
+            this.stickCenter = rect.left + rect.width / 2;
+            this.stickDragged = false;
+            this.stick.setPointerCapture(event.pointerId);
+            this.stick.classList.add("stick--drag");
+            this.moveKnob(event.clientX);
+        };
+
+        private onStickMove = (event: PointerEvent): void => {
+            if (!this.stick?.classList.contains("stick--drag")) return;
+            this.moveKnob(event.clientX);
+
+            // Waggle: pushing past the dead zone on either side switches the media right away.
+            // select() does nothing when that side is already active, so staying on one side is harmless.
+            const dx: number = event.clientX - this.stickCenter;
+            if (Math.abs(dx) >= STICK_TAP_PX) {
+                this.stickDragged = true;
+                this.select(dx < 0 ? "still" : "video");
+            }
+        };
+
+        private onStickUp = (event: PointerEvent): void => {
+            if (!this.stick?.classList.contains("stick--drag")) return;
+            this.stick.classList.remove("stick--drag");
+            // Hand the knob back to the CSS rule driven by data-active.
+            this.stick.style.removeProperty("--stick-x");
+            if (event.type === "pointercancel") return;
+
+            // Never left the dead zone: it was a tap, so toggle.
+            // Otherwise the move handler has already switched.
+            if (!this.stickDragged) this.select(this.dataset.active === "video" ? "still" : "video");
+        };
+
+        private moveKnob(clientX: number): void {
+            if (!this.stick) return;
+            const rootPx: number = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const travel: number = rootPx * STICK_TRAVEL_REM;
+            const offset: number = Math.max(-travel, Math.min(travel, clientX - this.stickCenter));
+            this.stick.style.setProperty("--stick-x", `${offset}px`);
+        }
+
+        private select(next: Media): void {
+            if (this.dataset.active === next) return;
+            this.dataset.active = next;
+
+            this.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel: HTMLElement): void => {
+                panel.hidden = panel.dataset.panel !== next;
+            });
+            this.options.forEach((option: HTMLButtonElement): void => {
+                const on: boolean = option.dataset.select === next;
+                option.setAttribute("aria-checked", String(on));
+                option.tabIndex = on ? 0 : -1;
+            });
+            this.querySelectorAll<HTMLButtonElement>("[data-controls] button").forEach((button: HTMLButtonElement): void => {
+                button.disabled = next === "still";
+            });
+
+            if (next === "still") {
+                // Leaving a YouTube embed: put the click-to-load facade back, which removes the iframe.
+                const frame: HTMLIFrameElement | null = this.querySelector<HTMLIFrameElement>("[data-yt] iframe");
+                if (frame && this.ytButton) frame.replaceWith(this.ytButton);
+                this.video?.pause();
+            } else {
+                this.startVideo();
+            }
+        }
+
+        private startVideo(): void {
+            if (!this.video) return;
+            // Reduced motion: keep the poster and let the visitor press Play.
+            if (prefersReducedMotion()) {
+                this.syncPlayState();
+                return;
+            }
+            void this.play();
+        }
+
+        private async play(): Promise<void> {
+            if (!this.video) return;
+            // A video that arrived with a page transition failed to load in the parsed page (see Layout.astro).
+            // This runs while the console connects, before the layout's after-swap retry, so retry here first.
+            if (this.video.error) this.video.load();
+            try {
+                await this.video.play();
+            } catch {
+                // Autoplay blocked or interrupted: the video stays paused on its poster and Play works.
+                this.syncPlayState();
+            }
+        }
+
+        private togglePlay(): void {
+            if (!this.video) return;
+            if (this.video.paused) void this.play();
+            else this.video.pause();
+        }
+
+        private toggleSound(): void {
+            if (!this.video) return;
+            // Unmuting happens inside the click, so browsers allow it.
+            this.video.muted = !this.video.muted;
+            this.soundButton?.setAttribute("aria-pressed", String(!this.video.muted));
+        }
+
+        private syncPlayState = (): void => {
+            if (!this.video || !this.playButton) return;
+            const playing: boolean = !this.video.paused;
+            this.playButton.dataset.playing = String(playing); // the CSS swaps the Play / Pause icon on this
+            this.playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+        };
+    }
+
+    customElements.define("project-console", ProjectConsole);
+</script>

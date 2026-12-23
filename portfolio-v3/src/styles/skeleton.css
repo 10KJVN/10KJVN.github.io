@@ -1,0 +1,43 @@
+/* ============================================================================================
+   LOADING PLACEHOLDERS. Which state an element is in: src/lib/mediaState.ts.
+   The placeholder is the background of the <img> or <video> itself. It fills exactly the space the file will take
+   (width, height and aspect ratio are already reserved), so nothing can shift, and no wrapper element is needed.
+
+   Tune:
+     --skeleton-delay   how long a file may take before a placeholder appears at all. Cached files never show one.
+     --skeleton-sheen   strength of the moving light. 0% = a still tile, 6% = subtle, 12% = obvious.
+   ============================================================================================ */
+[data-skeleton] {
+  --skeleton-delay: 160ms;
+  --skeleton-sheen: 6%;
+}
+
+[data-skeleton]:not([data-media]) {
+  background-color: var(--color-surface-alt);
+  background-image: linear-gradient(
+          100deg,
+          transparent 35%,
+          color-mix(in srgb, var(--color-text) var(--skeleton-sheen), transparent) 50%,
+          transparent 65%
+  );
+  background-repeat: no-repeat;
+  background-size: 220% 100%;
+  animation:
+          skeleton-wait var(--skeleton-delay) step-end,
+          skeleton-sheen 1.8s ease-in-out var(--skeleton-delay) infinite;
+}
+
+[data-skeleton][data-fade] { animation: media-in 0.28s ease-out; }
+
+/* Couldn't be loaded: a flat tile with a small icon. Any alt text stays readable on top of it. */
+[data-skeleton][data-media="failed"] {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  background: var(--color-surface-alt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808a9c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l20 20M10.41 10.41a2 2 0 1 1-2.83-2.83M13.5 13.5L6 21M18 12l3 3M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.05-.22 1.41-.59M21 15V5a2 2 0 0 0-2-2H9'/%3E%3C/svg%3E") center / 1.75rem no-repeat;
+}
+
+@keyframes skeleton-wait { from { background-color: transparent; background-image: none; } }
+@keyframes skeleton-sheen { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes media-in { from { opacity: 0; } }

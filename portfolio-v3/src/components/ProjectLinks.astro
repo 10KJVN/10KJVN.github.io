@@ -1,27 +1,51 @@
 ---
-interface LinkItem {
-    label: string;
-    url: string;
-}
+/**
+ * A row of project links, each with an icon for what's behind it (source, docs, playable build, website, files).
+ * Reads the `links` front matter as is. The icon comes from the URL, or from `icon` when it's set: src/lib/projectLinks.ts.
+ *
+ * A link with `unavailable: true` is drawn as plain text: no href, not focusable, nothing to click. It only says that
+ * the source isn't available. A reason is shown when `note` is set, and never made up.
+ */
+import Icon from "./Icon.astro";
+import { iconFor, UNAVAILABLE_LABEL, type ProjectLink } from "../lib/projectLinks";
 
 interface Props {
-    links?: LinkItem[];
+    links?: ProjectLink[];
+    /** "default": roomy pills with a bottom margin. "compact": small pills for the project hero panel. */
+    variant?: "default" | "compact";
 }
 
-const { links = [] } = Astro.props;
+const { links = [], variant = "default" } = Astro.props;
+
+// Literal class strings so Tailwind can detect them.
+const styles = {
+    default: {
+        wrapper: "flex flex-wrap gap-3 mb-10",
+        pill: "inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full border",
+        link: "border-border-strong text-soft hover:text-text hover:bg-primary/50 transition",
+        icon: 16,
+    },
+    compact: {
+        wrapper: "flex flex-wrap gap-2 md:justify-end",
+        pill: "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs",
+        link: "border-border-strong text-text transition hover:border-hover hover:text-hover",
+        icon: 14,
+    },
+}[variant];
 ---
 
 {links.length > 0 && (
-<div class="flex flex-wrap gap-3 mb-10">
-    {links.map((link) => (
-
-        <a href={link.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm px-4 py-2 rounded-full border border-border-strong text-text/70 hover:bg-primary/50 transition"
-            >
-            {link.label} &nearr;
-        </a>
-        ))}
-</div>
-    )}
+        <div class={styles.wrapper}>
+            {links.map((link) => link.url ? (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" class={`${styles.pill} ${styles.link}`}>
+                        <Icon name={iconFor(link)} size={styles.icon} />
+                        {link.label} <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+            ) : (
+                    <span class={`${styles.pill} cursor-default border-dashed border-border-strong text-muted`}>
+                        <Icon name={iconFor(link)} size={styles.icon} />
+                        {link.label ?? UNAVAILABLE_LABEL}{link.note && ` · ${link.note}`}
+                    </span>
+            ))}
+        </div>
+)}

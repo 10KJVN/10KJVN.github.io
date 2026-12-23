@@ -1,4 +1,13 @@
 ---
+/**
+ * Tag pills that filter every `.projects-grid` on the page.
+ * A pill can stand for more than its own tag ("Shaders" also shows "Graphics"): src/data/tagRelations.ts.
+ *
+ * The choice is kept in the address (/projects?tag=Shaders), so going back from a project returns to the same
+ * filtered list, and a filtered list can be linked to.
+ */
+import { tagsMatchedBy } from "../data/tagRelations";
+
 interface Props {
     tags: string[];
 }
@@ -12,9 +21,11 @@ const button =
 <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
     <button type="button" data-tag="all" aria-pressed="true" class={button}>All</button>
     {tags.map((tag) => (
-            <button type="button" data-tag={tag} aria-pressed="false" class={button}>{tag}</button>
+            <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>
     ))}
 </div>
+
+<p id="filter-status" class="sr-only" role="status"></p>
 
 <script>
 
@@ -25,21 +36,73 @@ const button =
      * because filtering only changes the visibility of existing cards.
      */
 
-    const buttons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
-    const cards = document.querySelectorAll<HTMLElement>("#projects-grid > a");
+    const PARAM = "tag";
+    const allButtons = (): HTMLButtonElement[] => [...document.querySelectorAll<HTMLButtonElement>(".filter-btn")];
 
-    buttons.forEach((btn: HTMLButtonElement) => {
-        btn.addEventListener("click", () => {
-            const selected: string = btn.dataset.tag ?? "all";
+    const apply = (active: HTMLButtonElement, announce: boolean): void => {
+        const selected: string = active.dataset.tag ?? "all";
+        const matches: string[] = active.dataset.match?.split(",") ?? [selected];
 
-            buttons.forEach((b: HTMLButtonElement) => {
-                b.setAttribute("aria-pressed", String(b === btn));
-            });
+        // Every card in every grid on the page. A page with sections marks each one with data-filter-section,
+        // and a section whose cards are all filtered out is hidden, heading included.
+        const cards = document.querySelectorAll<HTMLElement>(".projects-grid > a");
+        const sections = document.querySelectorAll<HTMLElement>("[data-filter-section]");
 
-            cards.forEach((card: HTMLElement) => {
-                const tags: string[] = card.dataset.tags?.split(",") ?? [];
-                card.style.display = selected === "all" || tags.includes(selected) ? "" : "none";
+        allButtons().forEach((b: HTMLButtonElement) => b.setAttribute("aria-pressed", String(b === active)));
+
+        let visible: number = 0;
+
+        cards.forEach((card: HTMLElement) => {
+            const tags: string[] = card.dataset.tags?.split(",") ?? [];
+            const show: boolean = selected === "all" || matches.some((tag: string) => tags.includes(tag));
+            card.style.display = show ? "" : "none";
+            if (show) visible += 1;
+        });
+
+        sections.forEach((section: HTMLElement) => {
+            const shown: boolean = Array.from(section.querySelectorAll<HTMLElement>(".projects-grid > a"))
+                .some((card: HTMLElement) => card.style.display !== "none");
+            section.hidden = !shown;
+        });
+
+        const status = document.getElementById("filter-status");
+        if (status && announce) {
+            status.textContent =
+                selected === "all"
+                    ? `Showing all ${cards.length} items`
+                    : `Showing ${visible} of ${cards.length} items tagged ${matches.join(" or ")}`;
+        }
+    };
+
+    /** Keep the choice in the address without adding a history entry. The state object belongs to the page router. */
+    const remember = (selected: string): void => {
+        const url = new URL(window.location.href);
+        if (selected === "all") url.searchParams.delete(PARAM);
+        else url.searchParams.set(PARAM, selected);
+        window.history.replaceState(window.history.state, "", url);
+    };
+
+    const init = (): void => {
+        const buttons = allButtons();
+        if (buttons.length === 0 || buttons[0].dataset.bound) return;
+
+        buttons.forEach((btn: HTMLButtonElement) => {
+            btn.dataset.bound = "true";
+            btn.addEventListener("click", () => {
+                apply(btn, true);
+                remember(btn.dataset.tag ?? "all");
             });
         });
-    });
+
+        // A tag in the address that isn't a pill on this page is ignored.
+        const wanted: string | undefined = new URLSearchParams(window.location.search).get(PARAM)?.toLowerCase();
+        const initial = wanted ? buttons.find((b: HTMLButtonElement) => b.dataset.tag?.toLowerCase() === wanted) : undefined;
+        if (initial) apply(initial, false);
+    };
+
+    init();
+    // Re-bind after a page transition (a new grid and new buttons). after-swap runs before the new page is
+    // painted, so a remembered filter never flashes the full list first.
+    document.addEventListener("astro:after-swap", init);
+    document.addEventListener("astro:page-load", init);
 </script>

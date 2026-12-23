@@ -8,15 +8,21 @@
     */
 
 import Layout from "../../layouts/Layout.astro";
-import ProjectLinks from "../../components/ProjectLinks.astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import HeadingLinks from "../../components/HeadingLinks.astro";
+import PageHero from "../../components/PageHero.astro";
 import FeatureHighlightCard from "../../components/FeatureHighlightCard.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { resolveFeatureHref } from "../../lib/resolveFeatureHref";
 import BackToTop from "../../components/BackToTop.astro";
+import PageEndNav from "../../components/PageEndNav.astro";
+import { getPageNav } from "../../lib/pageNav";
+import { isArchived, isInBuild, isPreview } from "../../lib/content";
+import PreviewBanner from "../../components/PreviewBanner.astro";
 
 export async function getStaticPaths() {
-    const projects = await getCollection("projects");
+    // Preview projects only get a page in `npm run dev`.
+    const projects = await getCollection("projects", isInBuild);
     return projects.map((project) => ({
         params: { slug: project.id },
         props: { project },
@@ -29,57 +35,43 @@ interface Props {
 
 const { project } = Astro.props;
 
-const { Content } = await render(project)
+const { Content, headings } = await render(project)
 
 // Show every feature explicitly associated with this project, in its chosen order.
 // The route should not silently hide content when a project has more than two features.
-const allFeatures = await getCollection("features");
+const allFeatures = await getCollection("features", isInBuild);
 
 const projectFeatures = allFeatures
     .filter((feature) => feature.data.projectSlug === project.id)
     .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
+
+// One feature = it gets the whole row and the wide card. Two or more share the row as regular cards.
+const singleFeature: boolean = projectFeatures.length === 1;
+
+const nav = await getPageNav("project", project.id);
+
+// An archived project sits under the archive, so the breadcrumb leads back to the list it is actually in.
+const trail = [
+    { label: "Projects", href: "/projects" },
+    ...(isArchived(project) ? [{ label: "Archive", href: "/projects/archive" }] : []),
+    { label: project.data.title },
+];
 ---
 
 <Layout
         title={`${project.data.title} | Jahva's Portfolio`}
         description={project.data.description}
+        image={project.data.thumbnail}
+        type="article"
         width="wide"
 >
-    <article class="mx-auto max-w-[1600px] px-8 py-16 lg:px-12 xl:px-16">
+    <article class="mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16">
+        {isPreview(project) && <PreviewBanner />}
 
-        <Breadcrumb trail={[{ label: "Projects", href: "/projects" }, { label: project.data.title }]} />
-
-        <!-- Project Header -->
-        <header class="mx-auto max-w-5xl text-center">
-
-            <p class="mt-3 font-mono text-[12px] uppercase tracking-[0.25em] text-muted">
-                Project · {project.data.year}
-            </p>
-
-            <h1 class="mt-4 font-display text-5xl uppercase tracking-wide md:text-7xl">
-                {project.data.title}
-            </h1>
-
-            <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
-                {project.data.description}
-            </p>
-
-        </header>
-
-        <!-- Hero sits outside the header so it can use the wide canvas instead of the header's max-w-5xl. -->
-        <figure class="mx-auto mt-14 max-w-[1440px] overflow-hidden rounded-2xl border border-border">
-            <img src={project.data.thumbnail} alt={project.data.title} class="w-full" />
-        </figure>
-
-        <div class="mt-6 flex flex-wrap justify-center gap-2">
-            {project.data.tags.map((tag) => (
-                    <span
-                            class="rounded-full border border-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-muted"
-                    >
-                    {tag}
-                </span>
-            ))}
-        </div>
+        <PageHero
+                trail={trail}
+                data={project.data}
+        />
 
         <!-- Feature Showcase -->
         {projectFeatures.length > 0 && (
@@ -87,7 +79,7 @@ const projectFeatures = allFeatures
 
                     <div class="mb-8 flex items-end justify-between">
                         <div>
-                            <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">
+                            <p class="label">
                                 Selected Contributions
                             </p>
 
@@ -97,7 +89,7 @@ const projectFeatures = allFeatures
                         </div>
                     </div>
 
-                    <div class="grid gap-6 lg:grid-cols-2">
+                    <div class={`grid gap-6 ${singleFeature ? "" : "lg:grid-cols-2"}`}>
                         {projectFeatures.map((feature) => (
                                 <FeatureHighlightCard
                                         title={feature.data.title}
@@ -105,9 +97,8 @@ const projectFeatures = allFeatures
                                         image={feature.data.thumbnail}
                                         href={resolveFeatureHref(feature)}
                                         tags={feature.data.tags}
-                                        eyebrow={
-                                            feature.data.tags[0]
-                                        }
+                                        eyebrow={feature.data.tags[0]}
+                                        size={singleFeature ? "wide" : "regular"}
                                 />
                         ))}
                     </div>
@@ -117,11 +108,17 @@ const projectFeatures = allFeatures
 
 
         <!-- Project narrative is authored in MDX so each project can choose its own structure. -->
-        <div class="mdx-content mt-20">
-            <Content />
+        <!-- On long pages the article gets a persistent table of contents (see src/config.ts for the threshold). -->
+        <div class="mt-12">
+            <TableOfContents headings={headings}>
+                <div class="mdx-content">
+                    <Content />
+                </div>
+            </TableOfContents>
         </div>
+        <HeadingLinks />
 
-        <ProjectLinks links={project.data.links} />
+        <PageEndNav left={nav.left} right={nav.right} />
 
     </article>
 

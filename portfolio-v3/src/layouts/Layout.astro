@@ -1,20 +1,40 @@
 ---
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import { ClientRouter } from "astro:transitions";
+import { siteConfig } from "../config";
+import ThemeLabBoot from "../components/dev/ThemeLabBoot.astro";
+import ThemeLab from "../components/dev/ThemeLab.astro";
 import "../styles/global.css";
+
+// Central switch: src/config.ts -> pageTransitions.enabled
+const { pageTransitions, lightTheme } = siteConfig;
 
 interface Props {
 	title?: string;
 	description?: string;
 	/** "standard" = readable page width (default). "wide" = documentation canvas. */
 	width?: "standard" | "wide";
+	/** Preview image when the page is shared (a path in public/). Default: siteConfig.share.image. */
+	image?: string;
+	/** What the page is, for link previews. Project and feature pages are an "article". */
+	type?: "website" | "article";
+	/** Keep the page out of search results. */
+	noindex?: boolean;
 }
 
 const {
 	title = "Portfolio",
 	description = "Technical Artist & Game Developer",
 	width = "standard",
+	image = siteConfig.share.image,
+	type = "website",
+	noindex = false,
 } = Astro.props;
+
+// Absolute URLs: link previews and search engines don't resolve relative ones.
+const canonical: string = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage: string = new URL(image, Astro.site).href;
 
 // Full literal class strings so Tailwind can detect them.
 const mainWidth = {
@@ -24,12 +44,23 @@ const mainWidth = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+	lang="en"
+	style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}
+	data-light-variant={lightTheme.variant}
+	data-console-housing={lightTheme.consoleHousing}
+>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<!-- The fonts used above the fold, fetched in parallel with the CSS instead of after it. -->
+		<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
 
 		<meta name="color-scheme" content="light dark" />
+		{pageTransitions.enabled && <ClientRouter />}
 		<script is:inline>
 			(function () {
 				var theme;
@@ -38,38 +69,73 @@ const mainWidth = {
 					theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 				}
 				document.documentElement.dataset.theme = theme;
+				// With page transitions the incoming document starts without a theme: carry the current one over.
+				document.addEventListener("astro:before-swap", function (event) {
+					event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+				});
 			})();
 		</script>
+		<!-- Dev only: applies the Theme lab's preview choice before the first paint. Never rendered in a build. -->
+		{import.meta.env.DEV && <ThemeLabBoot />}
 
-		<noscript><style>[data-theme-toggle] { display: none; }</style></noscript>
+		<noscript><style>[data-theme-toggle] { display: none; } [data-skeleton] { background: none !important; animation: none !important; }</style></noscript>
+		<script>
+			// Loading placeholders for images and posters.
+			import "../lib/mediaState";
+
+			// Page transitions build the next page with DOMParser. A <video src> parsed there tries to load inside
+			// that inert document, fails with MEDIA_ERR_SRC_NOT_SUPPORTED, and the browser never retries once the
+			// element is moved into the live page, so it stays dead until a full reload. Restart those loads.
+			// (ProjectConsole retries its own video earlier, while it connects, so its autoplay still works.)
+			document.addEventListener("astro:after-swap", () => {
+				document.querySelectorAll<HTMLVideoElement>("video").forEach((video) => {
+					if (video.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) video.load();
+				});
+			});
+		</script>
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<!-- <link rel="stylesheet" href="/styles/global.css"> Imported via Astro -->
-		<!-- <meta name="generator" content={Astro.generator} /> -->
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+		<!-- Link previews (LinkedIn, Discord, WhatsApp, X...). -->
+		<meta property="og:type" content={type} />
+		<meta property="og:site_name" content={siteConfig.share.siteName} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={shareImage} />
+		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 
-	<body class="bg-background text-text font-sans antialiased" style="scroll-behavior: smooth">
-		<div class="mx-auto max-w-5xl px-6">
-			<Navbar />
-		</div>
+	<!-- Site shell: a full-height column. <main> grows (flex-1), so the footer is pushed to the
+	     bottom edge on short pages and simply follows the content on long ones. -->
+	<body class="flex min-h-dvh flex-col bg-background text-text font-sans antialiased" style="scroll-behavior: smooth">
+	<a
+		href="#main"
+		class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:border focus:border-border-strong focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-text"
+	>
+		Skip to main content
+	</a>
+		<Navbar />
 
-		<main class={`mx-auto ${mainWidth} py-10`}>
+		<!-- w-full: in a flex column, mx-auto would otherwise shrink <main> to its content width. -->
+		<main id="main" tabindex="-1" class={`mx-auto w-full flex-1 ${mainWidth} py-10 focus:outline-none`}>
 			<slot />
 		</main>
 
-		<footer class="mx-auto max-w-5xl px-6">
-			<Footer />
-		</footer>
+		<Footer />
+		<!--{import.meta.env.DEV && <ThemeLab />}-->
 	</body>
 </html>
 
 <style>
+	/* No fixed height on html/body: the body's min-height (min-h-dvh) drives the shell, so tall
+	   pages grow the document instead of overflowing a 100%-high box. */
 	html,
 	body {
 		margin: 0;
 		width: 100%;
-		height: 100%;
 		scroll-behavior: smooth;
 	}
 

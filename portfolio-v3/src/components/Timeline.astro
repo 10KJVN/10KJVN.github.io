@@ -1,8 +1,16 @@
 ---
+interface TimelineLink {
+    label: string;
+    url: string;
+}
+
 interface TimelineEntry {
     title: string;
     description: string;
-    link?: { label: string; url: string };
+    /** A single link. Still works, so existing entries need no changes. */
+    link?: TimelineLink;
+    /** Several links, shown side by side. */
+    links?: TimelineLink[];
 }
 
 interface TimelineGroup {
@@ -15,29 +23,52 @@ interface Props {
 }
 
 const { groups } = Astro.props;
+// `link` and `links` both work; this turns either one into a single list.
+const linksOf = (entry: TimelineEntry): TimelineLink[] => entry.links ?? (entry.link ? [entry.link] : []);
+const isExternal = (link: TimelineLink): boolean => /^https?:/.test(link.url);
 ---
 
-<div class="relative pl-8">
-    <div class="absolute left-2 top-0 bottom-0 w-px bg-border-strong"></div>
-
+<!--
+  Layout: a year column on the left, a continuous rule with one dot per year, and the entries to the right.
+  Entries stack in a single column, newest first, so the reading order is always top to bottom.
+-->
+<ol>
     {groups.map((group) => (
-            <div class="mb-12 relative">
-                <div class="absolute -left-[26px] top-1 w-3 h-3 rounded-full bg-accent"></div>
-                <p class="text-sm uppercase tracking-wide text-muted mb-4">{group.year}</p>
+            <li class="group grid md:grid-cols-[6.5rem_minmax(0,1fr)]">
+                <h3 class="pb-4 font-display text-3xl font-medium leading-none tracking-wide text-accent md:pb-0 md:pt-0.5">
+                    {group.year}
+                </h3>
 
-                <div class="flex flex-col gap-8">
-                    {group.entries.map((entry) => (
-                            <div>
-                                <h3 class="text-lg font-semibold text-text/90 mb-1">{entry.title}</h3>
-                                <p class="text-text/70 leading-relaxed text-sm">{entry.description}</p>
-                                {entry.link && (
-                                        <a href={entry.link.url} class="inline-block mt-2 text-accent hover:underline text-sm">
-                                            {entry.link.label} &rarr;
-                                        </a>
-                                )}
-                            </div>
-                    ))}
+                <div class="relative ml-1 border-l border-border-strong pb-12 pl-6 group-last:border-transparent group-last:pb-0 md:ml-0 md:pl-10">
+                    <span
+                            aria-hidden="true"
+                            class="absolute -left-[6px] top-[5px] h-[11px] w-[11px] rounded-full border-2 border-accent bg-background"
+                    ></span>
+
+                    <ul class="grid gap-y-9">
+                        {group.entries.map((entry) => (
+                                <li class="max-w-2xl">
+                                    <h4 class="mb-1.5 text-lg font-semibold leading-snug text-text/90">{entry.title}</h4>
+                                    <p class="text-sm leading-relaxed text-soft">{entry.description}</p>
+                                    {linksOf(entry).length > 0 && (
+                                            <div class="mt-1 flex flex-wrap gap-x-5">
+                                                {linksOf(entry).map((link: TimelineLink) => (
+                                                        <a
+                                                                href={link.url}
+                                                                target={isExternal(link) ? "_blank" : undefined}
+                                                                rel={isExternal(link) ? "noopener noreferrer" : undefined}
+                                                                class="py-1 text-sm text-accent hover:underline"
+                                                        >
+                                                            {link.label} <span aria-hidden="true">{isExternal(link) ? "↗" : "→"}</span>
+                                                            {isExternal(link) && <span class="sr-only">(opens in a new tab)</span>}
+                                                        </a>
+                                                ))}
+                                            </div>
+                                    )}
+                                </li>
+                        ))}
+                    </ul>
                 </div>
-            </div>
+            </li>
     ))}
-</div>
+</ol>

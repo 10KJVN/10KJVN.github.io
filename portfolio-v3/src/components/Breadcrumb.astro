@@ -6,20 +6,23 @@ interface Crumb {
 
 interface Props {
     trail: Crumb[];
+    align?: "left" | "center";
 }
 
-const { trail } = Astro.props;
+const { trail, align = "left" } = Astro.props;
 ---
 
-<nav class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide text-muted mb-6">
-    {trail.map((crumb, i) => (
-            <Fragment>
-                {crumb.href ? (
-                        <a href={crumb.href} class="hover:text-text transition">{crumb.label}</a>
-                ) : (
-                        <span class="text-text">{crumb.label}</span>
-                )}
-                {i < trail.length - 1 && <span>/</span>}
-            </Fragment>
-    ))}
+<nav aria-label="Breadcrumb" class="mb-6">
+    <ol class={`flex flex-wrap items-center gap-2 label ${align === "center" ? "justify-center" : ""}`}>
+        {trail.map((crumb, i) => (
+                <li class="flex items-center gap-2">
+                    {crumb.href ? (
+                            <a href={crumb.href} class="-my-2 py-2 hover:text-text transition">{crumb.label}</a>
+                    ) : (
+                            <span class="text-text" aria-current="page">{crumb.label}</span>
+                    )}
+                    {i < trail.length - 1 && <span aria-hidden="true">/</span>}
+                </li>
+        ))}
+    </ol>
 </nav>

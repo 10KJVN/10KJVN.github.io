@@ -1,27 +1,43 @@
 ---
-
 ---
 
 <button
         id="back-to-top"
+        type="button"
         aria-label="Back to top"
-        class="fixed bottom-6 right-6 px-4 py-2 rounded-full border border-chrome/50 bg-background/60 backdrop-blur text-sm text-text/70 hover:bg-primary/10 transition opacity-0 pointer-events-none"
+        inert
+        class="fixed bottom-6 right-6 px-4 py-2.5 rounded-full border border-border-strong bg-surface/90 backdrop-blur text-sm font-medium text-text shadow-[0_0_20px_var(--glow)] hover:border-hover hover:text-hover transition opacity-0 pointer-events-none"
 >
     ↑ Top
 </button>
 
 <script>
-    const btn = document.getElementById("back-to-top");
+    const reduceMotion: MediaQueryList = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    if (btn) {
-        window.addEventListener("scroll", () => {
-            const show = window.scrollY > 600;
-            btn.classList.toggle("opacity-0", !show);
-            btn.classList.toggle("pointer-events-none", !show);
-        });
+    // The button is looked up each time: with page transitions it is a new element on every page (or absent).
+    const update = (): void => {
+        const btn = document.getElementById("back-to-top");
+        if (!btn) return;
+        const show: boolean = window.scrollY > 600;
+        btn.classList.toggle("opacity-0", !show);
+        btn.classList.toggle("pointer-events-none", !show);
+        // `inert` removes the button from the tab order and the accessibility tree while it is hidden.
+        btn.toggleAttribute("inert", !show);
+    };
 
+    const bind = (): void => {
+        const btn = document.getElementById("back-to-top");
+        if (!btn || btn.dataset.bound) return;
+        btn.dataset.bound = "true";
         btn.addEventListener("click", () => {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+            // The button is about to disappear, so park keyboard focus on the page content.
+            document.getElementById("main")?.focus({ preventScroll: true });
         });
-    }
+        update();
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    bind();
+    document.addEventListener("astro:page-load", bind);
 </script>

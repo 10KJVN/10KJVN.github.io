@@ -2,22 +2,36 @@
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import {getCollection} from "astro:content";
+import { getCollection } from "astro:content";
 import ProjectCard from "../components/ProjectCard.astro";
-import { resolveFeatureHref } from "../lib/resolveFeatureHref";
+import { isListed } from "../lib/content";
 
-const featuredProjects = (await getCollection("projects"))
-    .filter((project) => project.data.highlight)
+// isListed: a preview or archived project can never reach the homepage, even if its slug is still listed below.
+const listedProjects = await getCollection("projects", isListed);
 
-const featuredFeatures = (await getCollection("features"))
-    .filter((feature) => feature.data.highlight)
+// The three homepage cards, left to right. The middle one is drawn wide.
+// Chosen here by slug, independent of `order`, so the Projects page is unaffected.
+// A slug that doesn't exist, isn't public or is archived is skipped, with a warning in the build output.
+const featuredSlugs: string[] = ["dirt-jam", "operation-starfall", "first-spark"];
+const featuredProjects = featuredSlugs
+    .map((slug) => {
+        const project = listedProjects.find((entry) => entry.id === slug);
+        if (!project) console.warn(`[home] featured project "${slug}" is missing, a preview or archived, so its card is left out (src/pages/index.astro).`);
+        return project;
+    })
+    .filter((project) => project !== undefined);
 
-const sortedProjects = (await getCollection("projects"))
-    .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+// Three cards: the middle one is wide. Fewer (one was archived): equal columns, so there is no hole in the row.
+const showcase: boolean = featuredProjects.length === 3;
+const columns: string = showcase
+    ? "lg:grid-cols-[1fr_1.75fr_1fr] 3xl:grid-cols-[1fr_1.5fr_1fr]"
+    : "sm:grid-cols-2";
 
-const extraProjects = sortedProjects
-    .filter((project) => !project.data.highlight)
-    .slice(0, 2);
+// Optional short card text for the homepage only. Key = project slug.
+// No entry (or an empty string) = the card shows the project's normal description.
+const homeDescriptions: Partial<Record<string, string>> = {
+  // "dirt-jam": "Your short card description goes here.",
+};
 ---
 
 <Layout
@@ -28,70 +42,33 @@ const extraProjects = sortedProjects
 
   <!-- Highlighted Work -->
   <section class="full-bleed py-28 border-t border-border-strong" id="featured">
-    <div class="max-w-6xl mx-auto px-6">
+    <div class="max-w-8xl mx-auto px-8 sm:px-16">
       <SectionHeader title="Highlighted Work" />
 
-      <div class="grid md:grid-cols-1 gap-12 mt-8">
+      <div class="grid lg:grid-cols-1 gap-12 mt-8">
         <!-- Projects column -->
         <div>
-          <h3 class="text-sm uppercase tracking-wide text-muted mb-4">Projects</h3>
-          <div class="flex flex-col md:flex-row md:flex-wrap gap-4">
-            {featuredProjects.map((project) => (
+          <!--<h3 class="label mb-4">Projects</h3>-->
+          <div class={`grid gap-4 items-center ${columns}`}>
+            {featuredProjects.map((project, i) => (
                 <ProjectCard
                     title={project.data.title}  
-                    description={project.data.description}
+                    description={homeDescriptions[project.id] || project.data.description}
                     href={`/projects/${project.id}`}
                     image={project.data.thumbnail}
                     tags={project.data.tags}
-                    class="flex-1 min-w-[220px]"
+                    size={showcase && i === 1 ? "wide" : "regular"}
+                    heading="h3"
                 />
             ))}
           </div>
         </div>
 
-        <!-- index.astro, new block inside the Projects column, after the featured flex container -->
-        <div class="grid md:grid-cols-3 gap-4 mt-4">
-          {extraProjects.map((project) => (
-              <ProjectCard
-                  title={project.data.title}
-                  description={project.data.description}
-                  href={`/projects/${project.id}`}
-                  image={project.data.thumbnail}
-                  tags={project.data.tags}
-              />
-          ))}
-
-          <!-- All projects CTA tile -->
-
-          <a href="/projects"
-          class="group flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-alt/50 p-8 text-center transition hover:bg-surface-alt"
-          >
-          <span class="font-display text-2xl uppercase">All projects</span>
-          <span class="font-mono text-xs text-muted transition group-hover:translate-x-1">
-            View the full catalogue →
-          </span>
+        <div class="mt-8 flex justify-center">
+          <a href="/projects" class="rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-hover hover:text-hover glass-panel">
+            See more projects
           </a>
         </div>
-
-        <!--<hr class="border-chrome/50"> &lt;!&ndash; regular Horizontal Rule &ndash;&gt;-->
-        <!-- <hr class="full-bleed border-white/10 my-12"> Horizontal Rule is a crazy useful tag tbh -->
-        
-        <!-- Features column -->
-        <!--<div>-->
-        <!--  <h3 class="text-sm uppercase tracking-wide text-text/50 mb-4">Features</h3>-->
-        <!--  <div class="flex flex-col md:flex-row md:flex-wrap gap-4">-->
-        <!--    {featuredFeatures.map((feature) => (-->
-        <!--        <ProjectCard-->
-        <!--            title={feature.data.title}-->
-        <!--            description={feature.data.description}-->
-        <!--            image={feature.data.thumbnail}-->
-        <!--            href={resolveFeatureHref(feature)}-->
-        <!--            tags={feature.data.tags}-->
-        <!--            class="flex-1 min-w-[220px]"-->
-        <!--        />-->
-        <!--    ))}-->
-        <!--  </div>-->
-        <!--</div>-->
 
       </div>
     </div>

@@ -2,7 +2,7 @@
 title: "Radial Stamina"
 description: "Shader-driven stamina UI built for Operation Starfall."
 thumbnail: "/images/starfall/RadialThumb.png"
-tags: ["Shaders", "UI", "Gameplay"]
+tags: ["Shaders", "UI"]
 projectSlug: "operation-starfall"
 order: 1
 
@@ -13,16 +13,21 @@ engine: "Unity"
 # (language: "C#" should have option for Tools: Shadergraph)
 teamSize: "2 devs"
 role: "Technical Artist"
+
+heroLayout: "stacked-left"
+heroStatus: "completed"
+heroNavigation:
+   left: operation-starfall
 ---
 
 import Split from "../../components/Split.astro";
+import Media from "../../components/Media.astro";
 
-##
+## Overview
 
-<Split ratio="2:3" align="center">
+<Split ratio="3:2" align="start">
     <div>
 
-        ### Overview
         Radial Stamina replaced the original stamina display in Operation Starfall.
 
         The feature combines the existing stamina system with a ShaderGraph-based radial UI,
@@ -32,7 +37,12 @@ import Split from "../../components/Split.astro";
         while focusing primarily on the ShaderGraph implementation and visual behavior.
 
     </div>
-    <img src="/videos/starfall/radialplayergif.gif" alt="Radial stamina system in-game" class="rounded-xl" />
+    <Media lightbox
+        src="/videos/starfall/radialplayergif.gif"
+        fullSrc="/videos/starfall/radialplayergif.gif"
+        alt="Radial stamina system in-game"
+        caption="Radial stamina system in-game"
+    />
 </Split>
 
 ## From Gameplay to Shader
@@ -63,18 +73,31 @@ became an opportunity to explore how the same gameplay information could drive a
         After the update, the display fades out and reappears when the stamina changes again.
 
     </div>
-    <img src="/images/starfall/unityradialevents.png" alt="Unity Events used to control the stamina radial" class="rounded-xl" />
+    <div>
+        ```csharp
+        [Header("Events")]
+        [SerializeField] private UnityEvent onStaminaEmpty = new UnityEvent();
+        [SerializeField] private UnityEvent onStaminaDeplete = new UnityEvent();
+        [SerializeField] private UnityEvent onStaminaIncrease = new UnityEvent();
+        [SerializeField] private UnityEvent onStaminaUpdate = new UnityEvent();
+        [SerializeField] private UnityEvent onStaminaFull = new UnityEvent();
+        ```
+    </div>
 </Split>
 
 ## ShaderGraph
 
 The ShaderGraph is split into three main sections: fade logic, texture logic, and shape logic.
 
-<img src="/images/starfall/fullshader.png" alt="Full ShaderGraph for the radial stamina UI" class="rounded-xl" />
+{/* Regular content */}
+<Media
+    lightbox
+    src="/images/starfall/fullshader.png"
+    alt="Full ShaderGraph for the radial stamina UI"
+    caption="Full ShaderGraph"
+/>
 
-
-
-<Split ratio="2:3" align="center">
+<Split ratio="1:1" align="center">
     <div>
 
         ### Fade Logic
@@ -86,16 +109,13 @@ The ShaderGraph is split into three main sections: fade logic, texture logic, an
         These values are combined to produce the final visibility of the stamina ring.
 
     </div>
-    <img src="/videos/starfall/RadialFade.gif" alt="Radial stamina fading in and out" class="rounded-xl" />
+    <Media lightbox src="/videos/starfall/RadialFade.gif" alt="Radial stamina fading in and out" caption="Fade section logic visualized" />
 </Split>
 
 ### Texture Logic
-
 The texture section combines the ring texture with its configured color.
-
 The texture's RGBA output is multiplied by the color before being passed into the final shader output.
-
-[//]: # (A zoomed-in screenshot of these nodes could be useful here, but this section can also stand without an image.)
+{/*Find a way to wrap this text early to please my eyes more*/}
 
 <Split ratio="2:3" reverse>
     <div>
@@ -109,7 +129,7 @@ The texture's RGBA output is multiplied by the color before being passed into th
         This produces a ring that fills and fades dynamically with the player's stamina.
 
     </div>
-    <img src="/images/starfall/mask8p.jpg" alt="The gradient and radial mask textures used by the shader" class="rounded-xl" />
+    <Media lightbox src="/images/starfall/mask8p.jpg" alt="Mask texturew" caption="Gradient and mask texture used by the shader" />
 </Split>
 
 ## Collaboration
