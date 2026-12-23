@@ -1,4 +1,4 @@
-<img width="2066" height="898" alt="image" src="https://github.com/user-attachments/assets/5bf90c23-aa6c-45de-965f-828d016b9955" /># Portfolio V3 — MVP
+># Portfolio V3 — MVP
 
 In my own words:
 - '+' means satisfied for now
