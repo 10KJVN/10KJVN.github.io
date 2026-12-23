@@ -55,6 +55,8 @@ const nav = await getPageNav("feature", feature.id);
 <Layout
         title={`${feature.data.title} | Jahva's Portfolio`}
         description={feature.data.description}
+        image={feature.data.thumbnail}
+        type="article"
         width="wide"
 >
     <article class="mx-auto max-w-[1600px] px-8 py-16 lg:px-12 xl:px-16">
@@ -74,12 +76,12 @@ const nav = await getPageNav("feature", feature.id);
         <PageEndNav left={nav.left} right={nav.right}>
             {parentProject ? (
                     <a href={`/projects/${parentProject.id}`}
-                       class="inline-flex items-center gap-2 label transition hover:text-text">
+                       class="inline-flex items-center gap-2 py-2 label transition hover:text-text">
                         ← Back to {parentProject.data.title}
                     </a>
             ) : (
                     <a href="/features"
-                       class="inline-flex items-center gap-2 label transition hover:text-text">
+                       class="inline-flex items-center gap-2 py-2 label transition hover:text-text">
                         ← Back to Features
                     </a>
             )}

@@ -133,6 +133,11 @@
         opacity: 0;
         transition: opacity 0.15s ease, transform 0.15s ease;
     }
+    /* Narrow screens: a heading can end near the edge, so the bubble grows to the left from the button. */
+    @media (max-width: 767px) {
+        .heading-link__tip { left: auto; right: 0; transform: translateY(0.25rem); }
+        .heading-link[data-copied] .heading-link__tip { transform: none; }
+    }
     .heading-link[data-copied] .heading-link__tip {
         opacity: 1;
         transform: translateX(-50%);

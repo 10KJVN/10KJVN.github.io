@@ -26,7 +26,12 @@ scripts/            optimize-media.mjs (see Media pipeline)
 Good starting points:
 - **Add a project:** a new `src/content/projects/<slug>.mdx`, then list it in `src/data/projectSections.ts`.
 - **Unfinished work:** `visibility: "preview"` in its front matter keeps it out of the live site (see `src/lib/content.ts`).
+- **Retire older work:** `archived: true` in its front matter moves it from Projects, Features and the homepage to `/projects/archive`. The page keeps its URL. The archive link at the bottom of Projects appears once something is archived. Links you set by hand (`heroNavigation`, `src/lib/pageNav.ts`) keep pointing to it, and features of an archived project stay listed until you archive them too.
 - **Homepage cards:** `featuredSlugs` in `src/pages/index.astro`.
+- **Project links:** `links` in the front matter. The icon follows from the URL (GitHub, docs, game, website, file); `icon: globe` overrides it. No public source? Use `- unavailable: true`, optionally with a `note`.
+- **Filter pills that cover several tags:** `src/data/tagRelations.ts` ("Shaders" also shows "Graphics").
+- **Videos in the lightbox:** `lightbox` on `<Media>`. With `autoPlay` the whole clip opens it; otherwise the video keeps its own controls and gets a button in the corner.
+- **Profiles and email:** `src/data/contact.ts` (footer and Contact page).
 
 ## 🧞 Commands
 
@@ -47,6 +52,7 @@ All commands are run from the root of the project, from a terminal:
 
 - `pageTransitions.enabled`: `false` turns page transitions off completely (normal page loads, no transition code). `durationMs` sets the cross-fade length.
 - `cv.href` / `cv.label`: the CV download on the Contact page (the PDF lives in `public/documents/cv/`; the link is hidden if the file is missing).
+- `share`: the site name and default image for link previews. Project and feature pages use their own thumbnail.
 - `toc.minHeadings`: how many sections a page needs before it gets a table of contents.
 
 Per project/feature front matter (all optional): `infoTitle` changes the heading of the Project Info panel, `infoHide: ["engine", ...]` leaves fields out of it.

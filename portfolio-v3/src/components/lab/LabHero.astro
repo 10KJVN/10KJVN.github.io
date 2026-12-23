@@ -1,0 +1,64 @@
+---
+/**
+ * The homepage hero per direction. Copy and buttons are the real ones; the empty right panel is used for real work.
+ * The media is always complete and untouched: frames go around it, nothing goes over it.
+ */
+import Img from "../Img.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    direction: "a" | "b" | "c";
+    /** The first is the main one. C shows six as channels. */
+    projects: CollectionEntry<"projects">[];
+}
+const { direction, projects } = Astro.props;
+const main = projects[0];
+const TOWERS: number[] = [22, 38, 16, 54, 30, 70, 24, 46, 88, 34, 62, 20, 50, 28, 76, 40, 18, 58, 32, 44];
+---
+
+<section class={`lab-hero lab-hero--${direction}`} id="hero">
+    <div class="lab-hero__copy">
+        <p class="lab-hero__role">Game Developer ❖ Technical Artist</p>
+        <h1 class="lab-hero__name">Jahvairo<br /> Monkau</h1>
+        <p class="lab-hero__tag">Code-driven aesthetics.</p>
+        <p class="lab-hero__text">Inspired by stylized rendering and unique visual identities, I craft games through gameplay, design and graphics.</p>
+        <div class="lab-hero__cta">
+            <a href="#work" class="lab-btn lab-btn--primary">View My Work <span aria-hidden="true">→</span></a>
+            <a href="/about" class="lab-btn">About Me</a>
+        </div>
+    </div>
+
+    {direction === "a" && (
+            <div class="lab-hero__stage">
+                <div class="towers" aria-hidden="true">{TOWERS.map((h, i) => <i style={`--h:${h}%;--i:${i}`}></i>)}</div>
+                <svg class="wave" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 130C150 60 300 60 450 120S750 200 900 130 1100 70 1200 110" />
+                    <path d="M0 150C170 90 290 80 450 140S770 190 900 150 1090 100 1200 130" />
+                    <path d="M0 115C140 70 320 40 460 100S730 210 890 115 1110 50 1200 95" />
+                </svg>
+                <a class="slot" href={`/projects/${main.id}`}>
+                    <Img src={main.data.thumbnail} alt="" loading="eager" sizes="(min-width: 1024px) 44vw, 100vw" />
+                    <span class="slot__bar"><i class="led" aria-hidden="true"></i><b>{main.data.title}</b><span>{main.data.role}</span><span>{main.data.engine}</span><span>{main.data.year}</span></span>
+                </a>
+            </div>
+    )}
+
+    {direction === "b" && (
+            <div class="lab-hero__stage">
+                <a class="chrome-frame" href={`/projects/${main.id}`}>
+                    <Img src={main.data.thumbnail} alt={main.data.title} loading="eager" sizes="(min-width: 1024px) 60vw, 100vw" />
+                </a>
+                <p class="plate"><b>{main.data.title}</b><span>{main.data.role}</span><span>{main.data.engine}, {main.data.year}</span></p>
+            </div>
+    )}
+
+    {direction === "c" && (
+            <div class="lab-hero__stage">
+                <ul class="channels">
+                    {projects.slice(0, 6).map((p) => (
+                            <li><a class="channel" href={`/projects/${p.id}`}><Img src={p.data.thumbnail} alt="" loading="eager" sizes="(min-width: 1024px) 20vw, 50vw" /><span>{p.data.title}</span></a></li>
+                    ))}
+                </ul>
+            </div>
+    )}
+</section>

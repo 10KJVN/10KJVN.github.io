@@ -1,0 +1,45 @@
+---
+/** Page shell for the style lab. The real Navbar, Footer and global styles, but its own <html>, so Layout.astro and the live themes stay untouched. */
+import Navbar from "../Navbar.astro";
+import Footer from "../Footer.astro";
+import { siteConfig } from "../../config";
+import { DIRECTIONS, type ViewId } from "../../data/lab/directions";
+import "../../styles/global.css";
+
+// Linked from the dev server instead of imported: an import would leave unused lab CSS and fonts in a production build.
+const LAB_CSS: string[] = ["lab", "a-nocturnal", "b-chromecore", "c-dream"];
+
+interface Props {
+    title: string;
+    view?: ViewId;
+    base?: "dark" | "light";
+    /** No navbar or footer (the comparison page). */
+    bare?: boolean;
+}
+const { title, view, base = "dark", bare = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme={base} data-lab={view} data-light-variant={siteConfig.lightTheme.variant} data-console-housing={siteConfig.lightTheme.consoleHousing}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>{title}</title>
+        {LAB_CSS.map((file) => <link rel="stylesheet" href={`/src/styles/lab/${file}.css`} />)}
+        <script>
+            import "../../lib/mediaState";
+        </script>
+    </head>
+    <body class="flex min-h-dvh flex-col bg-background text-text font-sans antialiased">
+        {!bare && <Navbar />}
+        <main id="main" tabindex="-1" class="lab-main"><slot /></main>
+        {!bare && <Footer />}
+        <nav class="lab-switch" aria-label="Style lab views">
+            <a href="/dev/style-lab" aria-current={view ? undefined : "page"}>Compare</a>
+            {DIRECTIONS.map((d) => <a href={`/dev/style-lab/${d.id}`} aria-current={d.id === view ? "page" : undefined}>{d.id.length === 1 ? d.id.toUpperCase() : d.name.replace("Current ", "")}</a>)}
+        </nav>
+        <script is:inline>if (window.self !== window.top) document.documentElement.dataset.framed = "";</script>
+    </body>
+</html>

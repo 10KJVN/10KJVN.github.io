@@ -6,15 +6,11 @@
  *   - Below lg the three parts stack (tags, year, links), all left-aligned.
  */
 import ProjectLinks from "./ProjectLinks.astro";
-
-interface LinkItem {
-    label: string;
-    url: string;
-}
+import type { ProjectLink } from "../lib/projectLinks";
 
 interface Props {
     tags?: string[];
-    links?: LinkItem[];
+    links?: ProjectLink[];
     year?: number | string;
     maxTags?: number;
     class?: string;
@@ -57,7 +53,7 @@ const singleYear: string | null = new RegExp(`^${YEAR}$`).test(yearText) ? yearT
                         </span>
                 ) : singleYear ? (
                         <time datetime={fullYear(singleYear)} class="year">{singleYear}</time>
-                ) : (
+                ) : year !== undefined && (
                         <span class="year">{year}</span>
                 )}
 

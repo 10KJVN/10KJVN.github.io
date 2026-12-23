@@ -15,13 +15,26 @@ interface Props {
 	description?: string;
 	/** "standard" = readable page width (default). "wide" = documentation canvas. */
 	width?: "standard" | "wide";
+	/** Preview image when the page is shared (a path in public/). Default: siteConfig.share.image. */
+	image?: string;
+	/** What the page is, for link previews. Project and feature pages are an "article". */
+	type?: "website" | "article";
+	/** Keep the page out of search results. */
+	noindex?: boolean;
 }
 
 const {
 	title = "Portfolio",
 	description = "Technical Artist & Game Developer",
 	width = "standard",
+	image = siteConfig.share.image,
+	type = "website",
+	noindex = false,
 } = Astro.props;
+
+// Absolute URLs: link previews and search engines don't resolve relative ones.
+const canonical: string = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage: string = new URL(image, Astro.site).href;
 
 // Full literal class strings so Tailwind can detect them.
 const mainWidth = {
@@ -65,8 +78,11 @@ const mainWidth = {
 		<!-- Dev only: applies the Theme lab's preview choice before the first paint. Never rendered in a build. -->
 		{import.meta.env.DEV && <ThemeLabBoot />}
 
-		<noscript><style>[data-theme-toggle] { display: none; }</style></noscript>
+		<noscript><style>[data-theme-toggle] { display: none; } [data-skeleton] { background: none !important; animation: none !important; }</style></noscript>
 		<script>
+			// Loading placeholders for images and posters.
+			import "../lib/mediaState";
+
 			// Page transitions build the next page with DOMParser. A <video src> parsed there tries to load inside
 			// that inert document, fails with MEDIA_ERR_SRC_NOT_SUPPORTED, and the browser never retries once the
 			// element is moved into the live page, so it stays dead until a full reload. Restart those loads.
@@ -80,6 +96,16 @@ const mainWidth = {
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+		<!-- Link previews (LinkedIn, Discord, WhatsApp, X...). -->
+		<meta property="og:type" content={type} />
+		<meta property="og:site_name" content={siteConfig.share.siteName} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={shareImage} />
+		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 
 	<!-- Site shell: a full-height column. <main> grows (flex-1), so the footer is pushed to the

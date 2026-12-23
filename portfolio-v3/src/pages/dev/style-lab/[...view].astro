@@ -1,0 +1,108 @@
+---
+/**
+ * Style lab: visual directions on the real components and content.
+ *   /dev/style-lab                  side by side, desktop and mobile
+ *   /dev/style-lab/current-dark     the site as it is (also current-light)
+ *   /dev/style-lab/a | b | c        one direction, with its token sheet
+ * Dev only: getStaticPaths returns nothing in a build, exactly like /dev/[tool].
+ */
+import LabLayout from "../../../components/lab/LabLayout.astro";
+import LabHero from "../../../components/lab/LabHero.astro";
+import TokenSheet from "../../../components/lab/TokenSheet.astro";
+import Hero from "../../../components/Hero.astro";
+import SectionHeader from "../../../components/SectionHeader.astro";
+import FilterBar from "../../../components/FilterBar.astro";
+import ProjectsGrid from "../../../components/ProjectsGrid.astro";
+import PageHero from "../../../components/PageHero.astro";
+import ProjectLinks from "../../../components/ProjectLinks.astro";
+import Gallery from "../../../components/Gallery.astro";
+import Media from "../../../components/Media.astro";
+import { getCollection } from "astro:content";
+import { isListed } from "../../../lib/content";
+import { byOrder, toCard } from "../../../lib/cards";
+import { filterMatches } from "../../../data/tagRelations";
+import { DIRECTIONS, type Direction } from "../../../data/lab/directions";
+
+export function getStaticPaths() {
+    if (!import.meta.env.DEV) return [];
+    return [undefined, "current-dark", "current-light", "a", "b", "c"].map((view) => ({ params: { view } }));
+}
+
+const direction: Direction | undefined = DIRECTIONS.find((d) => d.id === Astro.params.view);
+const projects = (await getCollection("projects", isListed)).sort(byOrder);
+const lead = projects.find((p) => p.id === "dirt-jam")!;
+const cards = projects.map(toCard);
+const tags = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag) => cards.some((c) => filterMatches(tag, c.tags)));
+const experiment = direction && direction.id.length === 1 ? (direction.id as "a" | "b" | "c") : undefined;
+const JUMPS = [["hero", "Hero"], ["work", "Cards and filter"], ["project", "Project page"], ["media", "Links and media"], ["tokens", "Tokens"]];
+---
+
+{!direction ? (
+    <LabLayout title="Style lab: compare" bare>
+        <div class="compare">
+            <header>
+                <h1>Style lab</h1>
+                <p>Three nocturnal directions next to the current site. Same content, same components.</p>
+                <div class="compare__tools" role="group" aria-label="Section to show">
+                    {JUMPS.map(([id, label], i) => <button type="button" data-jump={id} aria-pressed={String(i === 0)}>{label}</button>)}
+                </div>
+            </header>
+            {DIRECTIONS.map((d) => (
+                    <section class="compare__row">
+                        <h2><a href={`/dev/style-lab/${d.id}`}>{d.name}</a></h2>
+                        <p>{d.idea}</p>
+                        <div class="compare__frames">
+                            <div class="frame frame--desktop"><iframe src={`/dev/style-lab/${d.id}`} title={`${d.name}, desktop`} tabindex="-1"></iframe></div>
+                            <div class="frame frame--mobile"><iframe src={`/dev/style-lab/${d.id}`} title={`${d.name}, mobile`} tabindex="-1"></iframe></div>
+                        </div>
+                    </section>
+            ))}
+        </div>
+        <script>
+            const buttons = document.querySelectorAll<HTMLButtonElement>("[data-jump]");
+            buttons.forEach((button) => button.addEventListener("click", () => {
+                buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                document.querySelectorAll("iframe").forEach((f) => {
+                    const target = f.contentDocument?.getElementById(button.dataset.jump ?? "");
+                    if (target) f.contentWindow?.scrollTo({ top: target.getBoundingClientRect().top + (f.contentWindow?.scrollY ?? 0) - 72, behavior: "instant" });
+                });
+            }));
+        </script>
+    </LabLayout>
+) : (
+    <LabLayout title={`Style lab: ${direction.name}`} view={direction.id} base={direction.base}>
+        {experiment
+            ? <LabHero direction={experiment} projects={[lead, ...projects.filter((p) => p !== lead)]} />
+            : <div id="hero" class="lab-current-hero"><Hero /></div>}
+
+        <section class="lab-section" id="work">
+            <SectionHeader title="Projects" />
+            <FilterBar tags={tags} />
+            <ProjectsGrid projects={cards} cardHeading="h3" />
+        </section>
+
+        <section class="lab-section" id="project">
+            <PageHero trail={[{ label: "Projects", href: "/projects" }, { label: lead.data.title }]} data={lead.data} />
+        </section>
+
+        <section class="lab-section" id="media">
+            <SectionHeader title="Links and media" />
+            <ProjectLinks links={[
+                { label: "GitHub Repo", url: "https://github.com/10KJVN/Godot-Terrain" },
+                { label: "Documentation", url: "https://github.com/j5x/PvB2025/wiki/Documentation-Jahvairo" },
+                { label: "Itch Page", url: "https://10kjvn.itch.io/way2terrain" },
+                { label: "Website", url: "https://www.veldboomstudios.com/" },
+                { label: "Pitch", url: "/documents/urp/specialization-pitch.pdf" },
+                { unavailable: true },
+            ]} />
+            <Gallery cols={2}>
+                <Media lightbox autoPlay muted loop src="/videos/dirtjam/W2GVisualizerLMV2.mp4" alt="Album visualizer that inspired the colours" caption="Reference: album visualizer" />
+                <Media lightbox src="/images/dirtjam/16by9_moodboard.jpg" alt="Moodboard for the terrain" caption="Moodboard" />
+                <Media lightbox src="/images/dirtjam/LambertScreen.png" alt="Terrain with Lambertian lighting" caption="Lambertian diffusion" />
+                <Media lightbox src="/images/dirtjam/BlinnScreen.png" alt="Terrain with Blinn-Phong lighting" caption="Blinn-Phong" />
+            </Gallery>
+        </section>
+
+        <TokenSheet direction={direction} />
+    </LabLayout>
+)}

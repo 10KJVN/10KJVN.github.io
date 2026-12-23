@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://10kjvn.github.io/sitemap.xml

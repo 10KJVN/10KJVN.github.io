@@ -1,0 +1,47 @@
+---
+/** Token sheet of one direction. Values are read from the page by script, so they always match the CSS. */
+import { TOKEN_GROUPS, type Direction } from "../../data/lab/directions";
+interface Props { direction: Direction }
+const { direction } = Astro.props;
+const notes = direction.notes;
+---
+
+<section class="lab-section" id="tokens">
+    <div class="section-header mb-8"><h2 class="font-display text-4xl font-medium uppercase tracking-wide text-text">Design tokens</h2></div>
+    <div class="sheet">
+        <div class="sheet__colors">
+            {TOKEN_GROUPS.map((group) => (
+                    <div>
+                        <h3 class="label">{group.title}</h3>
+                        <ul>{group.vars.map(([name, label]) => <li><i style={`background: var(${name})`}></i><span>{label}<code data-var={name}></code></span></li>)}</ul>
+                    </div>
+            ))}
+        </div>
+        <div class="sheet__type">
+            <h3 class="label">Type</h3>
+            <p class="sheet__display">Way2Terrain</p>
+            <p class="sheet__body">Developed a stylized procedural terrain, exploring custom shaders, lighting and post-processing.</p>
+            <p class="label">Role / Engine / 2025</p>
+        </div>
+        <div class="sheet__states">
+            <h3 class="label">States</h3>
+            <div>
+                <span class="lab-btn lab-btn--primary">Rest</span>
+                <span class="lab-btn lab-btn--primary is-hover">Hover</span>
+                <span class="lab-btn lab-btn--primary is-focus">Focus</span>
+                <span class="lab-btn">Second</span>
+                <span class="lab-btn is-off" aria-disabled="true">Disabled</span>
+            </div>
+        </div>
+        {notes && (
+                <dl class="sheet__notes">
+                    {Object.entries({ References: notes.references, "Type pairing": notes.type, Materials: notes.materials, "Borders and corners": notes.edges, Lighting: notes.light, States: notes.states, Motion: notes.motion }).map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+        )}
+    </div>
+</section>
+
+<script>
+    const css = getComputedStyle(document.documentElement);
+    document.querySelectorAll<HTMLElement>("[data-var]").forEach((el) => { el.textContent = css.getPropertyValue(el.dataset.var ?? "").trim(); });
+</script>

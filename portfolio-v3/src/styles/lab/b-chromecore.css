@@ -1,0 +1,101 @@
+/* DIRECTION B: AFTERHOURS CHROMECORE.
+   Outside the club at 4am: warm street light from the bottom right, chrome on the few things you would touch.
+   Chrome is limited to the name, media frames and the main button. Glass only sits where the light spill is behind it. */
+:root[data-lab="b"][data-theme] {
+    --color-background: #0b0b0d;
+    --color-surface: #141416;
+    --color-surface-alt: #1e1e21;
+    --color-text: #eeece8;
+    --color-soft: #c0bdb7;
+    --color-muted: #a19e98;
+    --color-accent: #ff9463;       /* sodium light */
+    --color-on-accent: #140a05;
+    --color-hover: #ffffff;
+    --color-primary: #8a4a2c;
+    --color-chrome: #9a9ca1;
+    --color-warm: #ff9463;
+    --color-border: rgb(255 255 255 / 0.12);
+    --color-border-strong: rgb(255 255 255 / 0.28);
+    --glow: transparent;
+    --radius-frame: 0.375rem;
+    --chrome: linear-gradient(180deg, #ffffff 0%, #d3d6da 26%, #85898f 47%, #6e7278 52%, #b4b8bd 68%, #f4f5f6 100%);
+    --chrome-rim: linear-gradient(135deg, #ffffff, #7c8086 22%, #303236 44%, #c4c7cb 60%, #55585d 78%, #e9eaec);
+    --glass: rgb(255 255 255 / 0.055);
+    --ease: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    & body::before {
+        background:
+            radial-gradient(60rem 38rem at 108% 104%, rgb(255 138 76 / 0.3), rgb(190 84 40 / 0.1) 48%, transparent 72%),
+            radial-gradient(38rem 26rem at -6% -8%, rgb(190 214 240 / 0.1), transparent 70%);
+        opacity: 1;
+    }
+    & nav[aria-label="Primary"] { background: rgb(11 11 13 / 0.78); backdrop-filter: blur(14px); }
+    & ::selection { background: #ff9463; color: #140a05; }
+
+    & .section-header h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 600; letter-spacing: 0; line-height: 1; }
+    & #project h1 { font-weight: 600; letter-spacing: 0; }
+
+    /* Hero: the name runs across the full width like a record sleeve, the work sits low on the lit side. */
+    & .lab-hero__copy { display: contents; }
+    & .lab-hero__name br { display: none; }
+    & .lab-hero__role { width: fit-content; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border-strong); font-family: var(--font-mono); color: var(--color-soft); }
+    & .lab-hero__name { font-family: var(--font-display); margin: 0; font-size: clamp(4rem, 18.5vw, 7rem); font-weight: 700; line-height: 1.02; text-transform: uppercase; background: var(--chrome) 0 0 / 100% 1.02em; background-clip: text; color: transparent; }
+    & .lab-hero { gap: 1.25rem; }
+    & .lab-hero__text, & .lab-hero__cta { margin-top: 0; }
+    @media (min-width: 1024px) {
+        & .lab-hero { grid-template: "role role" auto "name name" auto "tag stage" auto "text stage" auto "cta stage" 1fr / minmax(0, 4fr) minmax(0, 7fr); gap: 1rem 3rem; align-content: center; align-items: start; }
+        & .lab-hero__role { grid-area: role; }
+        & .lab-hero__name { grid-area: name; margin-bottom: 1rem; font-size: 11.3vw; white-space: nowrap; }
+        & .lab-hero__tag { grid-area: tag; }
+        & .lab-hero__text { grid-area: text; }
+        & .lab-hero__cta { grid-area: cta; }
+        & .lab-hero__stage { grid-area: stage; width: min(100%, 44rem); justify-self: end; }
+    }
+    & .chrome-frame { display: block; padding: 5px; border-radius: 0.625rem; background: var(--chrome-rim) 0 0 / 200% 200%; transition: background-position var(--ease); }
+    & .chrome-frame img { border-radius: 0.3rem; }
+    & .chrome-frame:hover { background-position: 100% 100%; }
+    & .plate { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; width: fit-content; max-width: calc(100% - 1rem); margin: 0.75rem 0 0 auto; padding: 0.75rem 1.125rem; border: 1px solid var(--color-border); border-radius: 0.375rem; background: var(--glass); backdrop-filter: blur(14px); font-size: 0.875rem; color: var(--color-soft); }
+    & .plate b { font-weight: 600; color: var(--color-text); }
+
+    /* Buttons */
+    & .lab-btn { border: 1px solid var(--color-border-strong); border-radius: 99px; background: var(--glass); transition: border-color var(--ease), background-position var(--ease); }
+    & .lab-btn--primary { border-color: #ffffff80; background: linear-gradient(180deg, #fff, #cfd2d6 38%, #a5a9ae 52%, #dcdee1 70%, #fff) 0 0 / 100% 180%; color: #0b0b0d; font-weight: 600; }
+    & .lab-btn:hover, & .lab-btn.is-hover { border-color: #fff; background-position: 0 100%; }
+    & .lab-btn:focus-visible, & .lab-btn.is-focus { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+    /* Filter: the active one becomes a piece of chrome. */
+    & .filter-btn { padding: 0.5rem 1rem; }
+    & .filter-btn[aria-pressed="true"] { border-color: #fff; background: linear-gradient(180deg, #fff, #cfd2d6 40%, #a5a9ae 54%, #eceded); color: #0b0b0d; }
+
+    /* Cards: no box. A chrome-rimmed picture with its text beside or under it; the first one leads. */
+    & .lt-card { overflow: visible; border: 0; background: none; }
+    & .lt-card > div:first-child { padding: 1px; border-radius: 0.5rem; background: var(--chrome-rim) 0 0 / 200% 200%; transition: background-position var(--ease), padding var(--ease); }
+    & .lt-card img { border-radius: calc(0.5rem - 1px); scale: 1 !important; }
+    & .lt-card:is(:hover, :focus-visible) > div:first-child { background-position: 100% 100%; }
+    & .lt-card > div:last-child { padding: 1rem 0.25rem 0.5rem; }
+    & .lt-card :is(h2, h3) { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.15; text-transform: uppercase; }
+    & .lt-card span.rounded-full { padding-inline: 0; border: 0; }
+    & .lt-card span.rounded-full + span.rounded-full::before { content: "/"; margin-right: 0.375rem; color: var(--color-chrome); }
+    & .projects-grid { gap: 2.5rem 2rem; }
+    @media (min-width: 1024px) {
+        & .projects-grid { grid-auto-flow: dense; }
+        & .projects-grid > a:first-child { grid-column: span 2; grid-row: span 2; }
+        & .projects-grid > a:first-child :is(h2, h3) { font-size: 2.5rem; }
+    }
+
+    /* Panels: frosted, because the light spill is behind them. */
+    & #project :is(section, header > div).border, & #project .rounded-frame { background: var(--glass); }
+
+    & #project .year { background: var(--chrome); background-clip: text; }
+
+    /* Console: smoked chrome, sodium LEDs. */
+    & project-console.finish-auto {
+        --fin-base: #1a1a1c; --fin-hi: #74777d; --fin-lo: #060607; --fin-ink: #eeece8; --fin-chrome-hi: #ffffff; --fin-chrome-lo: #2b2d31;
+        --fin-screen: #0a0a0b; --fin-pearl-a: #6c7077; --fin-pearl-b: #8a4a2c; --fin-accent: #ff9463; --fin-led: #ff9463; --fin-wash: #ff9463;
+        --fin-glow: 0.4; --fin-sheen: 0.6; --fin-chrome-shell: 1; --fin-chrome-display: 1;
+        --ds-face-hi: #4a4c51; --ds-face-mid: #2a2b2f; --ds-face-lo: #151517; --ds-bevel-hi: #6b6e74; --ds-bevel-lo: #1c1c1f;
+        --dp-motif-color: #f4f5f6; --dp-motif-halo-color: #85898f;
+        & .pad--off .pad__face::before { background: #1c1c1f; }
+        & .pad--off .pad__face::after { background: #161618; }
+    }
+}
