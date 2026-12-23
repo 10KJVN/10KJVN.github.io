@@ -11,7 +11,8 @@
  *   />
  *
  * Each slide is a regular <Media>, so lightbox, borders, captions and cropping behave exactly
- * like everywhere else. Built on native scroll-snap: touch swipe, keyboard and reduced-motion
+ * like everywhere else. With the lightbox open, its arrows go through the slides of this carousel only
+ * (`data-lightbox-group`, see src/lib/lightbox.ts). The carousel itself stays where it was. Built on native scroll-snap: touch swipe, keyboard and reduced-motion
  * come from the browser, the script only adds buttons, indicators and autoplay.
  */
 import Media from "./Media.astro";
@@ -22,6 +23,8 @@ interface Slide {
     caption?: string;
     /** Larger file for the lightbox. Falls back to `src`. */
     fullSrc?: string;
+    /** The expand icon in the corner, see Media.astro. By default only on a slide that is really cropped. */
+    expandHint?: "auto" | "show" | "hide";
 }
 
 interface Props {
@@ -60,6 +63,7 @@ const slideList: Slide[] = multiple ? [slides[count - 1], ...slides, slides[0]] 
 <div
         class="carousel my-8"
         data-carousel
+        data-lightbox-group={lightbox && multiple ? "" : undefined}
         data-autoplay={canAutoplay ? "true" : "false"}
         data-interval={interval}
         role="group"
@@ -91,6 +95,7 @@ const slideList: Slide[] = multiple ? [slides[count - 1], ...slides, slides[0]] 
                                     alt={slide.alt}
                                     caption={slide.caption}
                                     fullSrc={slide.fullSrc}
+                                    expandHint={slide.expandHint}
                                     lightbox={lightbox}
                                     aspect={aspect}
                                     position={position}
@@ -433,7 +438,9 @@ const slideList: Slide[] = multiple ? [slides[count - 1], ...slides, slides[0]] 
                 // Announce slide changes only while nothing is moving them on its own.
                 this.status?.setAttribute("aria-live", playing ? "off" : "polite");
 
-                const running: boolean = playing && !this.hovering && !this.interacting && this.visible && !document.hidden;
+                // Also holds still behind an open lightbox. Closing it puts the focus back on the slide, which runs this again.
+                const covered: boolean = document.documentElement.classList.contains("lightbox-open");
+                const running: boolean = playing && !this.hovering && !this.interacting && !covered && this.visible && !document.hidden;
                 if (running) this.timer = window.setInterval(() => this.goTo(this.pos + 1), this.interval);
                 }
             }

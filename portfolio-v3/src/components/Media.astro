@@ -1,9 +1,9 @@
 ---
 import Img from "./Img.astro";
 import Icon from "./Icon.astro";
-import { resolveImage, resolveVideo } from "../lib/media";
+import { hiddenByCrop, imageSize, resolveImage, resolveVideo } from "../lib/media";
 
-type Aspect = "16:9" | "16:10" | "4:3" | "1:1" | "4:5" | "5:7" | "9:16" | "21:9";
+type Aspect = "16:9" | "16:10" | "3:2" | "4:3" | "1:1" | "4:5" | "5:7" | "9:16" | "21:9";
 
 interface Props {
     src: string;
@@ -14,6 +14,10 @@ interface Props {
      *  MP4 with its own controls: a separate expand button in the corner, so those controls keep working.
      *  An MP4 opens with controls, playing and muted, and continues from the same position. */
     lightbox?: boolean;
+    /** The small expand icon in the corner of media that opens in the lightbox. It never decides whether it opens.
+     *  "auto" (default): only when the page shows a real crop, so opening it reveals more of the picture.
+     *  "show" / "hide": always / never. A video with its own controls keeps its button: that is what opens it. */
+    expandHint?: "auto" | "show" | "hide";
     /** Larger file for the lightbox. Falls back to `src`. */
     fullSrc?: string;
     /** Pixel size of the file. Optional: read from the file at build time, so the space is reserved before it loads. */
@@ -38,7 +42,7 @@ interface Props {
 }
 
 const {
-    src, alt, caption, lightbox = false, fullSrc, width, height,
+    src, alt, caption, lightbox = false, expandHint = "auto", fullSrc, width, height,
     autoPlay = false, muted = false, loop = false, controls,
     aspect = null, position = "", sizes, priority = false,
 } = Astro.props;
@@ -59,6 +63,7 @@ const surfaceTrigger: boolean = clipLightbox || (playerLightbox && !showControls
 const aspectClasses: Record<Aspect, string> = {
     "16:9": "aspect-video",
     "16:10": "aspect-[16/10]",
+    "3:2": "aspect-[3/2]",
     "4:3": "aspect-[4/3]",
     "1:1": "aspect-square",
     "4:5": "aspect-[4/5]",
@@ -86,6 +91,27 @@ const lightboxVideo = fullVideo ?? video;
 const fullInfo = lightboxVideo
     ? { width: lightboxVideo.width ?? video?.width, height: lightboxVideo.height ?? video?.height }
     : await resolveImage(fullSrc ?? src);
+
+/*
+ * Is part of the picture hidden on the page? Worked out here, at build time, from the shape of the box and of the
+ * file the lightbox opens. If a size can't be read the answer is no: a missing icon beats a wrong one.
+ */
+const CROP_HINT_FROM = 0.15; // smallest hidden share that counts. Lower = more icons. A 3:2 photo in a 4:3 box hides 0.11.
+const shape = (size?: { width?: number; height?: number }): number | null =>
+    size?.width && size?.height ? size.width / size.height : null;
+const boxShape = async (): Promise<number | null> => {
+    if (aspect) {
+        const [w, h] = aspect.split(":").map(Number);
+        return w / h;
+    }
+    return fullSrc ? shape(video ?? await imageSize(src)) : null; // not cropped by CSS, but the full file may show more
+};
+const isCropped = async (): Promise<boolean> => {
+    const box = await boxShape();
+    const file = shape(lightboxVideo ? fullInfo : await imageSize(fullSrc ?? src));
+    return box !== null && file !== null && hiddenByCrop(box, file) >= CROP_HINT_FROM;
+};
+const showHint: boolean = lightbox && (expandHint === "show" || (expandHint === "auto" && await isCropped()));
 
 const videoAttrs = video
     ? {
@@ -124,7 +150,7 @@ const videoAttrs = video
                             class="lightbox-trigger"
                     >
                         <video {...videoAttrs}></video>
-                        <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>
+                        {showHint && <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>}
                     </button>
             ) : playerLightbox ? (
                     <div class="video-expand">
@@ -158,7 +184,7 @@ const videoAttrs = video
                     class="lightbox-trigger"
             >
                 <Img src={src} alt={alt} width={width} height={height} sizes={sizes} loading={priority ? "eager" : "lazy"} style={cropStyle} class={imageClass} />
-                <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>
+                {showHint && <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>}
             </button>
     ) : (
             <Img src={src} alt={alt} width={width} height={height} sizes={sizes} loading={priority ? "eager" : "lazy"} style={cropStyle} class={imageClass} />

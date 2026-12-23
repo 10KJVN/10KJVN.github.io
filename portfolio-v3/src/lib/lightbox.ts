@@ -14,6 +14,10 @@
  *             position. The inline video is paused meanwhile and gets the position back on close (resuming if it
  *             was playing). See openPlayer() / closePlayer().
  *
+ * Carousels: a trigger inside a [data-lightbox-group] (Carousel.astro sets it) can be browsed from the lightbox with
+ * the arrow buttons, the arrow keys or a swipe. Only that group's own slides take part, and it loops like the carousel.
+ * The page behind it doesn't move: closing returns to the slide that was opened. See step().
+ *
  * Lifecycle: the <dialog> is built on first use and rebuilt if a page transition removed it. It is closed
  * before every navigation. Styles: the "lightbox" rules in src/styles/global.css.
  */
@@ -22,9 +26,9 @@ const OPEN_CLASS = "lightbox-open"; // on <html> while open: stops the page behi
 /* ------------------------------------------------------------------ *
  * Lightbox with zoom and pan.
  *   Mouse     wheel = zoom at cursor, drag = pan, double-click = zoom in / reset
- *   Touch     pinch = zoom, drag = pan, double-tap = zoom in / reset
- *   Keyboard  + / - zoom, 0 reset, arrow keys pan (when zoomed), Esc closes
- *   Buttons   zoom out, zoom in, fit
+ *   Touch     pinch = zoom, drag = pan, double-tap = zoom in / reset, swipe = previous / next (carousel, not zoomed)
+ *   Keyboard  + / - zoom, 0 reset, Esc closes, arrow keys pan when zoomed. Not zoomed: left / right = previous / next
+ *   Buttons   zoom out, zoom in, fit, and previous / next for a carousel
  * The zoom and pan listeners live on the dialog itself, so none of this can touch normal page scrolling.
  * ------------------------------------------------------------------ */
 type ViewerMedia = HTMLImageElement | HTMLVideoElement;
@@ -32,10 +36,15 @@ type ViewerMedia = HTMLImageElement | HTMLVideoElement;
 const BUTTON_STEP = 1.5; // zoom factor for the +/- buttons and keys
 const PAN_STEP = 80; // px per arrow key press
 const TAP_MS = 300; // double-tap window
+const SWIPE_PX = 50; // how far a finger has to travel sideways to change slide
 
 let dialog: HTMLDialogElement | null = null;
 let opener: HTMLElement | null = null;
 let media: ViewerMedia | null = null;
+
+// The triggers that can be browsed, in order, and which one is shown. Outside a carousel: just the one that was opened.
+let group: HTMLElement[] = [];
+let index = 0;
 
 const view = { scale: 1, x: 0, y: 0 };
 let natural = { w: 0, h: 0 }; // pixel size of the file shown
@@ -78,6 +87,14 @@ const build = (): HTMLDialogElement => {
         <button type="button" class="lightbox__close" aria-label="Close image viewer">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
+        <button type="button" class="lightbox__nav lightbox__nav--prev" data-step="-1" aria-label="Previous image">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button type="button" class="lightbox__nav lightbox__nav--next" data-step="1" aria-label="Next image">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <span class="lightbox__count label" data-count aria-hidden="true"></span>
+        <span class="sr-only" data-count-status aria-live="polite"></span>
         <div class="lightbox__stage">
             <figure class="lightbox__figure">
                 <img class="lightbox__img lightbox__media" alt="" decoding="async" draggable="false" />
@@ -86,33 +103,38 @@ const build = (): HTMLDialogElement => {
             </figure>
         </div>`;
 
-    // Anything except the media, caption and zoom controls closes it, including the close button.
+    // Anything except the media, caption, arrows and zoom controls closes it, including the close button.
     el.addEventListener("click", (event: MouseEvent) => {
         if (performance.now() < suppressCloseUntil) return; // the click that ended a drag
         const target = event.target as Element;
-        if (!target.closest(".lightbox__media, .lightbox__caption, .lightbox__tools")) el.close();
+        if (!target.closest(".lightbox__media, .lightbox__caption, .lightbox__tools, .lightbox__nav")) el.close();
     });
 
     // Fires for the close button, Escape and backdrop clicks alike.
     el.addEventListener("close", () => {
         document.documentElement.classList.remove(OPEN_CLASS);
-        const clip = el.querySelector<HTMLVideoElement>(".lightbox__video");
-        session?.abort();
-        session = null;
-        if (clip) {
-            closePlayer(clip);
-            clip.pause();
-            clip.removeAttribute("src");
-            clip.removeAttribute("poster");
-            clip.load(); // without this the browser keeps downloading the file that was playing
-        }
+        release(el);
         media = null;
+        group = [];
         opener?.focus();
         opener = null;
     });
 
     document.body.append(el);
     return el;
+};
+
+/** Let go of whatever is shown: on close, and before the next slide of a carousel. */
+const release = (el: HTMLDialogElement): void => {
+    session?.abort();
+    session = null;
+    const clip = el.querySelector<HTMLVideoElement>(".lightbox__video");
+    if (!clip?.hasAttribute("src")) return;
+    closePlayer(clip);
+    clip.pause();
+    clip.removeAttribute("src");
+    clip.removeAttribute("poster");
+    clip.load(); // without this the browser keeps downloading the file that was playing
 };
 
 /** Size the media to fit the stage, then re-measure where its centre sits. */
@@ -196,6 +218,7 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     let pinch: { dist: number; scale: number } | null = null;
     let downAt = { x: 0, y: 0 };
     let dragged = false;
+    let pinched = false; // two fingers at any moment since the first one went down: never a swipe
     let lastTap = { t: 0, x: 0, y: 0 };
 
     const spread = (): number => {
@@ -211,6 +234,7 @@ const bindInteractions = (el: HTMLDialogElement): void => {
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         downAt = { x: event.clientX, y: event.clientY };
         dragged = false;
+        pinched = pointers.size > 1;
         if (pointers.size === 2) pinch = { dist: spread(), scale: view.scale };
     });
 
@@ -243,6 +267,14 @@ const bindInteractions = (el: HTMLDialogElement): void => {
             suppressCloseUntil = performance.now() + 80;
             return;
         }
+        const dx = event.clientX - downAt.x;
+        const swiped = event.type === "pointerup" && event.pointerType !== "mouse" && !pinched && group.length > 1
+            && view.scale <= 1.001 && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(event.clientY - downAt.y);
+        if (swiped) {
+            suppressCloseUntil = performance.now() + 80;
+            step(dx < 0 ? 1 : -1);
+            return;
+        }
         // A tap or click, not a drag. Double-click / double-tap is detected here from pointer events
         // (touch has no reliable dblclick, and this keeps mouse and touch behaving the same).
         const now = performance.now();
@@ -256,6 +288,11 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
 
+    // Without this, browsers count a very fast swipe as a scroll and swallow the next tap, e.g. on an arrow button.
+    el.addEventListener("touchmove", (event: TouchEvent) => {
+        if (zoomable() && event.cancelable && (event.target as Element).closest(".lightbox__media")) event.preventDefault();
+    }, { passive: false });
+
     // Wheel / trackpad pinch (which arrives as ctrl+wheel) zoom at the cursor.
     el.addEventListener("wheel", (event: WheelEvent) => {
         if (!zoomable()) return;
@@ -265,7 +302,15 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     }, { passive: false });
 
     el.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.ctrlKey || event.metaKey || event.altKey || !zoomable()) return;
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        // Left and right change slide, except when zoomed in (they pan) or on a video's own controls (they seek).
+        const side = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+        if (side !== 0 && group.length > 1 && view.scale <= 1.001 && !(event.target instanceof HTMLVideoElement)) {
+            event.preventDefault();
+            step(side);
+            return;
+        }
+        if (!zoomable()) return;
         const c = centre();
         switch (event.key) {
             case "+": case "=": event.preventDefault(); zoomAt(view.scale * BUTTON_STEP, c.x, c.y); break;
@@ -281,6 +326,8 @@ const bindInteractions = (el: HTMLDialogElement): void => {
     el.querySelector("[data-zoom='in']")?.addEventListener("click", () => { const c = centre(); zoomAt(view.scale * BUTTON_STEP, c.x, c.y); });
     el.querySelector("[data-zoom='out']")?.addEventListener("click", () => { const c = centre(); zoomAt(view.scale / BUTTON_STEP, c.x, c.y); });
     el.querySelector("[data-zoom='fit']")?.addEventListener("click", reset);
+    el.querySelectorAll<HTMLElement>("[data-step]").forEach((button) =>
+        button.addEventListener("click", () => step(Number(button.dataset.step))));
 
     window.addEventListener("resize", () => { if (el.open) layout(); });
 };
@@ -333,14 +380,25 @@ const closePlayer = (clip: HTMLVideoElement): void => {
     resumeInline = false;
 };
 
-const open = (trigger: HTMLElement): void => {
-    // Rebuild if the node was removed (e.g. by a page swap).
-    if (!dialog || !dialog.isConnected) {
-        dialog = build();
-        bindInteractions(dialog);
-    }
+/** Every slide of the trigger's own carousel. Its looping copies are left out, and so is the rest of the page. */
+const groupOf = (trigger: HTMLElement): HTMLElement[] => {
+    const root = trigger.closest("[data-lightbox-group]");
+    if (!root) return [trigger];
+    return [...root.querySelectorAll<HTMLElement>("[data-lightbox]")].filter((el) => !el.closest("[data-clone]"));
+};
 
-    session?.abort();
+/** Go to the previous (-1) or next (1) slide. Past the last one comes the first again, as in the carousel. */
+const step = (by: number): void => {
+    if (!dialog?.open || group.length < 2) return;
+    index = (index + by + group.length) % group.length;
+    release(dialog);
+    show(group[index]);
+    layout();
+};
+
+/** Put one trigger's image or video in the dialog. */
+const show = (trigger: HTMLElement): void => {
+    if (!dialog) return;
     session = new AbortController();
     const { signal } = session;
 
@@ -354,11 +412,23 @@ const open = (trigger: HTMLElement): void => {
         ? trigger.querySelector<HTMLVideoElement>("video") ?? trigger.parentElement?.querySelector<HTMLVideoElement>("video")
         : trigger.querySelector<HTMLImageElement | HTMLVideoElement>(isClip ? "video" : "img");
     if (!thumb) return;
+    const browsable = group.length > 1;
+    dialog.toggleAttribute("data-group", browsable);
+    $<HTMLElement>("[data-count]").textContent = browsable ? `${index + 1} / ${group.length}` : "";
+    $<HTMLElement>("[data-count-status]").textContent = browsable
+        ? `${index + 1} of ${group.length}${trigger.dataset.caption ? `: ${trigger.dataset.caption}` : ""}`
+        : "";
+    if (browsable) {
+        // Slides that were never on screen are still waiting to load. Fetch the small files of both neighbours now.
+        for (const by of [-1, 1]) {
+            const next = group[(index + by + group.length) % group.length].querySelector("img");
+            if (next) next.loading = "eager";
+        }
+    }
     dialog.toggleAttribute("data-player", isPlayer);
     dialog.setAttribute("aria-label", isPlayer ? "Video player" : "Image viewer");
     $<HTMLElement>(".lightbox__close").setAttribute("aria-label", isPlayer ? "Close video player" : "Close image viewer");
 
-    opener = trigger;
     caption.textContent = trigger.dataset.caption ?? "";
     caption.hidden = !caption.textContent;
     view.scale = 1;
@@ -390,22 +460,26 @@ const open = (trigger: HTMLElement): void => {
         img.hidden = false;
         media = img;
         const t = thumb as HTMLImageElement;
+        const loaded: boolean = t.complete && t.naturalWidth > 0;
         const thumbUrl: string = t.currentSrc || t.src; // already cached, so it appears instantly
         const fullUrl: string = trigger.dataset.full
             ? new URL(trigger.dataset.full, window.location.href).href
             : thumbUrl;
         natural = known.w ? known : { w: t.naturalWidth, h: t.naturalHeight };
         img.alt = t.alt;
-        img.src = thumbUrl;
-        img.onload = () => {
+        img.removeAttribute("src"); // or the previous picture stays visible, in this one's shape, until this one is there
+        delete img.dataset.media;
+        img.toggleAttribute("data-skeleton", !loaded); // still loading: the site's placeholder (src/lib/mediaState.ts)
+        img.addEventListener("load", () => {
             if (!natural.w && img.naturalWidth) { natural = { w: img.naturalWidth, h: img.naturalHeight }; layout(); }
-        };
+        }, { signal });
+        img.src = thumbUrl;
 
         // Swap in the full-resolution file once it has loaded (the box is already sized, so nothing jumps).
         if (fullUrl !== thumbUrl) {
             const preload = new Image();
             preload.onload = () => {
-                if (opener === trigger && dialog?.open) img.src = fullUrl;
+                if (!signal.aborted) img.src = fullUrl;
             };
             preload.src = fullUrl;
         }
@@ -417,6 +491,21 @@ const open = (trigger: HTMLElement): void => {
         caption.hidden = false;
         layout();
     }, { once: true, signal });
+};
+
+const open = (trigger: HTMLElement): void => {
+    // Rebuild if the node was removed (e.g. by a page swap).
+    if (!dialog || !dialog.isConnected) {
+        dialog = build();
+        bindInteractions(dialog);
+    }
+
+    opener = trigger; // gets the focus back on close, also after browsing: its slide is still the visible one
+    group = groupOf(trigger);
+    index = Math.max(0, group.indexOf(trigger));
+    release(dialog);
+    show(trigger);
+    if (!media) return; // nothing to show: the trigger has no image or video in it
 
     document.documentElement.classList.add(OPEN_CLASS);
     dialog.showModal();
