@@ -85,6 +85,12 @@ const current = (href: string): "page" | undefined => {
     if (!toggle || !links || toggle.dataset.bound) return;
     toggle.dataset.bound = "true";
     toggle.addEventListener("click", () => setOpen(!isOpen()));
+    // The links come before this button in the document, so Tab from an open menu would jump past them.
+    toggle.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.shiftKey || !isOpen()) return;
+      event.preventDefault();
+      links.querySelector("a")?.focus();
+    });
     links.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setOpen(false));
     });

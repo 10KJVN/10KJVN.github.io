@@ -1,14 +1,18 @@
 ---
 import Img from "./Img.astro";
+import Icon from "./Icon.astro";
 import { resolveImage, resolveVideo } from "../lib/media";
+
+type Aspect = "16:9" | "16:10" | "4:3" | "1:1" | "5:7" | "9:16" | "21:9";
 
 interface Props {
     src: string;
     alt: string;
     caption?: string;
     /** Opens the media in the shared lightbox. Off by default.
-     *  Image or GIF clip: the whole thing is the button. Native MP4: a separate expand button in its corner,
-     *  so the video's own controls keep working; the lightbox continues from the same position. */
+     *  Image, GIF clip or MP4 without controls (`autoPlay`): the whole thing is the button.
+     *  MP4 with its own controls: a separate expand button in the corner, so those controls keep working.
+     *  An MP4 opens with controls, playing and muted, and continues from the same position. */
     lightbox?: boolean;
     /** Larger file for the lightbox. Falls back to `src`. */
     fullSrc?: string;
@@ -24,7 +28,7 @@ interface Props {
     /** Video only. Shows the play/pause bar. Defaults to on, unless `autoPlay` is set. */
     controls?: boolean;
     /** Thumbnail crop (CSS only). The lightbox still opens the full, uncropped image. */
-    aspect?: "16:9" | "4:3" | "1:1" | "5:7";
+    aspect?: Aspect;
     /** CSS object-position for the crop, e.g. "center 20%". Empty means centered. */
     position?: string;
     /** Rendered width hint so the browser can pick a smaller file. Default assumes a full-width image. */
@@ -47,13 +51,24 @@ const video = /\.(mp4|gif)$/i.test(src) ? await resolveVideo(src) : null;
 const lazyClip: boolean = Boolean(video && (video.fromGif || autoPlay));
 const clipLightbox: boolean = lightbox && Boolean(video?.fromGif);
 const playerLightbox: boolean = lightbox && Boolean(video) && !video?.fromGif;
+// Native controls: on for a plain MP4, off for an autoplay clip unless asked for.
+const showControls: boolean = Boolean(video) && !video?.fromGif && (controls ?? !lazyClip);
+// Without controls of its own the whole video can be the lightbox button, exactly like an image.
+const surfaceTrigger: boolean = clipLightbox || (playerLightbox && !showControls);
 
-const aspectClasses: Record<"16:9" | "4:3" | "1:1" | "5:7", string> = {
+const aspectClasses: Record<Aspect, string> = {
     "16:9": "aspect-video",
+    "16:10": "aspect-[16/10]",
     "4:3": "aspect-[4/3]",
     "1:1": "aspect-square",
     "5:7": "aspect-[5/7]",
+    "9:16": "aspect-[9/16]",
+    "21:9": "aspect-[21/9]",
 };
+
+// The button's name. Falls back to the caption, so a file with an empty alt doesn't become an unnamed button.
+const description: string = alt || caption || "";
+const enlargeLabel = (what: string): string => (description ? `Enlarge ${what}: ${description}` : `Enlarge ${what}`);
 
 const cropClass: string = aspect ? `${aspectClasses[aspect]} object-cover` : "";
 const cropStyle: string | undefined = position ? `object-position: ${position}` : undefined;
@@ -82,36 +97,33 @@ const videoAttrs = video
         loop: loop || video.fromGif,
         playsinline: true,
         preload: "none",
-        "aria-label": alt,
+        "aria-label": description || undefined,
         class: imageClass,
         style: cropStyle,
-        ...(lazyClip
-            ? { "data-lazy-video": "", "data-src": video.src }
-            : { src: video.src, controls: controls ?? true }),
+        controls: showControls,
+        // A placeholder until the poster is there. A video without a poster only gets one if it will load by itself.
+        "data-skeleton": video.poster || lazyClip ? "" : undefined,
+        ...(lazyClip ? { "data-lazy-video": "", "data-src": video.src } : { src: video.src }),
     }
     : {};
 ---
 
 <figure class="my-8">
     {video ? (
-            clipLightbox ? (
+            surfaceTrigger ? (
                     <button
                             type="button"
                             data-lightbox
-                            data-kind="video"
+                            data-kind={clipLightbox ? "video" : "player"}
                             data-full={lightboxVideo?.src}
                             data-w={fullInfo.width}
                             data-h={fullInfo.height}
                             data-caption={caption ?? ""}
-                            aria-label={`Enlarge animation: ${alt}`}
+                            aria-label={enlargeLabel(clipLightbox ? "animation" : "video")}
                             class="lightbox-trigger"
                     >
                         <video {...videoAttrs}></video>
-                        <span aria-hidden="true" class="lightbox-trigger__badge">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                            </svg>
-                        </span>
+                        <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>
                     </button>
             ) : playerLightbox ? (
                     <div class="video-expand">
@@ -124,12 +136,10 @@ const videoAttrs = video
                                 data-w={fullInfo.width}
                                 data-h={fullInfo.height}
                                 data-caption={caption ?? ""}
-                                aria-label={`Enlarge video: ${alt}`}
+                                aria-label={enlargeLabel("video")}
                                 class="video-expand__button"
                         >
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                            </svg>
+                            <Icon name="expand" size={14} />
                         </button>
                     </div>
             ) : (
@@ -143,18 +153,11 @@ const videoAttrs = video
                     data-w={fullInfo.width}
                     data-h={fullInfo.height}
                     data-caption={caption ?? ""}
-                    aria-label={`Enlarge image: ${alt}`}
+                    aria-label={enlargeLabel("image")}
                     class="lightbox-trigger"
             >
                 <Img src={src} alt={alt} width={width} height={height} sizes={sizes} loading={priority ? "eager" : "lazy"} style={cropStyle} class={imageClass} />
-                <span
-                        aria-hidden="true"
-                        class="lightbox-trigger__badge"
-                >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-            </span>
+                <span aria-hidden="true" class="lightbox-trigger__badge"><Icon name="expand" size={14} /></span>
             </button>
     ) : (
             <Img src={src} alt={alt} width={width} height={height} sizes={sizes} loading={priority ? "eager" : "lazy"} style={cropStyle} class={imageClass} />
@@ -169,13 +172,15 @@ const videoAttrs = video
 <script>
     // The zoomable viewer behind <Media lightbox>. It sets itself up when imported.
     import "../lib/lightbox";
+    import { settle, showPoster } from "../lib/mediaState";
 
     const REDUCED: MediaQueryList = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     /* ------------------------------------------------------------------ *
      * Lazy clips: GIF replacements and autoplay videos.
      * Nothing is downloaded until the clip is near the viewport, and it pauses again once it leaves.
-     * Reduced motion: no autoplay. The poster is shown with a play control instead.
+     * Reduced motion: no autoplay. The poster is shown with a play control instead, unless the clip opens in the
+     * lightbox: then the whole clip is a button already, and it plays there.
      * ------------------------------------------------------------------ */
     const clipObserver = new IntersectionObserver(
         (entries) => {
@@ -184,7 +189,7 @@ const videoAttrs = video
                 const lazyClip = clip.hasAttribute("data-lazy-video");
                 if (entry.isIntersecting) {
                     // Posters load late too: browsers would otherwise fetch every poster on page load.
-                    if (clip.dataset.poster && !clip.getAttribute("poster")) clip.poster = clip.dataset.poster;
+                    if (clip.dataset.poster && !clip.getAttribute("poster")) showPoster(clip, clip.dataset.poster);
                     if (!lazyClip) continue;
                     if (!clip.getAttribute("src") && clip.dataset.src) clip.src = clip.dataset.src;
                     const inLightbox = clip.dataset.inLightbox !== undefined; // the lightbox is playing it instead
@@ -199,7 +204,10 @@ const videoAttrs = video
 
     const watchClips = (): void => {
         document.querySelectorAll<HTMLVideoElement>("video[data-poster], video[data-lazy-video]").forEach((clip) => {
-            if (REDUCED.matches && clip.hasAttribute("data-lazy-video")) clip.controls = true;
+            if (REDUCED.matches && clip.hasAttribute("data-lazy-video")) {
+                if (!clip.closest("[data-lightbox]")) clip.controls = true;
+                if (!clip.dataset.poster) settle(clip, true); // nothing will load by itself, so nothing to wait for
+            }
             clipObserver.observe(clip);
         });
     };

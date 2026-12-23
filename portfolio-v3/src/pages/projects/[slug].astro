@@ -17,7 +17,7 @@ import { resolveFeatureHref } from "../../lib/resolveFeatureHref";
 import BackToTop from "../../components/BackToTop.astro";
 import PageEndNav from "../../components/PageEndNav.astro";
 import { getPageNav } from "../../lib/pageNav";
-import { isInBuild, isPreview } from "../../lib/content";
+import { isArchived, isInBuild, isPreview } from "../../lib/content";
 import PreviewBanner from "../../components/PreviewBanner.astro";
 
 export async function getStaticPaths() {
@@ -49,18 +49,27 @@ const projectFeatures = allFeatures
 const singleFeature: boolean = projectFeatures.length === 1;
 
 const nav = await getPageNav("project", project.id);
+
+// An archived project sits under the archive, so the breadcrumb leads back to the list it is actually in.
+const trail = [
+    { label: "Projects", href: "/projects" },
+    ...(isArchived(project) ? [{ label: "Archive", href: "/projects/archive" }] : []),
+    { label: project.data.title },
+];
 ---
 
 <Layout
         title={`${project.data.title} | Jahva's Portfolio`}
         description={project.data.description}
+        image={project.data.thumbnail}
+        type="article"
         width="wide"
 >
     <article class="mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16">
         {isPreview(project) && <PreviewBanner />}
 
         <PageHero
-                trail={[{ label: "Projects", href: "/projects" }, { label: project.data.title }]}
+                trail={trail}
                 data={project.data}
         />
 

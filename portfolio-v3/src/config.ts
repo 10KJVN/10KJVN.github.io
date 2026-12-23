@@ -37,6 +37,15 @@ export const siteConfig = {
         label: "Download CV",
     },
 
+    /**
+     * Link previews: what LinkedIn, Discord and others show when a page is shared. Project and feature pages use their
+     * own thumbnail; every other page uses `image`. A dedicated 1200x630 PNG or JPG would look best here.
+     */
+    share: {
+        siteName: "Jahvairo Monkau",
+        image: "/images/thumbnails/DirtJamThumb.png",
+    },
+
     /** Table of contents on project/feature pages. */
     toc: {
         /** Pages with fewer headings than this don't get a TOC (it would add nothing). */

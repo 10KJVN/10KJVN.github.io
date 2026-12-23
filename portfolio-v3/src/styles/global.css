@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* The light-theme palette (the --lt-* variables) and its light-only touches: three variants to compare. */
 @import "./light-theme.css";
+/* Loading placeholders for images and video posters. */
+@import "./skeleton.css";
 
 /* Self-hosted fonts (Latin subset, variable weights). Files are in public/fonts and preloaded in Layout.astro,
    so there is no third-party request and no render-blocking @import chain. */
@@ -50,6 +52,8 @@
   /* Text */
   --color-text:  light-dark(var(--lt-text), #E6EAF4);
   --color-muted: light-dark(var(--lt-muted), #9AA3B8);
+  /* Running text, a step below --color-text. Light needs 80% to pass 4.5:1 on every surface (70% is 4.07:1). */
+  --color-soft:  light-dark(color-mix(in srgb, var(--lt-text) 80%, transparent), color-mix(in srgb, #E6EAF4 70%, transparent));
 
   /* Interactive accent: links, CTAs, focus ring.
      Dark: a lifted dusty cobalt, since #526DAA itself is only ~3.6:1 on midnight. */
@@ -234,7 +238,7 @@
     max-width: 68ch;
     line-height: 1.75;
     margin-bottom: 1rem;
-    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+    color: var(--color-soft);
   }
 
   .mdx-content ul,

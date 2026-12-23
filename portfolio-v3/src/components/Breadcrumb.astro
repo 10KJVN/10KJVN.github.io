@@ -17,7 +17,7 @@ const { trail, align = "left" } = Astro.props;
         {trail.map((crumb, i) => (
                 <li class="flex items-center gap-2">
                     {crumb.href ? (
-                            <a href={crumb.href} class="hover:text-text transition">{crumb.label}</a>
+                            <a href={crumb.href} class="-my-2 py-2 hover:text-text transition">{crumb.label}</a>
                     ) : (
                             <span class="text-text" aria-current="page">{crumb.label}</span>
                     )}

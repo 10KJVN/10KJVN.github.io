@@ -6,9 +6,9 @@
  *
  * This file has three parts:
  *   frontmatter  decides what to show (video kind, poster, D-pad links, branding) from the page's front matter.
- *   <style>      layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
+ *   style block  layout and base styles. The finish, D-pad colours and X/Y motif are layered on top by the
  *                files in src/styles/console/ and follow the site theme (see theme.css there).
- *   <script>     the <project-console> element: media switching, playback, the drag knob. See the class comment.
+ *   script block the <project-console> element: media switching, playback, the drag knob. See the class comment.
  *
  * Media rules:
  *   Still + video -> video first. The still stays selectable.
@@ -193,6 +193,7 @@ const STATUS_LABEL: Record<Status, string> = {
                                         preload="metadata"
                                         loop={loop || clip.fromGif}
                                         aria-label={`${alt} gameplay video`}
+                                        data-skeleton
                                 ></video>
                             </div>
                     )}
@@ -639,6 +640,9 @@ const STATUS_LABEL: Record<Status, string> = {
         color: var(--color-on-primary);
     }
     .tbtn[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+    /* Waiting for data: the icon breathes. Only after half a second, so a normal start never shows it. */
+    .tbtn[data-buffering] .icon { animation: buffering 1.1s ease-in-out 0.5s infinite alternate; }
+    @keyframes buffering { to { opacity: 0.3; } }
 
     /* Icons: which one shows is driven by state. The script sets data-playing on the Play/Pause button. */
     .tbtn .icon--pause { display: none; }
@@ -711,6 +715,10 @@ const STATUS_LABEL: Record<Status, string> = {
                 // `pause` also fires when playback ends, so these two keep the Play/Pause button right for every cause.
                 this.video.addEventListener("play", this.syncPlayState);
                 this.video.addEventListener("pause", this.syncPlayState);
+                // `waiting` = playing, but out of data (a slow connection). These end it.
+                this.video.addEventListener("waiting", () => this.playButton?.setAttribute("data-buffering", ""));
+                ["playing", "pause", "error"].forEach((type: string) =>
+                    this.video?.addEventListener(type, () => this.playButton?.removeAttribute("data-buffering")));
                 this.syncPlayState();
                 this.startVideo();
             }

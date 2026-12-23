@@ -25,6 +25,7 @@ interface Props {
 const { groups } = Astro.props;
 // `link` and `links` both work; this turns either one into a single list.
 const linksOf = (entry: TimelineEntry): TimelineLink[] => entry.links ?? (entry.link ? [entry.link] : []);
+const isExternal = (link: TimelineLink): boolean => /^https?:/.test(link.url);
 ---
 
 <!--
@@ -48,12 +49,18 @@ const linksOf = (entry: TimelineEntry): TimelineLink[] => entry.links ?? (entry.
                         {group.entries.map((entry) => (
                                 <li class="max-w-2xl">
                                     <h4 class="mb-1.5 text-lg font-semibold leading-snug text-text/90">{entry.title}</h4>
-                                    <p class="text-sm leading-relaxed text-text/70">{entry.description}</p>
+                                    <p class="text-sm leading-relaxed text-soft">{entry.description}</p>
                                     {linksOf(entry).length > 0 && (
-                                            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+                                            <div class="mt-1 flex flex-wrap gap-x-5">
                                                 {linksOf(entry).map((link: TimelineLink) => (
-                                                        <a href={link.url} class="text-sm text-accent hover:underline">
-                                                            {link.label} &rarr;
+                                                        <a
+                                                                href={link.url}
+                                                                target={isExternal(link) ? "_blank" : undefined}
+                                                                rel={isExternal(link) ? "noopener noreferrer" : undefined}
+                                                                class="py-1 text-sm text-accent hover:underline"
+                                                        >
+                                                            {link.label} <span aria-hidden="true">{isExternal(link) ? "↗" : "→"}</span>
+                                                            {isExternal(link) && <span class="sr-only">(opens in a new tab)</span>}
                                                         </a>
                                                 ))}
                                             </div>
