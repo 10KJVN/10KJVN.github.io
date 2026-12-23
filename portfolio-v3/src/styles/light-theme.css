@@ -190,20 +190,6 @@
 /* The hero eyebrow is a bare label in dark; as a pill it needs room inside. */
 :root[data-theme="light"] .lt-pill--pad { padding-inline: 1rem; }
 
-/* Section titles: a short teal-to-sunset bar under the heading. */
-:root[data-theme="light"] .section-header > :is(h1, h2)::after {
-  content: "";
-  display: block;
-  width: 3.5rem;
-  height: 3px;
-  margin-top: 0.6rem;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, var(--lt-primary), var(--lt-warm));
-  opacity: var(--lt-deco);
-}
-/* Centred headings: by the component's `centered` prop, or by a centred parent (Contact). */
-:root[data-theme="light"] :is(.section-header.text-center, .text-center .section-header) > :is(h1, h2)::after { margin-inline: auto; }
-
 /* Cards: a glossy Wii top edge and a soft shadow; on hover a warm frame. The image inside is untouched. */
 :root[data-theme="light"] .lt-card {
   background: linear-gradient(180deg, #FFFFFF 0%, var(--lt-surface) 100%);

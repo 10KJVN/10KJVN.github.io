@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* The light-theme palette (the --lt-* variables) and its light-only touches: three variants to compare. */
 @import "./light-theme.css";
+/* Its dark counterpart: the pills of the dark theme. */
+@import "./dark-theme.css";
 /* Loading placeholders for images and video posters. */
 @import "./skeleton.css";
 
@@ -406,11 +408,10 @@
     .lightbox__btn:not(:disabled):hover { color: var(--color-accent); background: var(--color-surface-alt); }
   }
 
-  .lightbox__close {
+  .lightbox__close,
+  .lightbox__nav {
     z-index: 1;
     position: absolute;
-    top: max(1rem, env(safe-area-inset-top));
-    right: max(1rem, env(safe-area-inset-right));
     display: grid;
     width: 2.75rem;
     height: 2.75rem;
@@ -421,9 +422,50 @@
     color: var(--color-text);
     cursor: pointer;
   }
+  .lightbox__close {
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+  }
 
-  /* Lightbox trigger: a restrained "this image opens" cue. Applies only to <Media lightbox>.
-   Tune with the three variables; the rest follows. */
+  /* Opened from a carousel: previous / next, always visible, and a counter. On a wide screen the arrows stand beside
+     the image; on a phone, where the image needs the full width, they sit at the bottom on both sides of the counter. */
+  .lightbox:not([data-group]) :is(.lightbox__nav, .lightbox__count) { display: none; }
+  .lightbox__nav { transition: color 0.2s ease, background-color 0.2s ease; }
+  .lightbox__nav--prev { left: calc(50% - 5.5rem); }
+  .lightbox__nav--next { right: calc(50% - 5.5rem); }
+  .lightbox__nav,
+  .lightbox__count { bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .lightbox__count {
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    height: 2.75rem;
+    place-items: center;
+    translate: -50% 0;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+  .lightbox[data-group] .lightbox__stage { padding-bottom: 5rem; }
+  .lightbox[data-group][data-zoomed] .lightbox__count { opacity: 0; } /* it would lie on top of the picture */
+  @media (hover: hover) {
+    .lightbox__nav:hover { color: var(--color-accent); background: var(--color-surface-alt); }
+  }
+  @media (min-width: 40rem) {
+    .lightbox__nav { top: 50%; bottom: auto; translate: 0 -50%; }
+    .lightbox__nav--prev { left: max(1rem, env(safe-area-inset-left)); }
+    .lightbox__nav--next { right: max(1rem, env(safe-area-inset-right)); }
+    .lightbox__count { bottom: 0; }
+    .lightbox[data-group] .lightbox__stage {
+      padding-inline: max(var(--lightbox-pad), 4.75rem); /* arrow + its margin, so it never covers the image */
+      padding-bottom: max(var(--lightbox-pad), 2.75rem);
+    }
+  }
+
+  /* Lightbox trigger. The pointer and a line around the frame say that it opens; most images show nothing else.
+     The corner icon is only there when <Media> decides so: a real crop, or `expandHint="show"`.
+     Tune with the three variables; the rest follows. */
   .lightbox-trigger {
     --zoom-badge-rest: 0.75;                        /* corner icon opacity at rest: 1 = solid, 0 = only on hover/focus */
     --zoom-frame-hover: var(--color-border-strong); /* frame line on hover/focus. Try: color-mix(in srgb, var(--color-accent) 55%, transparent) */

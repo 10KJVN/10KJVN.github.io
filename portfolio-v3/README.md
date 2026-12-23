@@ -31,6 +31,9 @@ Good starting points:
 - **Project links:** `links` in the front matter. The icon follows from the URL (GitHub, docs, game, website, file); `icon: globe` overrides it. No public source? Use `- unavailable: true`, optionally with a `note`.
 - **Filter pills that cover several tags:** `src/data/tagRelations.ts` ("Shaders" also shows "Graphics").
 - **Videos in the lightbox:** `lightbox` on `<Media>`. With `autoPlay` the whole clip opens it; otherwise the video keeps its own controls and gets a button in the corner.
+- **Expand icon on images:** only shown when the page hides at least 15% of the picture, so opening it reveals more. `expandHint="show"` or `"hide"` on `<Media>` (or on a carousel slide) overrides that. Images without the icon still open.
+- **Carousels:** with `lightbox` on (the default), the opened image has arrows, arrow keys and swipe for the slides of that carousel only.
+- **Dark pills:** tags, filters and link buttons share one look in `src/styles/dark-theme.css`. The light ones are in `light-theme.css`.
 - **Profiles and email:** `src/data/contact.ts` (footer and Contact page).
 
 ## 🧞 Commands

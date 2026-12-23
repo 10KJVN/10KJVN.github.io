@@ -26,6 +26,13 @@ async function sizeOf(url: string): Promise<Size | undefined> {
     return size;
 }
 
+/** Pixel size of a local image of any type (SVG and WebP too). Undefined when it can't be read. */
+export const imageSize = async (src: string): Promise<Size | undefined> =>
+    isLocal(src) && exists(src) ? sizeOf(src) : undefined;
+
+/** The share of a picture (0 to 1) that is cut off when it fills a box of another shape. Both are width / height. */
+export const hiddenByCrop = (box: number, file: number): number => 1 - Math.min(box / file, file / box);
+
 const isLocal = (src: string): boolean => src.startsWith("/") && !src.startsWith("//");
 const strip = (src: string): string => src.replace(/\.[^./]+$/, "");
 
