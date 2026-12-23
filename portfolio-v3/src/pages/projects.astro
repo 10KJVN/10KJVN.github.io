@@ -9,22 +9,11 @@ import SectionHeader from "../components/SectionHeader.astro";
 import FilterBar from "../components/FilterBar.astro";
 import ProjectsGrid from "../components/ProjectsGrid.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { isPublic, isPreview } from "../lib/content";
-import { resolveFeatureHref } from "../lib/resolveFeatureHref";
+import { isArchived, isListed, isPreview } from "../lib/content";
+import { byOrder, toCard, type Card, type Entry } from "../lib/cards";
+import { filterMatches } from "../data/tagRelations";
 import { projectSections, workInProgress, type SectionItem } from "../data/projectSections";
 import EnvLightLab from "../components/dev/EnvLightLab.astro";
-
-type Entry = CollectionEntry<"projects"> | CollectionEntry<"features">;
-
-interface Card {
-    title: string;
-    description: string;
-    image: string;
-    href: string;
-    tags: string[];
-    highlight: boolean;
-    preview: boolean;
-}
 
 const projects: CollectionEntry<"projects">[] = await getCollection("projects");
 const features: CollectionEntry<"features">[] = await getCollection("features");
@@ -41,24 +30,13 @@ function lookup(item: SectionItem): Entry {
     return entry;
 }
 
-const toCard = (entry: Entry): Card => ({
-    title: entry.data.title,
-    description: entry.data.description,
-    image: entry.data.thumbnail,
-    href: entry.collection === "projects" ? `/projects/${entry.id}` : resolveFeatureHref(entry as CollectionEntry<"features">),
-    tags: entry.data.tags,
-    highlight: entry.data.highlight,
-    preview: isPreview(entry),
-});
-
-// Public sections: preview entries are always left out here. Empty sections are dropped.
+// Public sections: preview and archived entries are always left out here. Empty sections are dropped.
 const sections = projectSections
-    .map((section) => ({ ...section, cards: section.items.map(lookup).filter(isPublic).map(toCard) }))
+    .map((section) => ({ ...section, cards: section.items.map(lookup).filter(isListed).map(toCard) }))
     .filter((section) => section.cards.length > 0);
 
 // Work in Progress: dev only. Every preview project, plus preview features that aren't part of a project
 // (a feature with a projectSlug shows up on that project's own page instead).
-const byOrder = (a: Entry, b: Entry): number => (a.data.order ?? Infinity) - (b.data.order ?? Infinity);
 const wipCards: Card[] = import.meta.env.DEV
     ? [
         ...projects.filter(isPreview),
@@ -66,16 +44,19 @@ const wipCards: Card[] = import.meta.env.DEV
     ].sort(byOrder).map(toCard)
     : [];
 
-// A public project in no section would vanish from this page: say so at build time.
+// The archive link at the bottom only appears once there is something in the archive (always in `npm run dev`).
+const archivedCount: number = [...projects, ...features].filter(isArchived).length;
+
+// A listed project in no section would vanish from this page: say so at build time.
 const listed = new Set(projectSections.flatMap((section) => section.items.map((item) => ("project" in item ? item.project : ""))));
 projects
-    .filter((project) => isPublic(project) && !listed.has(project.id))
+    .filter((project) => isListed(project) && !listed.has(project.id))
     .forEach((project) => console.warn(`[projectSections] public project "${project.id}" is in no section, so it is not on the Projects page.`));
 
-// Order here = order of the filter pills. Only tags that appear on a card on this page become pills.
+// Order here = order of the filter pills. Only tags that match a card on this page become pills.
 const FILTER_TAGS: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"];
 const shownCards: Card[] = [...sections.flatMap((section) => section.cards), ...wipCards];
-const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => card.tags.includes(tag)));
+const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => filterMatches(tag, card.tags)));
 ---
 
 <Layout
@@ -111,6 +92,15 @@ const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => 
                         </section>
                 )}
             </div>
+
+            {/* Deliberately quiet: older work, for whoever goes looking. */}
+            {(archivedCount > 0 || import.meta.env.DEV) && (
+                    <p class="mt-20 text-right">
+                        <a href="/projects/archive" class="label inline-block py-2 transition hover:text-text">
+                            Archive <span aria-hidden="true">→</span>{archivedCount === 0 && " (empty: this link is dev only)"}
+                        </a>
+                    </p>
+            )}
         </div>
     </section>
 </Layout>

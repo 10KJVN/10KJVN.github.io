@@ -18,11 +18,13 @@ interface Props {
     sizes?: string;
     width?: number;
     height?: number;
+    /** Placeholder while the file loads, and a "no image" tile if it can't (src/styles/skeleton.css). On by default. */
+    skeleton?: boolean;
 }
 
 const {
     src, alt, class: className, style, loading = "lazy", fetchpriority,
-    sizes = "100vw", width, height,
+    sizes = "100vw", width, height, skeleton = true,
 } = Astro.props;
 
 const image = await resolveImage(src);
@@ -33,8 +35,8 @@ const h = height ?? image.height;
 {image.webpSrcset ? (
         <picture>
             <source type="image/webp" srcset={image.webpSrcset} sizes={sizes} />
-            <img src={image.src} alt={alt} width={w} height={h} loading={loading} decoding="async" fetchpriority={fetchpriority} style={style} class={className} />
+            <img src={image.src} alt={alt} width={w} height={h} loading={loading} decoding="async" fetchpriority={fetchpriority} style={style} class={className} data-skeleton={skeleton ? "" : undefined} />
         </picture>
 ) : (
-        <img src={image.src} alt={alt} width={w} height={h} loading={loading} decoding="async" fetchpriority={fetchpriority} style={style} class={className} />
+        <img src={image.src} alt={alt} width={w} height={h} loading={loading} decoding="async" fetchpriority={fetchpriority} style={style} class={className} data-skeleton={skeleton ? "" : undefined} />
 )}

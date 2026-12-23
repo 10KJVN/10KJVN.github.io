@@ -1,0 +1,24 @@
+---
+/**
+ * One icon from src/lib/icons.ts, in the current text colour.
+ *
+ *   <Icon name="github" />            decorative (default): hidden from screen readers, so put text next to it
+ *   <Icon name="github" size={14} />
+ */
+import { ICONS, type IconName } from "../lib/icons";
+
+interface Props {
+    name: IconName;
+    /** Width and height in px. */
+    size?: number;
+    class?: string;
+}
+
+const { name, size = 20, class: className = "" } = Astro.props;
+const icon = ICONS[name];
+const paint = icon.fill
+    ? { fill: "currentColor" }
+    : { fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" } as const;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" class={`shrink-0 ${className}`.trim()} {...paint}><Fragment set:html={icon.body} /></svg>

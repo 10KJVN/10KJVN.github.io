@@ -1,0 +1,39 @@
+---
+/**
+ * The archive: finished work that newer projects have replaced. An entry lands here when its front matter says
+ * `archived: true` (src/lib/content.ts); its own page keeps the same URL.
+ * Reached from a quiet link at the bottom of Projects, and from the breadcrumb of an archived project.
+ */
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import SectionHeader from "../../components/SectionHeader.astro";
+import ProjectsGrid from "../../components/ProjectsGrid.astro";
+import { getCollection } from "astro:content";
+import { isArchived } from "../../lib/content";
+import { byOrder, toCard } from "../../lib/cards";
+
+const projects = await getCollection("projects", isArchived);
+const features = await getCollection("features", isArchived);
+const cards = [...projects.sort(byOrder), ...features.sort(byOrder)].map(toCard);
+---
+
+<Layout
+        title="Archive | Jahva's Portfolio"
+        description="Older projects, kept with their full write-ups."
+        noindex={cards.length === 0}
+>
+    <section class="py-24">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6">
+            <Breadcrumb trail={[{ label: "Projects", href: "/projects" }, { label: "Archive" }]} />
+            <SectionHeader as="h1" title="Archive" subtitle="Older work that newer projects have taken over from. The write-ups are complete." />
+
+            {cards.length > 0 ? (
+                    <ProjectsGrid projects={cards} />
+            ) : (
+                    <p class="rounded-frame border border-dashed border-border-strong px-5 py-8 text-sm text-muted">
+                        Nothing has been archived yet. <a href="/projects" class="text-accent underline underline-offset-2">See the current projects</a>.
+                    </p>
+            )}
+        </div>
+    </section>
+</Layout>

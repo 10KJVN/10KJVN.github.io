@@ -7,6 +7,7 @@
 
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { LINK_ICONS } from "./lib/projectLinks";
 
 // Shared by both collections, everything needed to render a card.
 const cardFields = {
@@ -21,7 +22,35 @@ const cardFields = {
     // "preview": work in progress. Only exists in `npm run dev` (Work in Progress section + its own page);
     // a production build leaves it out of every listing and builds no page for it. See src/lib/content.ts.
     visibility: z.enum(["public", "preview"]).default("public"),
+    // true: retired. Leaves Projects, Features and the homepage, and is listed on /projects/archive instead.
+    // The page itself, its URL and its media don't change. See src/lib/content.ts.
+    archived: z.boolean().default(false),
 };
+
+// One entry of `links`. Icons and the unavailable state: src/lib/projectLinks.ts.
+//   - label: "GitHub Repo"              a normal link. The icon follows from the URL...
+//     url: "https://github.com/..."
+//     icon: globe                       ...unless you set one: github, pages, game, globe or files
+//   - label: "Pitch"                    a file in public/ works too
+//     url: "/documents/urp/pitch.pdf"
+//   - unavailable: true                 no public source: a GitHub icon and "Source unavailable", not clickable
+//     note: "Client project"            optional reason. Leave it out if you don't want to say why.
+const link = z
+    .object({
+        label: z.string().min(1).optional(),
+        url: z.string().url().or(z.string().regex(/^\/[^/]/, "Use a full URL, or a path to a file in public/ that starts with one /")).optional(),
+        icon: z.enum(LINK_ICONS).optional(),
+        unavailable: z.boolean().default(false),
+        note: z.string().min(1).optional(),
+    })
+    .strict()
+    .superRefine((value, ctx) => {
+        const fail = (message: string): void => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+        if (value.unavailable && value.url) fail("An unavailable link can't have a url. Remove one of the two.");
+        if (!value.unavailable && !value.url) fail("A link needs a url (or `unavailable: true` if there is nothing to link to).");
+        if (!value.unavailable && !value.label) fail("A link needs a label.");
+        if (!value.unavailable && value.note) fail("`note` only applies to an unavailable link.");
+    });
 
 // Project Information stats + quick links
 const infoFields = {
@@ -43,9 +72,7 @@ const infoFields = {
     infoTitle: z.string().optional(),
     infoHide: z.array(z.enum(["year", "duration", "engine", "language", "teamSize", "role"])).default([]),
 
-    links: z
-        .array(z.object({ label: z.string(), url: z.string().url() }))
-        .default([]),
+    links: z.array(link).default([]),
 };
 
 // Hero + overview composition for project and feature pages.

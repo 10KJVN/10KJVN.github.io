@@ -4,24 +4,24 @@ import SectionHeader from "../components/SectionHeader.astro";
 import FilterBar from "../components/FilterBar.astro";
 import ProjectsGrid from "../components/ProjectsGrid.astro"
 import { getCollection } from "astro:content";
-import { resolveFeatureHref } from "../lib/resolveFeatureHref";
-import { isPublic } from "../lib/content";
+import { isListed } from "../lib/content";
+import { byOrder, toCard } from "../lib/cards";
+import { filterMatches } from "../data/tagRelations";
 
-const allFeatures = await getCollection("features", isPublic)
+const allFeatures = await getCollection("features", isListed);
 
-const sorted = [...allFeatures].sort(
-    (a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity)
-);
-
-const features = sorted.map((entry) => ({
-    title: entry.data.title,
-    description: entry.data.description,
-    image: entry.data.thumbnail,
-    href: resolveFeatureHref(entry),
-    tags: entry.data.tags,
-}));
+// `highlight` is left out: this page has never drawn the highlighted frame.
+const features = allFeatures.sort(byOrder).map((entry) => ({ ...toCard(entry), highlight: false }));
 
 // Order here = order of the filter pills. Every tag still shows on cards.
+const FILTER_TAGS: string[] = ["Unity", "C#", "Unreal", "C++", "Godot", "Gameplay", "Shaders", "UI"];
+const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => filterMatches(tag, f.tags)));
+---
+
+<Layout
+        title="Features | Jahva's Portfolio"
+        description="Individual systems, shaders and tools, each with its own breakdown."
+>
 const FILTER_TAGS: string[] = ["Unity", "C#", "C++", "Godot", "Gameplay", "Shaders", "UI"];
 const allTags: string[] = FILTER_TAGS.filter((tag) => features.some((f) => f.tags.includes(tag)));
 ---
