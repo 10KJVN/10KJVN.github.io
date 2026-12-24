@@ -1,0 +1,52 @@
+---
+/** The homepage. Copy, type and layout of Hero.astro and index.astro; new is the featured project in the right panel. */
+import NextLayout from "./NextLayout.astro";
+import SectionHeader from "../../SectionHeader.astro";
+import StripCard from "./StripCard.astro";
+import { getCollection } from "astro:content";
+import { isListed } from "../../../lib/content";
+import { toStripCard } from "../../../lib/lab/projectStrip";
+
+// The same three projects as the live homepage. The first moves up into the hero, so it isn't shown twice.
+const projects = await getCollection("projects", isListed);
+const [lead, ...rest] = ["dirt-jam", "operation-starfall", "first-spark"].map((slug) => projects.find((p) => p.id === slug)).filter((p) => p !== undefined).map(toStripCard);
+---
+
+<NextLayout title="Home">
+    <section class="relative left-1/2 -translate-x-1/2 w-screen min-h-screen overflow-hidden next-hero">
+        <div class="grid md:grid-cols-[37%_63%] min-h-screen">
+            <div class="relative flex flex-col justify-center px-8 py-16 lg:px-12 xl:px-16 hero-gradient text-text">
+                <span class="lt-pill lt-pill--pad next-role relative z-10 text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest px-1 py-1 rounded-full border border-chrome/10 bg-background/5 text-text w-fit">Game Developer <span class="next-role__mark" aria-hidden="true">❖</span> Technical Artist</span>
+                <h1 class="lt-chrome-text font-display mt-6 text-6xl md:text-[clamp(2.75rem,6.2vw,3.75rem)] leading-none">JAHVAIRO <br /> MONKAU</h1>
+                <p class="font-sans mt-4 text-lg text-text/80">Code-driven aesthetics.</p>
+                <p class="font-sans mt-4 max-w-md text-text/90 leading-relaxed">Inspired by stylized rendering and unique visual identities, I craft games through gameplay, design and graphics.</p>
+                <div class="font-mono mt-8 flex gap-4">
+                    <a href="#featured" class="next-press px-5 py-2 rounded-md cta-sheen bg-accent text-on-accent hover:brightness-110 transition text-sm font-medium">View My Work →</a>
+                    <a href="/about" class="next-press next-lines px-5 py-2 rounded-md border border-border-strong text-text hover:border-hover hover:text-hover transition text-sm font-medium">About Me</a>
+                </div>
+            </div>
+            <div class="chrome-edge next-stage relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12]">
+                <img loading="eager" decoding="async" src="/images/caustics.svg" alt="" class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-90 dark:opacity-55 pointer-events-none" />
+                <div class="next-stage__card">
+                    <p class="label">Featured project</p>
+                    <StripCard card={lead} heading="h2" size="feature" priority sizes="(min-width: 768px) 56vw, 100vw" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="full-bleed py-28 border-t border-border-strong" id="featured">
+        <div class="next-highlights">
+            <SectionHeader title="Highlighted Work" />
+            <div class="strip-grid">{rest.map((card) => <StripCard card={card} sizes="(min-width: 640px) 34rem, 100vw" />)}</div>
+            <div class="mt-16 flex justify-center">
+                <a href="/projects" class="next-press next-lines rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-hover hover:text-hover glass-panel">See more projects</a>
+            </div>
+        </div>
+    </section>
+
+    <script is:inline type="module">
+        import { startStripCards } from "/src/lib/lab/stripCards.ts";
+        startStripCards();
+    </script>
+</NextLayout>

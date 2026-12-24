@@ -1,0 +1,56 @@
+---
+/** The Projects page: the real sections and entries (src/data/projectSections.ts) with the lab cards, two in a row. */
+import NextLayout from "./NextLayout.astro";
+import SectionHeader from "../../SectionHeader.astro";
+import StripCard from "./StripCard.astro";
+import { getCollection } from "astro:content";
+import { projectSections } from "../../../data/projectSections";
+import { filterMatches, tagsMatchedBy } from "../../../data/tagRelations";
+import { isListed } from "../../../lib/content";
+import { STATUS_LABEL, toStripCard, type Status } from "../../../lib/lab/projectStrip";
+
+const projects = await getCollection("projects", isListed);
+const features = await getCollection("features", isListed);
+const sections = projectSections
+    .map((section) => ({ ...section, cards: section.items.map((item) => "project" in item ? projects.find((p) => p.id === item.project) : features.find((f) => f.id === item.feature)).filter((entry) => entry !== undefined).map(toStripCard) }))
+    .filter((section) => section.cards.length > 0);
+const cards = sections.flatMap((section) => section.cards);
+const tags = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag) => cards.some((card) => filterMatches(tag, card.tags)));
+const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wide text-muted transition hover:border-border-strong hover:text-text aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
+---
+
+<NextLayout title="Projects">
+    <section class="py-24">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6">
+            <SectionHeader as="h1" title="Projects" />
+            <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+                <button type="button" data-match="" aria-pressed="true" class={button}>All</button>
+                {tags.map((tag) => <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>)}
+            </div>
+            <p class="sr-only" role="status" id="lab-filter-status"></p>
+
+            <div class="space-y-16">
+                {sections.map((section, index) => (
+                        <section aria-labelledby={`${section.id}-title`} data-lab-section>
+                            <p class="label text-accent">{String(index + 1).padStart(2, "0")}</p>
+                            <h2 id={`${section.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">{section.title}</h2>
+                            <div class="strip-grid">{section.cards.map((card) => <StripCard card={card} priority={index === 0} />)}</div>
+                        </section>
+                ))}
+            </div>
+
+            <aside class="lab-note">
+                <p class="label">Lab note, not part of the design</p>
+                <p>The light in front of a title is the project status, in the console's own colours. Every listed project is completed right now, so these are the three states next to each other:</p>
+                <ul>{(Object.keys(STATUS_LABEL) as Status[]).map((status) => <li><span class="strip__light" data-status={status}></span>{STATUS_LABEL[status]}</li>)}</ul>
+            </aside>
+        </div>
+    </section>
+
+    <script is:inline type="module">
+        import { startStripCards } from "/src/lib/lab/stripCards.ts";
+        import { startStripFilter } from "/src/lib/lab/stripFilter.ts";
+        startStripFilter();
+        startStripCards();
+    </script>
+</NextLayout>

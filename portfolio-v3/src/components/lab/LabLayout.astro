@@ -37,7 +37,8 @@ const { title, view, base = "dark", bare = false } = Astro.props;
         <main id="main" tabindex="-1" class="lab-main"><slot /></main>
         {!bare && <Footer />}
         <nav class="lab-switch" aria-label="Style lab views">
-            <a href="/dev/style-lab" aria-current={view ? undefined : "page"}>Compare</a>
+            <a href="/dev/style-lab">Round 2</a>
+            <a href="/dev/style-lab/round-1" aria-current={view ? undefined : "page"}>Round 1</a>
             {DIRECTIONS.map((d) => <a href={`/dev/style-lab/${d.id}`} aria-current={d.id === view ? "page" : undefined}>{d.id.length === 1 ? d.id.toUpperCase() : d.name.replace("Current ", "")}</a>)}
         </nav>
         <script is:inline>if (window.self !== window.top) document.documentElement.dataset.framed = "";</script>

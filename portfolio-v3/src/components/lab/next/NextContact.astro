@@ -1,0 +1,34 @@
+---
+/** The Contact page (contact.astro) with the wave behind it. */
+import NextLayout from "./NextLayout.astro";
+import SectionHeader from "../../SectionHeader.astro";
+import ContactLink from "../../ContactLink.astro";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { siteConfig } from "../../../config";
+import { EMAIL, SOCIAL_LINKS } from "../../../data/contact";
+
+const cv = siteConfig.cv;
+const [mailbox, mailDomain] = EMAIL.split("@");
+const cvAvailable = existsSync(path.join("public", ...cv.href.split("/").filter(Boolean)));
+---
+
+<NextLayout title="Contact">
+    <canvas class="lifestream" aria-hidden="true"></canvas>
+    <section class="py-28">
+        <div class="max-w-2xl mx-auto px-6 text-center">
+            <SectionHeader as="h1" title="Get In Touch" />
+            <p class="text-muted mt-4 mb-12">Feel free to reach out through any of the channels below.</p>
+            <div class="flex flex-col gap-4">
+                {cvAvailable && <ContactLink href={cv.href} icon="download" download primary>{`${cv.label} `}<span class="text-muted text-sm">(PDF)</span></ContactLink>}
+                {SOCIAL_LINKS.filter((link) => link.onContact).map((link) => <ContactLink href={link.href} icon={link.icon}>{link.name}: {link.handle}</ContactLink>)}
+                <ContactLink href={`mailto:${EMAIL}`} icon="mail">Email: {mailbox}@<wbr />{mailDomain}</ContactLink>
+            </div>
+        </div>
+    </section>
+
+    <script is:inline type="module">
+        import { startWave } from "/src/lib/lab/wave.ts";
+        startWave(document.querySelector(".lifestream"), document.querySelectorAll("main .lt-contact-link"));
+    </script>
+</NextLayout>

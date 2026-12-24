@@ -1,11 +1,13 @@
 ---
 /**
  * Style lab: visual directions on the real components and content.
- *   /dev/style-lab                  side by side, desktop and mobile
+ *   /dev/style-lab                  round 2 next to the current site (components/lab/next/, own pages under /next)
+ *   /dev/style-lab/round-1          the first three directions side by side, desktop and mobile
  *   /dev/style-lab/current-dark     the site as it is (also current-light)
  *   /dev/style-lab/a | b | c        one direction, with its token sheet
  * Dev only: getStaticPaths returns nothing in a build, exactly like /dev/[tool].
  */
+import Compare from "../../../components/lab/next/Compare.astro";
 import LabLayout from "../../../components/lab/LabLayout.astro";
 import LabHero from "../../../components/lab/LabHero.astro";
 import TokenSheet from "../../../components/lab/TokenSheet.astro";
@@ -25,7 +27,7 @@ import { DIRECTIONS, type Direction } from "../../../data/lab/directions";
 
 export function getStaticPaths() {
     if (!import.meta.env.DEV) return [];
-    return [undefined, "current-dark", "current-light", "a", "b", "c"].map((view) => ({ params: { view } }));
+    return [undefined, "round-1", "current-dark", "current-light", "a", "b", "c"].map((view) => ({ params: { view } }));
 }
 
 const direction: Direction | undefined = DIRECTIONS.find((d) => d.id === Astro.params.view);
@@ -37,14 +39,14 @@ const experiment = direction && direction.id.length === 1 ? (direction.id as "a"
 const JUMPS = [["hero", "Hero"], ["work", "Cards and filter"], ["project", "Project page"], ["media", "Links and media"], ["tokens", "Tokens"]];
 ---
 
-{!direction ? (
-    <LabLayout title="Style lab: compare" bare>
+{!Astro.params.view ? <Compare /> : !direction ? (
+    <LabLayout title="Style lab: round 1" bare>
         <div class="compare">
             <header>
-                <h1>Style lab</h1>
-                <p>Three nocturnal directions next to the current site. Same content, same components.</p>
+                <h1>Style lab, round 1</h1>
+                <p>Three nocturnal directions next to the current site. Same content, same components. <a href="/dev/style-lab">Go to round 2</a></p>
                 <div class="compare__tools" role="group" aria-label="Section to show">
-                    {JUMPS.map(([id, label], i) => <button type="button" data-jump={id} aria-pressed={String(i === 0)}>{label}</button>)}
+                    {JUMPS.map(([id, label], i) => <button type="button" data-jump={id} aria-pressed={i === 0 ? "true" : "false"}>{label}</button>)}
                 </div>
             </header>
             {DIRECTIONS.map((d) => (

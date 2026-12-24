@@ -1,0 +1,22 @@
+---
+/**
+ * One person or two, drawn for this site: a round head on a bell-shaped body with a small shine, after the buddy icons
+ * in design-references/. The colours come from next.css (--buddy, --buddy-back), so it stays in the page's palette.
+ */
+interface Props { kind: "solo" | "group" }
+const { kind } = Astro.props;
+// Shoulders wider than the head, and the head overlaps them: that is what makes it a person and not a chess piece.
+const BODY = "M12 11.2c5.4 0 9.6 4.3 9.6 8.3 0 2.2-3.9 3.3-9.6 3.3s-9.6-1.1-9.6-3.3c0-4 4.2-8.3 9.6-8.3Z";
+const SHINE = "M12 1.7c2.3 0 3.9 1.4 3.9 3 0 1.5-1.7 2.3-3.9 2.3S8.1 6.2 8.1 4.7c0-1.6 1.6-3 3.9-3Z";
+---
+
+{kind === "solo" ? (
+    <svg class="buddy" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path class="buddy__front" d={BODY} /><circle class="buddy__gap" cx="12" cy="7" r="6.6" /><circle class="buddy__front" cx="12" cy="7" r="5.7" /><path class="buddy__shine" d={SHINE} />
+    </svg>
+) : (
+    <svg class="buddy" viewBox="0 0 34 24" width="31" height="22" aria-hidden="true">
+        <g transform="translate(13 0) scale(0.86)"><path class="buddy__back" d={BODY} /><circle class="buddy__gap" cx="12" cy="7" r="6.6" /><circle class="buddy__back" cx="12" cy="7" r="5.7" /><path class="buddy__shine" d={SHINE} /></g>
+        <g><g class="buddy__gap buddy__gap--wide"><path d={BODY} /><circle cx="12" cy="7" r="5.7" /></g><path class="buddy__front" d={BODY} /><circle class="buddy__gap" cx="12" cy="7" r="6.6" /><circle class="buddy__front" cx="12" cy="7" r="5.7" /><path class="buddy__shine" d={SHINE} /></g>
+    </svg>
+)}

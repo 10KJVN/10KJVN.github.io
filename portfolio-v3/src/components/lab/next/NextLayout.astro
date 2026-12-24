@@ -1,0 +1,71 @@
+---
+/**
+ * Page shell of round 2. The real Navbar and global styles, dark theme, plus src/styles/lab/next.css.
+ * Its own <html>, so Layout.astro and the live themes stay untouched.
+ */
+import Navbar from "../../Navbar.astro";
+import LabFooter from "./LabFooter.astro";
+import LabBar from "./LabBar.astro";
+import { getCollection } from "astro:content";
+import { siteConfig } from "../../../config";
+import { LAB_PAGES, NEXT, OPTIONS } from "../../../data/lab/next";
+import { isInBuild } from "../../../lib/content";
+import "../../../styles/global.css";
+
+interface Props { title: string; width?: "standard" | "wide" }
+const { title, width = "standard" } = Astro.props;
+const mainWidth = { standard: "max-w-5xl px-6", wide: "max-w-[1600px] px-0" }[width];
+
+const allowed = Object.fromEntries(OPTIONS.map((option) => [option.key, option.values.map((v) => v.value)]));
+const slugs = (await getCollection("projects", isInBuild)).map((project) => project.id);
+// Styles and scripts of the lab are linked from the dev server instead of imported:
+// an import would leave unused files in a production build, even though these pages are not in it.
+const LAB_CSS = ["next", "next-tools"];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" data-lab="next" data-light-variant={siteConfig.lightTheme.variant} data-console-housing={siteConfig.lightTheme.consoleHousing}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>{`${title} (style lab)`}</title>
+        {LAB_CSS.map((file) => <link rel="stylesheet" href={`/src/styles/lab/${file}.css`} />)}
+        <script is:inline define:vars={{ allowed }}>
+            // Options: the address wins, then what was chosen before in this browser, then the default. Before the first paint.
+            const root = document.documentElement;
+            const params = new URLSearchParams(location.search);
+            const framed = window.self !== window.top;
+            let saved = {};
+            if (!framed) { try { saved = JSON.parse(localStorage.getItem("style-lab-next") || "{}"); } catch (e) {} }
+            for (const key in allowed) {
+                const wanted = params.get(key) || saved[key];
+                root.setAttribute("data-n-" + key, allowed[key].includes(wanted) ? wanted : allowed[key][0]);
+            }
+            if (framed) root.dataset.framed = "";
+            if (params.get("demo") === "open") root.dataset.demo = "open";
+        </script>
+        <script is:inline type="module" src="/src/lib/mediaState.ts"></script>
+    </head>
+    <body class="flex min-h-dvh flex-col bg-background text-text font-sans antialiased">
+        <Navbar />
+        <main id="main" tabindex="-1" class={`mx-auto w-full flex-1 ${mainWidth} py-10 focus:outline-none`}><slot /></main>
+        <LabFooter />
+        <LabBar />
+        <script is:inline define:vars={{ pages: LAB_PAGES, next: NEXT, slugs }}>
+            // The components link to the real site. Keep the visitor in the lab where the lab has that page, and mark the menu.
+            const here = location.pathname.replace(/\/$/, "");
+            const inLab = (path) => pages[path] || (/^\/projects\/[^/]+$/.test(path) && slugs.includes(path.split("/")[2]) ? next + path : undefined);
+            document.querySelectorAll('a[href^="/"]').forEach((link) => {
+                const url = new URL(link.href);
+                const target = inLab(url.pathname.replace(/(.)\/$/, "$1"));
+                if (target) link.setAttribute("href", target + url.hash);
+            });
+            document.querySelectorAll("#nav-links a").forEach((link) => {
+                const target = new URL(link.href).pathname;
+                if (target === here || (target !== next && here.startsWith(target + "/"))) link.setAttribute("aria-current", "page");
+            });
+        </script>
+    </body>
+</html>

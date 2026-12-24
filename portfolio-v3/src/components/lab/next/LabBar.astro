@@ -1,0 +1,56 @@
+---
+/** The strip at the bottom of every round 2 page: where you are in the lab, and the options that are still undecided. */
+import { LAB, NEXT, OPTIONS } from "../../../data/lab/next";
+const here = Astro.url.pathname.replace(/\/$/, "");
+const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects", `${NEXT}/projects`], ["Project", `${NEXT}/projects/urp`], ["Contact", `${NEXT}/contact`]];
+---
+
+<div class="lab-bar">
+    <nav aria-label="Style lab">
+        {PAGES.map(([label, href]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
+    </nav>
+    <details class="lab-options">
+        <summary>Options</summary>
+        <form>
+            {OPTIONS.map((option) => (
+                <fieldset>
+                    <legend>{option.title}</legend>
+                    {option.values.map((v) => <label><input type="radio" name={option.key} value={v.value} /><span>{v.label}</span></label>)}
+                </fieldset>
+            ))}
+            <button type="reset">Back to the defaults</button>
+        </form>
+    </details>
+</div>
+
+<script>
+    const root = document.documentElement;
+    const form = document.querySelector<HTMLFormElement>(".lab-options form");
+    const KEY = "style-lab-next";
+    const inputs = [...(form?.querySelectorAll<HTMLInputElement>("input") ?? [])];
+    const show = (): void => inputs.forEach((input) => { input.checked = root.getAttribute(`data-n-${input.name}`) === input.value; });
+
+    /** From here on the choice comes from this browser, so drop it from the address. */
+    const store = (): void => {
+        const url = new URL(location.href);
+        inputs.forEach((input) => url.searchParams.delete(input.name));
+        history.replaceState(history.state, "", url);
+        try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(inputs.filter((i) => i.checked).map((i) => [i.name, i.value])))); } catch { /* this page only */ }
+    };
+    form?.addEventListener("change", (event) => {
+        const input = event.target as HTMLInputElement;
+        root.setAttribute(`data-n-${input.name}`, input.value);
+        store();
+    });
+    form?.addEventListener("reset", (event) => {
+        event.preventDefault();
+        new Set(inputs.map((i) => i.name)).forEach((name) => root.setAttribute(`data-n-${name}`, inputs.find((i) => i.name === name)!.value));
+        show();
+        store();
+    });
+    show();
+    document.addEventListener("click", (event) => {
+        const box = document.querySelector<HTMLDetailsElement>(".lab-options");
+        if (box?.open && !box.contains(event.target as Node)) box.open = false;
+    });
+</script>
