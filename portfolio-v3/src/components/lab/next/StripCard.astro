@@ -3,16 +3,12 @@
  * Lab project card: the picture first, one strip of facts under it. The same card in every size.
  *
  *   left    status light (colours and words of the Project Console), title, role
- *   right   team icon next to the year, engine, the arrow that opens the card
+ *   right   team icon next to the year, engine by name, the arrow
  *
- * The description, tags and features sit behind the arrow. How it opens is chosen by data-n-cards on <html>:
- *   arrow   with the arrow (default). The tray lies over what is below it, so nothing on the page moves.
- *   hover   the same, and also when you point at the card.
- *   open    always open.
- * The markup is the same for all three, so choosing one later only means deleting CSS.
+ * The description, features and tags unfold under the strip, on hover, on keyboard focus and with the arrow. That part is
+ * inside the card, so the grid makes room for it. Behaviour: src/lib/lab/stripCards.ts.
  */
 import Img from "../../Img.astro";
-import BrandIcon from "../../BrandIcon.astro";
 import TeamIcon from "./TeamIcon.astro";
 import { STATUS_LABEL, type StripCard } from "../../../lib/lab/projectStrip";
 import type { CardSize, Place } from "../../../lib/lab/packCards";
@@ -36,33 +32,30 @@ const style = place && `--col:${place.column};--row:${place.row};--order:${place
 ---
 
 <article class={`strip-card strip-card--${size}`} data-size={size} data-fill={place?.fill ? "" : undefined} data-tags={card.tags.join(",")} style={style}>
-    <div class="strip-card__media">
-        <Img src={card.image} alt="" loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : undefined} sizes={sizes} />
-        {card.preview && <span class="strip-card__preview">Preview</span>}
-    </div>
-
-    <div class="strip">
-        <span class="strip__light" data-status={card.status} data-tip={card.status && STATUS_LABEL[card.status]}>{card.status && <span class="sr-only">Status: {STATUS_LABEL[card.status]}.</span>}</span>
-        <Heading class="strip__title"><a href={card.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} aria-describedby={`${id}-text`}>{card.title}</a></Heading>
-        {card.role && <p class="strip__role"><span class="sr-only">Role: </span>{card.role}</p>}
-        <div class="strip__facts">
-            {card.team && <p class="strip__team" data-tip={card.team.text}><TeamIcon kind={card.team.kind} /><span class="sr-only">Team: {card.team.text}</span></p>}
-            {card.year && <p class="strip__year"><span class="sr-only">Year: {card.yearSpoken ?? card.year}</span><span aria-hidden="true">{card.year}</span></p>}
+    <div class="strip-card__face">
+        <div class="strip-card__media">
+            <Img src={card.image} alt="" loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : undefined} sizes={sizes} />
+            {card.preview && <span class="strip-card__preview">Preview</span>}
         </div>
-        {card.engines.length > 0 && (
-                <p class="strip__engine">
-                    <span class="sr-only">Engine: </span>
-                    {card.engines.map((engine) => (
-                            <span class="strip__mark">
-                                {engine.logo && <span class="strip__logo">{engine.mono ? <BrandIcon src={engine.logo} mono size={20} /> : <img src={engine.logo} alt="" width="20" height="20" />}</span>}
-                                <span class:list={["strip__name", !engine.logo && "strip__name--only"]}>{engine.name}</span>
-                            </span>
-                    ))}
-                </p>
-        )}
-        <button type="button" class="strip__toggle" aria-expanded="false" aria-controls={`${id}-more`} aria-label={`About ${card.title}`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
+
+        <div class="strip">
+            <span class="strip__light" data-status={card.status} data-tip={card.status && STATUS_LABEL[card.status]}>{card.status && <span class="sr-only">Status: {STATUS_LABEL[card.status]}.</span>}</span>
+            <Heading class="strip__title"><a href={card.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} aria-describedby={`${id}-text`}>{card.title}</a></Heading>
+            {card.role && <p class="strip__role"><span class="sr-only">Role: </span>{card.role}</p>}
+            <div class="strip__facts">
+                {card.team && <p class="strip__team" data-tip={card.team.text}><TeamIcon kind={card.team.kind} /><span class="sr-only">Team: {card.team.text}</span></p>}
+                {card.year && <p class="strip__year"><span class="sr-only">Year: {card.yearSpoken ?? card.year}</span><span aria-hidden="true">{card.year}</span></p>}
+            </div>
+            {card.engines.length > 0 && (
+                    <p class="strip__engine">
+                        <span class="sr-only">Engine: </span>
+                        {card.engines.map((engine) => <span>{engine.name}</span>)}
+                    </p>
+            )}
+            <button type="button" class="strip__toggle" aria-expanded="false" aria-controls={`${id}-more`} aria-label={`About ${card.title}`}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+        </div>
     </div>
 
     <div class="strip-card__more" id={`${id}-more`}>

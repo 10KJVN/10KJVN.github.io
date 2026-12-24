@@ -18,7 +18,7 @@ const items = GRID.map((item) => {
     const parts = item.type === "project" ? features.filter((f) => f.data.projectSlug === item.slug).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)).map((f) => ({ label: f.data.title, href: resolveFeatureHref(f) })) : [];
     return { ...item, card: toStripCard(entry), parts };
 });
-const places = packCards(items.map((item) => item.size));
+const { places, rows } = packCards(items.map((item) => item.size));
 const tags = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag) => items.some(({ card }) => filterMatches(tag, card.tags)));
 const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wide text-muted transition hover:border-border-strong hover:text-text aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
 ---
@@ -36,7 +36,7 @@ const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs
             </div>
         </div>
 
-        <div class="project-grid">
+        <div class="project-grid" style={`--rows:${rows}`}>
             {items.map(({ card, size, group, parts }, i) => (
                 <StripCard card={card} size={size} group={group} parts={parts} place={places[i]} heading="h2" priority={i < 3} sizes={size === "large" ? "(min-width: 1100px) 66vw, 100vw" : size === "medium" ? "(min-width: 1100px) 50vw, 100vw" : undefined} />
             ))}

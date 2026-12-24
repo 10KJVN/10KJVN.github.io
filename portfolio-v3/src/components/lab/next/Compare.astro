@@ -1,5 +1,5 @@
 ---
-/** /dev/style-lab: the current site next to round 3, one topic at a time. Only the open topic loads its pages. */
+/** /dev/style-lab: the current site next to round 4, one topic at a time. Only the open topic loads its pages. */
 import { NEXT, TOPICS } from "../../../data/lab/next";
 import { siteConfig } from "../../../config";
 import "../../../styles/global.css";
@@ -12,13 +12,13 @@ import "../../../styles/global.css";
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="noindex" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <title>Style lab, round 3</title>
+        <title>Style lab, round 4</title>
         <link rel="stylesheet" href="/src/styles/lab/next-tools.css" />
     </head>
     <body class="bg-background text-text font-sans antialiased" style="padding-bottom: 0">
         <main class="versus">
-            <h1>Style lab, round 3</h1>
-            <p class="versus__intro">The decisions of the last review, in both themes. Pick a topic to see it next to the site as it is now, or <a href={NEXT}>walk through round 3 yourself</a> and switch things with the Options button.</p>
+            <h1>Style lab, round 4</h1>
+            <p class="versus__intro">The chosen direction, in both themes. Pick a topic to see it next to the site as it is now, or <a href={NEXT}>walk through it yourself</a>.</p>
             <div class="versus__topics" role="tablist" aria-label="Topic">
                 {TOPICS.map((topic, i) => <button type="button" role="tab" id={`tab-${topic.id}`} aria-controls={`panel-${topic.id}`} aria-selected={i === 0 ? "true" : "false"} data-topic={topic.id}>{topic.title}</button>)}
             </div>

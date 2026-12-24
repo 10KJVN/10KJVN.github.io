@@ -1,0 +1,15 @@
+---
+/** The gradients of the glossy team icons (TeamIcon.astro), once per page. Top to bottom: full colour, then lit from below. */
+const PAINT: Record<string, [string, string, string]> = {
+    green: ["#3fbf27", "#7fe05c", "#e4ffd0"],
+    orange: ["#ff7a00", "#ffb300", "#fff0a0"],
+    red: ["#d42a14", "#f4602f", "#ffcf9e"],
+};
+---
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+        {Object.entries(PAINT).map(([name, [top, middle, bottom]]) => <linearGradient id={`buddy-${name}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color={top} /><stop offset="0.58" stop-color={middle} /><stop offset="1" stop-color={bottom} /></linearGradient>)}
+        <linearGradient id="buddy-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.95" /><stop offset="1" stop-color="#fff" stop-opacity="0.12" /></linearGradient>
+    </defs>
+</svg>
