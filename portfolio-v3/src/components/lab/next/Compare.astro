@@ -1,0 +1,90 @@
+---
+/** /dev/style-lab: the current site next to round 2, one topic at a time. Only the open topic loads its pages. */
+import { NEXT, TOPICS } from "../../../data/lab/next";
+import { siteConfig } from "../../../config";
+import "../../../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" data-lab="compare" data-light-variant={siteConfig.lightTheme.variant}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>Style lab, round 2</title>
+        <link rel="stylesheet" href="/src/styles/lab/next-tools.css" />
+    </head>
+    <body class="bg-background text-text font-sans antialiased" style="padding-bottom: 0">
+        <main class="versus">
+            <h1>Style lab, round 2</h1>
+            <p class="versus__intro">The current dark theme with the ideas picked from A, B and C. Pick a topic to see it next to the site as it is now, or <a href={NEXT}>walk through round 2 yourself</a> and switch things with the Options button.</p>
+            <div class="versus__topics" role="tablist" aria-label="Topic">
+                {TOPICS.map((topic, i) => <button type="button" role="tab" id={`tab-${topic.id}`} aria-controls={`panel-${topic.id}`} aria-selected={i === 0 ? "true" : "false"} data-topic={topic.id}>{topic.title}</button>)}
+            </div>
+            {TOPICS.map((topic, i) => (
+                    <section id={`panel-${topic.id}`} role="tabpanel" aria-labelledby={`tab-${topic.id}`} hidden={i > 0}>
+                        <p class="versus__note">{topic.note}</p>
+                        <div class="versus__row" style={`--n:${topic.frames.length}`}>
+                            {topic.frames.map((frame) => (
+                                    <div>
+                                        <h2><a href={frame.src} target="_blank">{frame.label}</a></h2>
+                                        <div class="view" style={`--w:1440;--h:${topic.height ?? 900}`}><iframe data-src={frame.src} data-at={frame.at} title={`${topic.title}, ${frame.label}, desktop`} tabindex="-1"></iframe></div>
+                                    </div>
+                            ))}
+                        </div>
+                        {topic.id !== "background" && (
+                            <div class="versus__row" style={`--n:${topic.frames.length}`}>
+                                {topic.frames.map((frame) => <div class="view view--phone" style="--w:390;--h:844"><iframe data-src={frame.src} data-at={frame.at} title={`${topic.title}, ${frame.label}, phone`} tabindex="-1"></iframe></div>)}
+                            </div>
+                        )}
+                    </section>
+            ))}
+            <p class="versus__end">Round 1 is kept for reference: <a href="/dev/style-lab/round-1">directions A, B and C</a>.</p>
+        </main>
+        <script>
+            const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-topic]")];
+            const fit = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
+                const view = target as HTMLElement;
+                view.style.setProperty("--s", String(contentRect.width / Number(view.style.getPropertyValue("--w"))));
+            }));
+            document.querySelectorAll(".view").forEach((view) => fit.observe(view));
+
+            const prepare = (frame: HTMLIFrameElement): void => {
+                const page = frame.contentDocument;
+                if (!page) return;
+                page.documentElement.dataset.theme = "dark"; // the real site may be set to light in this browser
+                const style = page.createElement("style");
+                style.textContent = "astro-dev-toolbar, .env-switch, .env-light { display: none !important } html { scroll-behavior: auto !important; scrollbar-width: none }";
+                page.head.append(style);
+                const at = frame.dataset.at && page.querySelector(frame.dataset.at);
+                if (at) window.setTimeout(() => frame.contentWindow?.scrollTo(0, at.getBoundingClientRect().top + (frame.contentWindow?.scrollY ?? 0) - 110), 400);
+            };
+            const open = (id: string): void => {
+                const tab = tabs.find((t) => t.dataset.topic === id) ?? tabs[0];
+                tabs.forEach((t) => {
+                    t.setAttribute("aria-selected", String(t === tab));
+                    t.tabIndex = t === tab ? 0 : -1;
+                    const panel = document.getElementById(`panel-${t.dataset.topic}`)!;
+                    panel.hidden = t !== tab;
+                });
+                document.querySelectorAll<HTMLIFrameElement>(`#panel-${tab.dataset.topic} iframe:not([src])`).forEach((frame) => {
+                    frame.addEventListener("load", () => prepare(frame));
+                    frame.src = frame.dataset.src!;
+                });
+            };
+            const go = (id: string): void => { history.replaceState(null, "", `#${id}`); open(id); };
+            tabs.forEach((tab, i) => {
+                tab.addEventListener("click", () => go(tab.dataset.topic!));
+                tab.addEventListener("keydown", (event) => {
+                    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                    if (!step) return;
+                    const next = tabs[(i + step + tabs.length) % tabs.length];
+                    next.focus();
+                    go(next.dataset.topic!);
+                });
+            });
+            open(location.hash.slice(1));
+        </script>
+    </body>
+</html>

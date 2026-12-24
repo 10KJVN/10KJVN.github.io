@@ -1,0 +1,49 @@
+/* STYLE LAB, round 2: the lab's own controls (bar, options, comparison page, notes). Not part of the design. */
+@import "./lab.css";
+:root { --bar: 2.75rem; }
+body { padding-bottom: var(--bar); }
+[data-framed] body { padding-bottom: 0; }
+[data-framed] .lab-bar, [data-framed] .lab-note { display: none; }
+
+.lab-bar { position: fixed; z-index: 60; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding-inline: 0.5rem; border-top: 1px solid #ffffff24; background: #04050a; font: 500 0.75rem/1 "Geist", sans-serif; color: #c9ced8; }
+.lab-bar nav { display: flex; min-width: 0; overflow-x: auto; }
+.lab-bar nav a { padding: 0.625rem; border-radius: 0.3125rem; white-space: nowrap; }
+.lab-bar nav a:hover { color: #fff; }
+.lab-bar nav a[aria-current] { background: #e9ecf2; color: #111318; }
+@media (max-width: 480px) { .lab-bar nav a { padding-inline: 0.45rem; } .lab-options summary { padding-inline: 0.5rem !important; } }
+.lab-options { flex: none; }
+.lab-options summary { padding: 0.625rem 0.875rem; border: 1px solid #ffffff3d; border-radius: 0.3125rem; cursor: pointer; list-style: none; }
+.lab-options summary::-webkit-details-marker { display: none; }
+.lab-options[open] summary { background: #e9ecf2; color: #111318; }
+.lab-options form { position: absolute; right: 0.5rem; bottom: calc(100% + 0.5rem); display: grid; gap: 0.875rem; width: min(22rem, calc(100vw - 1rem)); max-height: calc(100dvh - 9rem); padding: 1rem; overflow-y: auto; border: 1px solid #ffffff3d; border-radius: 0.5rem; background: #0b0d14; box-shadow: 0 20px 50px #000c; }
+.lab-options fieldset { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.lab-options legend { margin-bottom: 0.4rem; color: #a5adbd; }
+.lab-options label { position: relative; cursor: pointer; }
+.lab-options input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lab-options label span { display: block; padding: 0.5rem 0.625rem; border: 1px solid #ffffff2e; border-radius: 0.3125rem; }
+.lab-options input:checked + span { background: #e9ecf2; color: #111318; }
+.lab-options input:focus-visible + span { outline: 2px solid #8fa8e0; outline-offset: 2px; }
+.lab-options button { justify-self: start; padding: 0.375rem 0; text-decoration: underline; cursor: pointer; }
+
+.lab-note { margin-top: 5rem; padding: 1rem 1.25rem; border: 1px dashed var(--color-border-strong); font-size: 0.875rem; line-height: 1.6; color: var(--color-soft); }
+.lab-note ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.625rem; }
+.lab-note li { display: flex; align-items: center; }
+
+/* Comparison page */
+.versus { width: 100%; max-width: 110rem; margin-inline: auto; padding: 2.5rem 1.5rem 5rem; }
+.versus h1 { font-family: var(--font-display); font-size: 2.5rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+.versus__intro { max-width: 44rem; margin-top: 0.5rem; line-height: 1.6; color: var(--color-soft); }
+.versus__intro a, .versus__end a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.versus__topics { position: sticky; z-index: 5; top: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem -1.5rem 0; padding: 0.75rem 1.5rem; background: var(--color-background); }
+.versus__topics button { padding: 0.55rem 0.9rem; border: 1px solid var(--color-border-strong); border-radius: 0.25rem; font-size: 0.8125rem; cursor: pointer; }
+.versus__topics button[aria-selected="true"] { background: var(--color-text); color: var(--color-background); }
+.versus__note { margin-block: 1rem 1.5rem; color: var(--color-soft); }
+.versus__row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.25rem; }
+.versus__row + .versus__row { margin-top: 2rem; }
+.versus__row h2 { margin-bottom: 0.625rem; font-size: 0.9375rem; font-weight: 600; }
+.versus__row h2 a:hover { text-decoration: underline; }
+.view { position: relative; overflow: hidden; border: 1px solid var(--color-border-strong); background: #090b12; aspect-ratio: var(--w) / var(--h); }
+.view iframe { position: absolute; top: 0; left: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border: 0; scale: var(--s, 0.3); transform-origin: 0 0; }
+.view--phone { max-width: 17rem; }
+.versus__end { margin-top: 3rem; font-size: 0.875rem; color: var(--color-soft); }
+@media (max-width: 800px) { .versus__row { grid-template-columns: minmax(0, 1fr); } }

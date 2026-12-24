@@ -1,0 +1,29 @@
+---
+/**
+ * Style lab, round 2: the current dark theme with the picked ideas, as real pages.
+ *   /dev/style-lab/next                   homepage
+ *   /dev/style-lab/next/projects          project cards
+ *   /dev/style-lab/next/projects/<slug>   a project page with Links & media
+ *   /dev/style-lab/next/contact           the wave
+ * Compare everything side by side on /dev/style-lab.
+ * Dev only: getStaticPaths returns nothing in a build, exactly like /dev/[tool].
+ */
+import NextHome from "../../../../components/lab/next/NextHome.astro";
+import NextProjects from "../../../../components/lab/next/NextProjects.astro";
+import NextProject from "../../../../components/lab/next/NextProject.astro";
+import NextContact from "../../../../components/lab/next/NextContact.astro";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+    if (!import.meta.env.DEV) return [];
+    const projects = await getCollection("projects");
+    return [
+        ...[undefined, "projects", "contact"].map((page) => ({ params: { view: page }, props: { project: undefined } })),
+        ...projects.map((project) => ({ params: { view: `projects/${project.id}` }, props: { project } })),
+    ];
+}
+const { view: page } = Astro.params;
+const { project } = Astro.props;
+---
+
+{project ? <NextProject project={project} /> : page === "projects" ? <NextProjects /> : page === "contact" ? <NextContact /> : <NextHome />}

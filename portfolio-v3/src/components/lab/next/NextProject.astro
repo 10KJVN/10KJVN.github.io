@@ -1,0 +1,77 @@
+---
+/**
+ * A project page: the real console, overview and write-up. Links & media sits directly under the console and takes over
+ * the links of the rail, plus the "Resources" list at the end of the write-up when every line in it is a link.
+ */
+import NextLayout from "./NextLayout.astro";
+import LinksMedia from "./LinksMedia.astro";
+import TableOfContents from "../../TableOfContents.astro";
+import HeadingLinks from "../../HeadingLinks.astro";
+import PageHero from "../../PageHero.astro";
+import FeatureHighlightCard from "../../FeatureHighlightCard.astro";
+import PageEndNav from "../../PageEndNav.astro";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { isInBuild } from "../../../lib/content";
+import { getPageNav } from "../../../lib/pageNav";
+import { resolveFeatureHref } from "../../../lib/resolveFeatureHref";
+import { readResources } from "../../../lib/lab/projectStrip";
+
+interface Props { project: CollectionEntry<"projects"> }
+const { project } = Astro.props;
+const { data } = project;
+const { Content, headings } = await render(project);
+const resources = readResources(project.body, data.links);
+const folded = resources.length > 0;
+
+// The rest of the page is the same as pages/projects/[slug].astro.
+const features = (await getCollection("features", isInBuild)).filter((f) => f.data.projectSlug === project.id).sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
+const nav = await getPageNav("project", project.id);
+---
+
+<NextLayout title={data.title} width="wide">
+    <article class="next-project mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16" data-folded={folded ? "" : undefined}>
+        <PageHero trail={[{ label: "Projects", href: "/projects" }, { label: data.title }]} data={{ ...data, links: [], about: undefined, learned: [] }} />
+        <LinksMedia class="mx-auto mt-6 max-w-[1440px]" links={data.links} resources={resources} />
+
+        {/* The overview of PageHero.astro, moved below the links. Same markup. */}
+        {(data.about || data.learned.length > 0) && (
+            <section aria-labelledby="project-overview-title" class="mx-auto mt-12 max-w-[1440px]">
+                <h2 id="project-overview-title" class="mb-3 font-display text-xl uppercase tracking-wide">Project Overview</h2>
+                <div class={`grid gap-3 ${data.about && data.learned.length > 0 ? "lg:grid-cols-2" : ""}`}>
+                    {data.about && (
+                        <div class="rounded-frame border border-border bg-surface px-5 py-4">
+                            <h3 class="label">About this Project</h3>
+                            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-text/80">{data.about}</p>
+                        </div>
+                    )}
+                    {data.learned.length > 0 && (
+                        <div class="rounded-frame border border-border bg-surface px-5 py-4">
+                            <h3 class="label">What I Learned / TL;DR</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-text/80 marker:text-accent">{data.learned.map((point) => <li>{point}</li>)}</ul>
+                        </div>
+                    )}
+                </div>
+            </section>
+        )}
+
+        {features.length > 0 && (
+            <section class="mt-16">
+                <div class="mb-8">
+                    <p class="label">Selected Contributions</p>
+                    <h2 class="mt-2 text-3xl font-semibold tracking-tight">What I built</h2>
+                </div>
+                <div class={`grid gap-6 ${features.length === 1 ? "" : "lg:grid-cols-2"}`}>
+                    {features.map(({ data: feature }, i) => <FeatureHighlightCard title={feature.title} description={feature.description} image={feature.thumbnail} href={resolveFeatureHref(features[i])} tags={feature.tags} eyebrow={feature.tags[0]} size={features.length === 1 ? "wide" : "regular"} />)}
+                </div>
+            </section>
+        )}
+
+        <div class="mt-12">
+            <TableOfContents headings={folded ? headings.filter((h) => h.slug !== "resources") : headings}>
+                <div class="mdx-content"><Content /></div>
+            </TableOfContents>
+        </div>
+        <HeadingLinks />
+        <PageEndNav left={nav.left} right={nav.right} />
+    </article>
+</NextLayout>

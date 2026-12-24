@@ -1,0 +1,25 @@
+---
+/** The site footer (Footer.astro) with one difference in content: GitHub, LinkedIn and Email on the lit side, no itch.io. */
+import Icon from "../../Icon.astro";
+import { NAV_LINKS } from "../../../data/navigation";
+import { EMAIL, SOCIAL_LINKS } from "../../../data/contact";
+
+const socials = [
+    ...SOCIAL_LINKS.filter((link) => link.icon !== "itch").map((link) => ({ href: link.href, icon: link.icon, label: `${link.name} (opens in a new tab)`, out: true })),
+    { href: `mailto:${EMAIL}`, icon: "mail" as const, label: "Email", out: false },
+];
+---
+
+<footer class="site-footer mt-auto border-t border-border/50">
+  <div class="flex w-full flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row md:px-8">
+    <p class="text-sm text-soft dark:text-text/60">&copy; {new Date().getFullYear()} Jahvairo Monkau</p>
+    <nav aria-label="Footer" class="order-1 md:order-2 md:justify-self-center flex flex-wrap justify-center gap-x-6 text-xs uppercase tracking-widest [&>a]:py-2">
+      {NAV_LINKS.map((link) => <a href={link.href} class="hover:text-text transition">{link.label}</a>)}
+    </nav>
+    <div class="site-footer__socials order-2 md:order-3 md:justify-self-end flex gap-2 md:-mr-2 [&>a]:p-2">
+      {socials.map((link) => (
+          <a href={link.href} target={link.out ? "_blank" : undefined} rel={link.out ? "noopener noreferrer" : undefined} aria-label={link.label} class="transition hover:text-hover"><Icon name={link.icon} /></a>
+      ))}
+    </div>
+  </div>
+</footer>
