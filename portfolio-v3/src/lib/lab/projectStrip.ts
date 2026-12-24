@@ -58,6 +58,15 @@ export function toStripCard(entry: Entry): StripCard {
     };
 }
 
+/** The links that stay in the strip under the console: the source code first, then the rest as written, five at most. */
+export const MAX_PRIMARY = 5;
+export function primaryLinks(links: ProjectLink[]): { primary: ProjectLink[]; more: ProjectLink[] } {
+    const isCode = (link: ProjectLink): boolean => /^https:\/\/github\.com\//.test(link.url ?? "");
+    const first = links.find(isCode);
+    const sorted = first ? [first, ...links.filter((link) => link !== first)] : links;
+    return { primary: sorted.slice(0, MAX_PRIMARY), more: sorted.slice(MAX_PRIMARY) };
+}
+
 export interface Resource extends ProjectLink {
     label: string;
     url: string;

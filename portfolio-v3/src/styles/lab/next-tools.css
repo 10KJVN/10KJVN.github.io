@@ -3,7 +3,7 @@
 :root { --bar: 2.75rem; }
 body { padding-bottom: var(--bar); }
 [data-framed] body { padding-bottom: 0; }
-[data-framed] .lab-bar, [data-framed] .lab-note { display: none; }
+[data-framed] .lab-bar, [data-framed]:not([data-demo="note"]) .lab-note { display: none; }
 
 .lab-bar { position: fixed; z-index: 60; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding-inline: 0.5rem; border-top: 1px solid #ffffff24; background: #04050a; font: 500 0.75rem/1 "Geist", sans-serif; color: #c9ced8; }
 .lab-bar nav { display: flex; min-width: 0; overflow-x: auto; }
@@ -27,7 +27,7 @@ body { padding-bottom: var(--bar); }
 
 .lab-note { margin-top: 5rem; padding: 1rem 1.25rem; border: 1px dashed var(--color-border-strong); font-size: 0.875rem; line-height: 1.6; color: var(--color-soft); }
 .lab-note ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.625rem; }
-.lab-note li { display: flex; align-items: center; }
+.lab-note li { display: flex; align-items: center; gap: 0.5rem; }
 
 /* Comparison page */
 .versus { width: 100%; max-width: 110rem; margin-inline: auto; padding: 2.5rem 1.5rem 5rem; }

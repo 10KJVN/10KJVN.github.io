@@ -1,51 +1,53 @@
 ---
-/** The Projects page: the real sections and entries (src/data/projectSections.ts) with the lab cards, two in a row. */
+/** The Projects page: one grid of three card sizes over the full width, with the filter above it. Sizes and order: src/data/lab/cardSizes.ts. */
 import NextLayout from "./NextLayout.astro";
 import SectionHeader from "../../SectionHeader.astro";
 import StripCard from "./StripCard.astro";
 import { getCollection } from "astro:content";
-import { projectSections } from "../../../data/projectSections";
+import { GRID } from "../../../data/lab/cardSizes";
 import { filterMatches, tagsMatchedBy } from "../../../data/tagRelations";
-import { isListed } from "../../../lib/content";
+import { resolveFeatureHref } from "../../../lib/resolveFeatureHref";
+import { packCards } from "../../../lib/lab/packCards";
 import { STATUS_LABEL, toStripCard, type Status } from "../../../lib/lab/projectStrip";
 
-const projects = await getCollection("projects", isListed);
-const features = await getCollection("features", isListed);
-const sections = projectSections
-    .map((section) => ({ ...section, cards: section.items.map((item) => "project" in item ? projects.find((p) => p.id === item.project) : features.find((f) => f.id === item.feature)).filter((entry) => entry !== undefined).map(toStripCard) }))
-    .filter((section) => section.cards.length > 0);
-const cards = sections.flatMap((section) => section.cards);
-const tags = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag) => cards.some((card) => filterMatches(tag, card.tags)));
+const projects = await getCollection("projects");
+const features = await getCollection("features");
+const items = GRID.map((item) => {
+    const entry = (item.type === "project" ? projects : features).find((e) => e.id === item.slug);
+    if (!entry) throw new Error(`[style lab] There is no ${item.type} "${item.slug}" (src/data/lab/cardSizes.ts).`);
+    const parts = item.type === "project" ? features.filter((f) => f.data.projectSlug === item.slug).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)).map((f) => ({ label: f.data.title, href: resolveFeatureHref(f) })) : [];
+    return { ...item, card: toStripCard(entry), parts };
+});
+const places = packCards(items.map((item) => item.size));
+const tags = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag) => items.some(({ card }) => filterMatches(tag, card.tags)));
 const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wide text-muted transition hover:border-border-strong hover:text-text aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
 ---
 
-<NextLayout title="Projects">
-    <section class="py-24">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6">
-            <SectionHeader as="h1" title="Projects" />
-            <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
-                <button type="button" data-match="" aria-pressed="true" class={button}>All</button>
-                {tags.map((tag) => <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>)}
+<NextLayout title="Projects" width="full" stars={{ from: 0.44 }}>
+    <div class="projects-page">
+        <div class="projects-page__top">
+            <SectionHeader as="h1" title="Projects" class="mb-0!" />
+            <div class="projects-page__filter">
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+                    <button type="button" data-match="" aria-pressed="true" class={button}>All</button>
+                    {tags.map((tag) => <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>)}
+                </div>
+                <p role="status" id="lab-filter-status">{items.length} projects</p>
             </div>
-            <p class="sr-only" role="status" id="lab-filter-status"></p>
-
-            <div class="space-y-16">
-                {sections.map((section, index) => (
-                        <section aria-labelledby={`${section.id}-title`} data-lab-section>
-                            <p class="label text-accent">{String(index + 1).padStart(2, "0")}</p>
-                            <h2 id={`${section.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">{section.title}</h2>
-                            <div class="strip-grid">{section.cards.map((card) => <StripCard card={card} priority={index === 0} />)}</div>
-                        </section>
-                ))}
-            </div>
-
-            <aside class="lab-note">
-                <p class="label">Lab note, not part of the design</p>
-                <p>The light in front of a title is the project status, in the console's own colours. Every listed project is completed right now, so these are the three states next to each other:</p>
-                <ul>{(Object.keys(STATUS_LABEL) as Status[]).map((status) => <li><span class="strip__light" data-status={status}></span>{STATUS_LABEL[status]}</li>)}</ul>
-            </aside>
         </div>
-    </section>
+
+        <div class="project-grid">
+            {items.map(({ card, size, group, parts }, i) => (
+                <StripCard card={card} size={size} group={group} parts={parts} place={places[i]} heading="h2" priority={i < 3} sizes={size === "large" ? "(min-width: 1100px) 66vw, 100vw" : size === "medium" ? "(min-width: 1100px) 50vw, 100vw" : undefined} />
+            ))}
+        </div>
+
+        <aside class="lab-note">
+            <p class="label">Lab note, not part of the design</p>
+            <p>The light in front of a title is the project status, in the console's own colours. Every project here is completed or has no status yet, so these are the three states next to each other. Cards marked Preview are not on the live site yet.</p>
+            <ul>{(Object.keys(STATUS_LABEL) as Status[]).map((status) => <li><span class="strip__light" data-status={status}></span>{STATUS_LABEL[status]}</li>)}</ul>
+        </aside>
+    </div>
 
     <script is:inline type="module">
         import { startStripCards } from "/src/lib/lab/stripCards.ts";

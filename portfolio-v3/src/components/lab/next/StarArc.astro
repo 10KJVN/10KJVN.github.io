@@ -1,0 +1,37 @@
+---
+/**
+ * A faint arc of stars near the top of the page, after the line drawn over "Get in Touch" in
+ * design-references/BackgroundColor_and_ContactPage_ref.png. Dark theme only (next.css, part 7).
+ * One small SVG, drawn at build time: no script, no animation. It lies behind everything and can't be clicked.
+ *
+ * Tune: STARS (how many), `rise` (how far the ends hang down), SPREAD (how far stars stray from the line).
+ * The Contact page has the full arc, because its title stands under the top of it. Elsewhere it is flatter, so it stays
+ * above the titles and buttons, and `from` leaves out the first part where a large title starts on the left.
+ */
+interface Props { rise?: number; from?: number }
+const { rise = 34, from = 0 } = Astro.props;
+const STARS = 64;
+const SPREAD = 15;
+const [W, H] = [1600, 260];
+
+// The same "random" numbers on every build, so the sky never changes between two visits.
+let seed = 11;
+const random = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+const stars = Array.from({ length: STARS }, (_, i) => {
+    const t = (i + 0.15 + random() * 0.7) / STARS;
+    const stray = (random() + random() + random() - 1.5) * SPREAD * 1.6; // most of them close to the line
+    const bright = random();
+    return {
+        x: (t * W).toFixed(1),
+        y: (38 + rise * (2 * t - 1) ** 2 + stray).toFixed(1),
+        r: (0.6 + bright ** 3 * 1.15).toFixed(2),
+        t,
+        o: ((0.3 + bright * 0.6) * Math.min(1, Math.sin(t * Math.PI) * 1.7 + 0.1)).toFixed(2), // fades towards both ends
+    };
+}).filter((star) => star.t > from);
+---
+
+<div class="star-arc" aria-hidden="true"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMidYMin meet" focusable="false">
+    {stars.map((star) => <circle cx={star.x} cy={star.y} r={star.r} opacity={star.o} />)}
+</svg></div>

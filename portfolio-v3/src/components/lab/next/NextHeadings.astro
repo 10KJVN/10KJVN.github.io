@@ -1,0 +1,25 @@
+---
+/** Every heading the site has, on one page, to judge the poster headings next to normal text. The real SectionHeader and write-up styles. */
+import NextLayout from "./NextLayout.astro";
+import SectionHeader from "../../SectionHeader.astro";
+
+const TITLES = ["Highlighted Work", "About Me", "Features", "Projects", "Get In Touch", "Archive", "My Story", "Skills"];
+---
+
+<NextLayout title="Headings" stars={false}>
+    <div class="py-16">
+        <h1 class="label mb-10">Headings, all in one place</h1>
+        <div class="grid gap-x-16 gap-y-4 md:grid-cols-2">
+            {TITLES.map((title) => <SectionHeader title={title} />)}
+        </div>
+        <p class="label mt-16">In a write-up</p>
+        <div class="mdx-content mt-8">
+            <h2>Creative Direction</h2>
+            <p>The visual direction started with Kankan's Way2Geeked album visualizer. I was drawn to its noisy, high-contrast imagery, shifting between washed-out grays and saturated pinks.</p>
+            <h3>Texture mapping</h3>
+            <p>Moving beyond the terrain's initial flat coloring, I wanted to introduce actual surface textures. This turned out to be the most challenging part of the project.</p>
+            <h2>Post Mortem</h2>
+            <p>This project was my crash course into graphics programming.</p>
+        </div>
+    </div>
+</NextLayout>

@@ -37,6 +37,7 @@ const isLocal = (src: string): boolean => src.startsWith("/") && !src.startsWith
 const strip = (src: string): string => src.replace(/\.[^./]+$/, "");
 
 export interface ResolvedImage {
+    /** The file to load: the full-size WebP when it exists, otherwise the original. Same pixels, a fraction of the size. */
     src: string;
     width?: number;
     height?: number;
@@ -44,7 +45,7 @@ export interface ResolvedImage {
     webpSrcset?: string;
 }
 
-/** PNG/JPG -> original + WebP variants. Everything else (SVG, GIF, remote) passes through. */
+/** PNG/JPG -> full-size WebP + smaller variants. Everything else (SVG, GIF, remote) passes through. */
 export async function resolveImage(src: string): Promise<ResolvedImage> {
     if (!isLocal(src) || !/\.(png|jpe?g)$/i.test(src) || !exists(src)) return { src };
     const size = await sizeOf(src);
@@ -57,7 +58,7 @@ export async function resolveImage(src: string): Promise<ResolvedImage> {
     const parts = candidates
         .filter(([url, w]) => w && exists(url))
         .map(([url, w]) => `${url} ${w}w`);
-    return { src, ...size, webpSrcset: parts.length ? parts.join(", ") : undefined };
+    return { src: exists(`${base}.webp`) ? `${base}.webp` : src, ...size, webpSrcset: parts.length ? parts.join(", ") : undefined };
 }
 
 /**
@@ -73,6 +74,8 @@ export function singleImageUrl(src: string): string {
 export interface ResolvedVideo {
     /** The file to play: the optimised `.web.mp4` when it exists, otherwise the original. */
     src: string;
+    /** The same video in AV1, much smaller. Not every browser plays it, so always offer `src` as well (AV1_TYPE). */
+    av1?: string;
     poster?: string;
     width?: number;
     height?: number;
@@ -90,5 +93,6 @@ export async function resolveVideo(src: string): Promise<ResolvedVideo | null> {
     const posterUrl = `${strip(src)}.poster.webp`;
     const poster = exists(posterUrl) ? posterUrl : undefined;
     const size = poster ? await sizeOf(poster) : isGif ? await sizeOf(src) : undefined;
-    return { src: exists(web) ? web : src, poster, ...size, fromGif: isGif };
+    const av1 = `${strip(src)}.av1.mp4`;
+    return { src: exists(web) ? web : src, av1: exists(av1) ? av1 : undefined, poster, ...size, fromGif: isGif };
 }

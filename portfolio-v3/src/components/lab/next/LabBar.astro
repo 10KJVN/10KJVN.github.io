@@ -1,8 +1,8 @@
 ---
-/** The strip at the bottom of every round 2 page: where you are in the lab, and the options that are still undecided. */
+/** The strip at the bottom of every round 3 page: where you are in the lab, and the options that are still undecided. */
 import { LAB, NEXT, OPTIONS } from "../../../data/lab/next";
 const here = Astro.url.pathname.replace(/\/$/, "");
-const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects", `${NEXT}/projects`], ["Project", `${NEXT}/projects/urp`], ["Contact", `${NEXT}/contact`]];
+const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects", `${NEXT}/projects`], ["Project", `${NEXT}/projects/urp`], ["Contact", `${NEXT}/contact`], ["Headings", `${NEXT}/headings`]];
 ---
 
 <div class="lab-bar">

@@ -1,81 +1,85 @@
 /* ============================================================================================
-   STYLE LAB, ROUND 2. The current dark theme with the ideas picked in the review of A, B and C.
+   STYLE LAB, ROUND 3. The decisions of the last review, in the dark and the light theme.
    Loaded by components/lab/next/NextLayout.astro only. The live site never sees this file.
 
-   One idea holds it together: the page is a piece of hardware lit from the top left (the logo), and the light comes out
-   again at the bottom right (the contact links). Everything else stays dark and still until you touch it.
-
    Parts, each can be taken over on its own:
-     1 light and colour   2 navbar and footer   3 menu lines   4 highlight   5 cards   6 links & media
-     7 background         8 contact wave        9 bounce
-   Structure works in both themes; every colour sits under data-theme="dark", so light stays as it is.
+     1 colours           2 navbar and footer   3 menu lines        4 highlight        5 cards and grid
+     6 supporting links  7 background, stars   8 contact wave      9 bounce          10 headings
    ============================================================================================ */
 
-/* ---- 1. Light and colour ---- */
+@font-face { font-family: "Anton"; src: url("./fonts/anton-400-latin.woff2") format("woff2"); font-display: swap; }
+
+/* ---- 1. Colours ---- */
 :root[data-lab="next"] {
     --n-quick: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
     --n-fold: 280ms cubic-bezier(0.2, 0.75, 0.15, 1);
     --n-spring: linear(0, 0.079, 0.27, 0.513, 0.756, 0.962, 1.112, 1.201, 1.233, 1.221, 1.18, 1.124, 1.067, 1.017, 0.979, 0.956, 0.946, 0.947, 0.956, 0.968, 0.982, 0.994, 1.004, 1.01, 1.012, 1.013, 1);
     --n-hi: var(--color-accent);
     --n-line: var(--color-hover);
-    /* Same three meanings as the console (--status-* in ProjectConsole.astro). Light theme values. */
-    --n-ongoing: color-mix(in srgb, #b9d94b 70%, #18211f);
-    --n-on-hold: color-mix(in srgb, #d8a345 82%, #18211f);
-    --n-completed: color-mix(in srgb, #252C38 55%, #CFD5E0);
-    --n-drawer: var(--color-surface);
+    /* The three states, the same for the console and the cards. The console asks for them as --status-*, see below. */
+    --n-ongoing: light-dark(#4d7a12, #b9d94b);
+    --n-on-hold: light-dark(#a35c00, #f0a63c);
+    --n-completed: light-dark(#6d3fc4, #b48cff);
+    --n-drawer: light-dark(var(--color-surface), #161b2b);
     --n-strip: var(--color-surface);
-    --n-buddy: #5d6b86;
-    --n-buddy-back: #9aa7bf;
+    --n-buddy: light-dark(#5d6b86, #b9c6e2);
+    --n-buddy-back: light-dark(#9aa7bf, #6478ad);
+    /* The reflective line. Edge: what it falls back to. Body: brushed metal. Glint: where the light hits it. */
+    --n-edge: light-dark(rgb(27 36 50 / 0.16), rgb(214 224 244 / 0.09));
+    --n-body: light-dark(#4f5f76, #a3aec2);
+    --n-glint: #fff;
+    --n-lamp: 255 255 255;         /* the light behind the logo and the contact links */
+    --n-year: linear-gradient(180deg, #69727f, #434c5b);
 }
 :root[data-lab="next"][data-theme="dark"] {
-    --n-key: 178 207 255;          /* the light at the logo: cold, narrow, sharp */
-    --n-foot: 168 192 246;         /* the light at the contact links: softer. Follows the bottom of the background, see 7 */
     --n-line: #dce7ff;
-    --n-ongoing: #b9d94b;          /* --fin-ok, --fin-warn and --status-completed of the dark console */
-    --n-on-hold: #d8a345;
-    --n-completed: color-mix(in srgb, #d6e6ea 55%, #1b2523);
-    --n-drawer: #161b2b;
-    --n-buddy: #b9c6e2;
-    --n-buddy-back: #6478ad;
+    --n-lamp: 206 222 255;
+    --n-year: linear-gradient(180deg, #fff 14%, #dde2ea 36%, #a4adbb 52%, #a0a9b8 57%, #ccd3dd 74%, #f4f7fb 92%);
 }
+:root[data-lab="next"] project-console .status { --status-ongoing: var(--n-ongoing); --status-on-hold: var(--n-on-hold); --status-completed: var(--n-completed); }
 
 html { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 #main > * { position: relative; }
 
 /* ---- 2. Navbar and footer ----
-   Navbar: the light sits right under the logo, catches the bottom edge of the bar and falls off to the right.
-   Footer: the same bar turned around. Wider, softer, from under the contact icons, falling off to the left. */
-:root[data-lab="next"][data-theme="dark"] {
-    & nav[aria-label="Primary"] { --x: 3.25rem; border-bottom-color: transparent; }
-    & nav[aria-label="Primary"]::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0.8; transition: opacity var(--n-quick);
+   One thin reflective line and nothing else at rest: no spots, no glow. Navbar: brightest under the logo, fading to the
+   right. Footer: the same line turned around, brightest above the contact links, fading to the left.
+   Light only appears for a reason: when you reach for the logo, and when the footer comes into view (data-lit). */
+:root[data-lab="next"] {
+    & nav[aria-label="Primary"] { border-bottom-color: transparent; }
+    & .site-footer { position: relative; isolation: isolate; border-top-color: transparent; }
+    & nav[aria-label="Primary"]::after, & .site-footer::after { content: ""; position: absolute; height: 2px; pointer-events: none; transition: filter 500ms ease;
         background:
-            radial-gradient(13rem 3rem at var(--x) 100%, rgb(var(--n-key) / 0.22), rgb(var(--n-key) / 0.06) 52%, transparent 80%),
-            linear-gradient(90deg, rgb(var(--n-key) / 0.085), rgb(var(--n-key) / 0.025) 34%, transparent 64%); }
-    & nav[aria-label="Primary"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 1px;
-        background:
-            radial-gradient(9rem 6px at var(--x) 50%, #fff, transparent),
-            linear-gradient(90deg, rgb(var(--n-key) / 0.5), rgb(var(--n-key) / 0.72) var(--x), rgb(var(--n-key) / 0.34) 24%, rgb(var(--n-key) / 0.14) 58%, rgb(var(--n-key) / 0.09)); }
-    /* What spills over the edge onto the page. */
-    & nav[aria-label="Primary"] > div::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 0; width: 20rem; max-width: 100%; height: 1.5rem; pointer-events: none; background: radial-gradient(12rem 1.25rem at var(--x) 0, rgb(var(--n-key) / 0.12), transparent 76%); }
-    /* The logo is the home button: reaching for it turns the light up. */
-    & nav[aria-label="Primary"]:has(> div > a:first-child:is(:hover, :focus-visible))::before { opacity: 1; }
-    & nav[aria-label="Primary"] > div > a:first-child:hover { opacity: 1; }
+            linear-gradient(var(--to), transparent 0.75rem, var(--n-glint) 3rem, transparent 9rem) 0 0 / 100% 1px no-repeat,
+            linear-gradient(var(--to), color-mix(in srgb, var(--n-body) 55%, transparent), var(--n-body) 3rem, color-mix(in srgb, var(--n-body) 50%, transparent) 26%, transparent 66%) 0 0 / 100% 1px no-repeat,
+            linear-gradient(var(--to), color-mix(in srgb, var(--n-body) 30%, transparent), color-mix(in srgb, var(--n-body) 55%, transparent) 3rem, transparent 34%) 0 1px / 100% 1px no-repeat,
+            linear-gradient(var(--n-edge), var(--n-edge)) 0 0 / 100% 1px no-repeat; }
+    & nav[aria-label="Primary"]::after { --to: 90deg; inset: auto 0 -1px; }
+    & .site-footer::after { --to: 270deg; inset: -1px 0 auto; }
 
-    & .site-footer { --x: calc(100% - 5.75rem); position: relative; isolation: isolate; border-top-color: transparent; }
-    & .site-footer::before { content: ""; position: absolute; z-index: -1; inset: 0;
-        background:
-            radial-gradient(26rem 7.5rem at var(--x) 104%, rgb(var(--n-foot) / 0.19), rgb(var(--n-foot) / 0.06) 52%, transparent 78%),
-            linear-gradient(270deg, rgb(var(--n-foot) / 0.055), transparent 62%); }
-    & .site-footer::after { content: ""; position: absolute; inset: -1px 0 auto; height: 1px;
-        background: linear-gradient(270deg, rgb(var(--n-foot) / 0.3), rgb(var(--n-foot) / 0.5) 5.75rem, rgb(var(--n-foot) / 0.2) 34%, rgb(var(--n-foot) / 0.08) 72%); }
-    & .site-footer__socials a { color: rgb(236 242 255 / 0.92); }
-    & .site-footer__socials a:hover { color: #fff; }
-    /* Stacked on a phone: the icons are in the middle, so the light is too. */
-    @media (max-width: 639px) {
-        & .site-footer { --x: 50%; }
-        & .site-footer::after { background: linear-gradient(90deg, transparent, rgb(var(--n-foot) / 0.42), transparent); }
-    }
+    /* The logo is the home button: reaching for it turns its light on. */
+    & nav[aria-label="Primary"]::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity 260ms ease;
+        background: radial-gradient(9rem 3.25rem at 3.25rem 100%, rgb(var(--n-lamp) / var(--lamp, 0.34)), transparent 78%); }
+    & nav[aria-label="Primary"] > div > a:first-child { transition: text-shadow 260ms ease; }
+    & nav[aria-label="Primary"] > div > a:first-child:is(:hover, :focus-visible) { opacity: 1; text-shadow: 0 0 14px rgb(var(--n-lamp) / 0.75); }
+    & nav[aria-label="Primary"]:has(> div > a:first-child:is(:hover, :focus-visible))::before { opacity: 1; }
+    & nav[aria-label="Primary"]:has(> div > a:first-child:is(:hover, :focus-visible))::after { filter: brightness(1.35); }
+
+    /* The contact links: calm until the footer is in view. */
+    & .site-footer::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity 900ms ease;
+        background: radial-gradient(15rem 5.5rem at calc(100% - 5.75rem) 0, rgb(var(--n-lamp) / var(--lamp, 0.2)), transparent 76%); }
+    & .site-footer[data-lit]::before { opacity: 1; }
+    & .site-footer[data-lit]::after { filter: brightness(1.3); }
+    & .site-footer__socials a { transition: color 900ms ease; }
+    & .site-footer[data-lit] .site-footer__socials a { color: var(--color-text); }
+    & .site-footer .site-footer__socials a:hover { color: light-dark(var(--color-hover), #fff); transition-duration: 150ms; }
+}
+:root[data-lab="next"][data-theme="light"] { --lamp: 0.95; }
+@media (max-width: 639px) {
+    /* Stacked on a phone: the contact links are in the middle, so the line and its light are too. */
+    :root[data-lab="next"] .site-footer::after { background: linear-gradient(90deg, transparent 12%, var(--n-body) 38%, var(--n-glint) 50%, var(--n-body) 62%, transparent 88%) 0 0 / 100% 1px no-repeat, linear-gradient(var(--n-edge), var(--n-edge)) 0 0 / 100% 1px no-repeat; }
+    :root[data-lab="next"] .site-footer::before { background: radial-gradient(12rem 6rem at 50% 0, rgb(var(--n-lamp) / var(--lamp, 0.16)), transparent 78%); }
 }
 
 /* ---- 3. Menu lines ----
@@ -117,28 +121,75 @@ html { overflow-x: clip; }
     & .filter-btn:not([aria-pressed="true"]):hover { border-color: var(--n-line); }
 }
 
-/* ---- 5. Cards ---- */
-.strip-grid { display: grid; gap: 1.5rem; align-items: start; }
-@media (min-width: 640px) { .strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.strip-card { position: relative; container-type: inline-size; border: 1px solid var(--color-border); border-radius: var(--radius-frame); background: var(--color-surface); transition: border-color var(--n-quick); }
-.strip-card[hidden] { display: none; }
-.strip-card__media { overflow: hidden; border-radius: calc(var(--radius-frame) - 1px) calc(var(--radius-frame) - 1px) 0 0; }
-.strip-card__media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+/* ---- 5. Cards and grid ----
+   Twelve columns from 1100px. Where a card goes is worked out by src/lib/lab/packCards.ts (--col, --row, --order).
+   Below that two columns, with medium and large over the full width, and one column on a phone. */
+.projects-page { width: 100%; max-width: 116rem; margin-inline: auto; padding: 4.5rem clamp(1rem, 4vw, 5rem) 6rem; }
+.projects-page__top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-border-strong); }
+.projects-page__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.5rem; }
+#lab-filter-status { min-width: 7.5rem; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-soft); }
 
-.strip { display: grid; grid-template: "light title year toggle" auto ". role facts toggle" minmax(1.5rem, auto) / auto minmax(0, 1fr) auto auto; align-items: center; padding: 0.8rem 1rem 0.85rem; }
-.strip__light { grid-area: light; width: 7px; height: 7px; margin-right: 0.7rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 7px color-mix(in srgb, var(--c) 65%, transparent), inset 0 1px 1px rgb(255 255 255 / 0.55); --c: var(--n-completed); }
+.project-grid { display: grid; gap: 1.5rem; }
+@media (min-width: 640px) and (max-width: 1099px) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+    .strip-card:is(.strip-card--medium, .strip-card--large) { grid-column: span 2; }
+    .strip-card:is(.strip-card--medium, .strip-card--large) .strip-card__media img { aspect-ratio: 2 / 1; }
+}
+@media (min-width: 1100px) {
+    .project-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .project-grid .strip-card { grid-column: var(--col); grid-row: var(--row); }
+    /* Next to a card that decides the height: the picture takes what is left. */
+    .project-grid .strip-card[data-fill] .strip-card__media { flex: 1 1 auto; min-height: 0; }
+    .project-grid .strip-card[data-fill] .strip-card__media :is(picture, img) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+}
+.strip-card { position: relative; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; border: 1px solid var(--color-border); border-radius: var(--radius-frame); background: var(--color-surface); transition: border-color var(--n-quick); }
+.strip-card[hidden] { display: none; }
+.strip-card__media { position: relative; overflow: hidden; border-radius: calc(var(--radius-frame) - 1px) calc(var(--radius-frame) - 1px) 0 0; }
+.strip-card__media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.strip-card__preview { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.2rem 0.55rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 0.2rem; background: rgb(8 10 18 / 0.82); font-size: 0.75rem; color: #fff; }
+@media (hover: hover) { .strip-card:hover { border-color: var(--color-border-strong); } }
+
+/* The strip: one line. Every part is centred on it, so nothing sits a pixel higher than its neighbour.
+   On a narrow card the role moves to a second line; the right side stays where it was. */
+.strip { display: grid; grid-template: "light title facts engine toggle" 2.5rem / auto minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 0.75rem; padding: 0.5rem 0.625rem 0.5rem 1rem; }
+.strip:has(.strip__role) { grid-template: "light title facts engine toggle" 2.5rem ". role role role role" auto / auto minmax(0, 1fr) auto auto auto; padding-bottom: 0.8rem; }
+.strip__light { grid-area: light; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 7px color-mix(in srgb, var(--c) 65%, transparent), inset 0 1px 1px rgb(255 255 255 / 0.55); --c: var(--n-completed); }
 .strip__light[data-status="ongoing"] { --c: var(--n-ongoing); }
 .strip__light[data-status="on-hold"] { --c: var(--n-on-hold); }
-.strip__title { grid-area: title; min-width: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.strip__light:not([data-status]) { background: none; box-shadow: inset 0 0 0 1px var(--color-border-strong); } /* no status yet */
+.strip__title { grid-area: title; min-width: 0; overflow: hidden; font-size: 1.125rem; font-weight: 600; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
 .strip__title a { outline: none; }
 .strip__title a::after { content: ""; position: absolute; z-index: 1; inset: -1px; }
 .strip-card:has(.strip__title a:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
-.strip__role { grid-area: role; font-size: 0.8125rem; line-height: 1.4; color: var(--color-soft); }
-.strip__facts { grid-area: facts; display: flex; align-items: center; justify-content: end; gap: 0.75rem; margin-left: 1rem; }
-.strip__engine { display: flex; gap: 0.625rem; font-size: 0.8125rem; color: var(--color-muted); }
+.strip__role { grid-area: role; margin-top: -0.35rem; font-size: 0.8125rem; line-height: 1.4; color: var(--color-soft); }
+.strip__facts { grid-area: facts; display: flex; align-items: center; gap: 0.5rem; }
+.strip__team { display: flex; }
+.strip__year { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; letter-spacing: 0.04em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.strip__engine { grid-area: engine; display: flex; gap: 0.625rem; font-size: 0.8125rem; line-height: 1; color: var(--color-soft); }
 .strip__mark { display: inline-flex; align-items: center; white-space: nowrap; }
 .strip__logo { display: inline-flex; }
-.strip__team { display: flex; }
+.strip__toggle { grid-area: toggle; position: relative; z-index: 2; display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 50%; color: var(--color-soft); cursor: pointer; transition: color var(--n-quick), background-color var(--n-quick); }
+.strip__toggle:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 9%, transparent); }
+.strip__toggle svg { transition: rotate var(--n-fold); }
+.strip-card[data-open] .strip__toggle svg { rotate: 180deg; }
+/* A phone: the engine joins the role on the second line, so a title is never cut off. A very long one wraps. */
+@container (max-width: 22.95rem) {
+    .strip, .strip:has(.strip__role) { grid-template: "light title facts toggle" minmax(2.5rem, auto) ". role role engine" auto / auto minmax(0, 1fr) auto auto; column-gap: 0.5rem; }
+    .strip:not(:has(.strip__role, .strip__engine)) { padding-bottom: 0.5rem; }
+    .strip__title { white-space: normal; }
+    .strip__engine { margin-top: -0.35rem; padding-right: 0.6rem; justify-self: end; line-height: 1.4; }
+    .strip__toggle { justify-self: end; }
+}
+@container (min-width: 31rem) {
+    .strip, .strip:has(.strip__role) { grid-template: "light title role facts engine toggle" 2.75rem / auto auto minmax(0, 1fr) auto auto auto; padding-bottom: 0.5rem; }
+    .strip__role { margin: 0.1rem 0 0; }
+}
+/* A larger card gets a little more air and a larger title. The rest keeps its size, so the strips read as one family. */
+@container (min-width: 46rem) {
+    .strip, .strip:has(.strip__role) { column-gap: 1rem; padding-inline: 1.25rem 0.875rem; }
+    .strip__title { font-size: 1.3125rem; }
+    .strip__role { font-size: 0.875rem; }
+}
 .buddy { display: block; }
 .buddy__front { fill: var(--n-buddy); }
 .buddy__back { fill: var(--n-buddy-back); }
@@ -147,9 +198,7 @@ html { overflow-x: clip; }
 .buddy__shine { fill: #fff; opacity: 0.7; }
 
 /* Year: the silver numerals of concept B, on years only. The dark band stays light enough to read. */
-.strip__year, .next-project .year { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.strip__year { grid-area: year; justify-self: end; margin-left: 1rem; font-size: 1.25rem; white-space: nowrap; color: #434c5b; }
-:root[data-lab="next"][data-theme="dark"] :is(.strip__year, .next-project .year) { color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(180deg, #fff 14%, #dde2ea 36%, #a4adbb 52%, #a0a9b8 57%, #ccd3dd 74%, #f4f7fb 92%); background-clip: text; }
+:root[data-lab="next"] :is(.strip__year, .next-project .year) { color: transparent; -webkit-text-fill-color: transparent; background: var(--n-year); background-clip: text; -webkit-background-clip: text; }
 
 /* Engine: name, or logo with the name on request. */
 :root[data-n-engine="name"] .strip__logo { display: none; }
@@ -162,109 +211,103 @@ html { overflow-x: clip; }
 [data-tip]::before { content: ""; position: absolute; inset: -0.6rem; }
 [data-tip]::after { content: attr(data-tip); content: attr(data-tip) / ""; position: absolute; bottom: calc(100% + 0.6rem); right: -0.5rem; padding: 0.35rem 0.6rem; border: 1px solid var(--color-border-strong); border-radius: 0.25rem; background: var(--n-drawer); font-size: 0.75rem; line-height: 1.3; white-space: nowrap; color: var(--color-text); opacity: 0; visibility: hidden; translate: 0 3px; transition: opacity var(--n-quick), translate var(--n-quick), visibility 0s 180ms; pointer-events: none; }
 .strip__light[data-tip]::after { right: auto; left: -0.5rem; }
-.strip-card--regular .strip__team[data-tip]::after { bottom: calc(100% + 2.4rem); } /* clear of the year above it */
-[data-tip]:is(:hover, [data-tip-open])::after { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+[data-tip]:is(:hover, [data-tip-open])::after, .strip-card:has(.strip__title a:focus-visible) .strip__light[data-tip]::after { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
 
-/* The bottom of the card: description and tags. */
-.strip-card__more { display: grid; font-size: 0.875rem; }
+/* What the arrow opens: description, features and tags. */
+.strip-card__more { display: grid; font-size: 0.9375rem; }
 .strip-card__more > div { min-height: 0; overflow: hidden; }
-.strip-card__more p { padding: 0.1rem 1rem 0; line-height: 1.6; color: var(--color-soft); }
-.strip-card__more ul { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.7rem 1rem 1rem; }
+.strip-card__more p { max-width: 65ch; padding: 0.1rem 1rem 0; line-height: 1.6; color: var(--color-soft); }
+.strip-card__more .strip-card__parts { padding-top: 0.35rem; }
+.strip-card__parts a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.strip-card__more ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding: 0.75rem 1rem 1rem; }
 .strip-card__more .tag-pill { padding: 0.125rem 0.5rem; border: 1px solid var(--color-border); border-radius: 99px; font-size: 0.6875rem; letter-spacing: 0.025em; text-transform: uppercase; }
-.strip__toggle { grid-area: toggle; position: relative; z-index: 2; display: none; width: 2.5rem; height: 2.5rem; margin: 0 -0.5rem 0 0.375rem; place-items: center; border-radius: 50%; color: var(--color-soft); }
-.strip__toggle svg { transition: rotate var(--n-fold); }
-.strip-card[data-open] .strip__toggle svg { rotate: 180deg; }
+.strip-card__group { margin-right: 0.375rem; font-size: 0.8125rem; color: var(--color-text); }
 
-/* A. Unfold. The tray lies over what is below, so the page itself never moves. */
-:root[data-n-cards="unfold"] {
-    @media (any-pointer: coarse) { & .strip__toggle { display: grid; } }
+/* The tray lies over what is below it, so the page itself never moves. */
+:root:is([data-n-cards="arrow"], [data-n-cards="hover"]) {
     & .strip-card__more { position: absolute; z-index: 1; inset: 100% -1px auto; grid-template-rows: 0fr; visibility: hidden; border: 0 solid var(--color-border-strong); border-radius: 0 0 var(--radius-frame) var(--radius-frame); background: var(--n-drawer); cursor: pointer; transition: grid-template-rows var(--n-fold), visibility 0s 280ms; }
     & .strip-card__more::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, var(--n-hi), color-mix(in srgb, var(--n-hi) 25%, transparent)); scale: 0 1; transform-origin: 0 0; transition: scale var(--n-fold); }
-    & .strip-card__more p { padding-top: 0.8rem; }
-    & .strip-card__more > div > * { opacity: 0; translate: 0 -6px; transition: opacity var(--n-quick), translate var(--n-fold); }
-
-    & .strip-card:is([data-open], :has(.strip__title a:focus-visible)):not([data-dismissed]), &[data-demo="open"] [data-lab-section]:first-child .strip-card:first-child {
+    & .strip-card__more > div > p:first-child { padding-top: 0.8rem; }
+    & .strip-card[data-open] {
         z-index: 5; border-color: var(--color-border-strong); border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-        & .strip-card__more { grid-template-rows: 1fr; visibility: visible; border-width: 0 1px 1px; box-shadow: 0 22px 34px -14px rgb(0 0 0 / 0.75); transition-delay: 0s; }
+        & .strip-card__more { grid-template-rows: 1fr; visibility: visible; border-width: 0 1px 1px; box-shadow: 0 22px 34px -14px light-dark(rgb(20 35 45 / 0.35), rgb(0 0 0 / 0.75)); transition-delay: 0s; }
         & .strip-card__more::before { scale: 1 1; }
-        & .strip-card__more > div > * { opacity: 1; translate: 0 0; transition-delay: 60ms; }
     }
+    /* On a phone the cards are under each other: open in place, the way a list opens. */
+    @media (max-width: 639px) { & .strip-card[data-open] .strip-card__more { position: relative; inset: auto; margin: 0 -1px -1px; box-shadow: none; } }
+}
+:root[data-n-cards="hover"] {
+    & .strip-card:has(.strip__title a:focus-visible):not([data-dismissed]) { z-index: 5; & .strip-card__more { grid-template-rows: 1fr; visibility: visible; border-width: 0 1px 1px; transition-delay: 0s; } }
     @media (hover: hover) {
         & .strip-card:hover:not([data-dismissed]) {
             z-index: 6; border-color: var(--color-border-strong); border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-            & .strip-card__more { grid-template-rows: 1fr; visibility: visible; border-width: 0 1px 1px; box-shadow: 0 22px 34px -14px rgb(0 0 0 / 0.75); transition-delay: 90ms, 90ms; }
-            & .strip-card__more::before { scale: 1 1; transition-delay: 90ms; }
-            & .strip-card__more > div > * { opacity: 1; translate: 0 0; transition-delay: 150ms; }
+            & .strip-card__more { grid-template-rows: 1fr; visibility: visible; border-width: 0 1px 1px; box-shadow: 0 22px 34px -14px light-dark(rgb(20 35 45 / 0.35), rgb(0 0 0 / 0.75)); transition-delay: 120ms, 120ms; }
+            & .strip-card__more::before { scale: 1 1; transition-delay: 120ms; }
         }
     }
-    /* Opened with the button: in place, the way a list opens on a phone. */
-    & .strip-card[data-open] .strip-card__more { position: relative; inset: auto; margin: 0 -1px -1px; box-shadow: none; }
 }
+/* Always open: the same card, simply longer, and nothing to press. */
+:root[data-n-cards="open"] .strip__toggle { display: none; }
 
-/* B. Always open: the same card, simply longer. */
-:root[data-n-cards="open"] .strip-grid { align-items: stretch; }
-@media (hover: hover) { .strip-card:hover { border-color: var(--color-border-strong); } }
-
-/* The large one in the hero: everything on one line when there is room. */
-@container (min-width: 38rem) {
-    .strip-card--feature .strip { grid-template: "light title role engine year team toggle" auto / auto auto minmax(0, 1fr) auto auto auto auto; padding: 1rem 1.25rem; }
-    .strip-card--feature .strip__title { font-size: 1.25rem; }
-    .strip-card--feature .strip__role { margin-left: 1.25rem; font-size: 0.875rem; }
-    .strip-card--feature .strip__facts { display: contents; }
-    .strip-card--feature .strip__engine { grid-area: engine; }
-    .strip-card--feature .strip__team { grid-area: team; margin-left: 1.25rem; }
-    .strip-card--feature .strip__year { margin-left: 1.25rem; font-size: 1.375rem; }
-    .strip-card--feature .strip-card__more :is(p, ul) { padding-inline: 1.25rem; }
-}
-.next-highlights { max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.5rem, 4vw, 2.5rem); }
+.next-highlights { width: 100%; max-width: 116rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 5rem); }
 .next-stage { display: flex; flex-direction: column; justify-content: center; padding: 3rem clamp(1.25rem, 5vw, 5rem) 4rem; }
 .next-stage__card { width: 100%; max-width: 54rem; margin-inline: auto; }
-.next-stage__card > .label { margin-bottom: 0.75rem; }
-:root[data-lab="next"][data-theme="dark"] {
-    & .next-stage__card > .label { color: #fff; }
-    /* The same light as the navbar, on the edge that faces it. */
-    & .strip-card::before { content: ""; position: absolute; z-index: 1; inset: -1px -1px auto; height: 1px; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--n-key) / 0.6), rgb(var(--n-key) / 0.12) 55%, transparent); opacity: 0.6; transition: opacity var(--n-quick); pointer-events: none; }
-    & .strip-card:hover::before { opacity: 1; }
-    & .strip-card--feature { --n-strip: #101422; background: #101422; box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.8); }
-}
+.next-stage__card > .label { margin-bottom: 0.75rem; color: light-dark(var(--color-text), #fff); }
+:root[data-n-hero="reel"] .next-stage__card, :root:not([data-n-hero="reel"]) .next-stage__reel { display: none; }
 
-/* ---- 6. Links & media ---- */
+/* ---- 6. Supporting links ----
+   At the end of the page. The list of the write-up they replace is hidden, its heading stays (NextProject.astro). */
+.links-media { margin-top: 1.25rem; }
 .links-media ul { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.75rem; }
 .media-pill { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.4rem 1rem; border: 1px solid var(--color-border-strong); border-radius: 1.25rem; font-size: 0.875rem; line-height: 1.35; color: var(--color-text); transition: color 0.15s, border-color 0.15s, background-color 0.15s, scale 0.55s var(--n-spring); }
-.media-pill small { margin-left: 0.5rem; font-size: 0.75rem; color: var(--color-muted); }
+.media-pill small { margin-left: 0.5rem; font-size: 0.8125rem; color: var(--color-soft); }
 @media (max-width: 639px) { .media-pill small { display: block; margin-left: 0; } }
 .media-pill__out { opacity: 0.65; transition: translate var(--n-quick), opacity var(--n-quick); }
-.media-pill:is(:hover, :focus-visible) @media (max-width: 639px) { .media-pill small { display: block; margin-left: 0; } }
-.media-pill__out { opacity: 1; translate: 1px -1px; }
+.media-pill:is(:hover, :focus-visible) .media-pill__out { opacity: 1; translate: 1px -1px; }
 .media-pill__type { padding: 0.05rem 0.3rem; border: 1px solid var(--color-border-strong); border-radius: 0.2rem; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--color-text); }
 .media-pill--off { border-style: dashed; color: var(--color-muted); cursor: default; }
-:root[data-lab="next"] a.media-pill--extra { border-color: var(--color-border); background-image: none; box-shadow: none; color: var(--color-soft); }
-:root[data-lab="next"][data-theme="dark"] a.media-pill--extra { background-color: rgb(190 205 240 / 0.045); }
-:root[data-lab="next"][data-theme="dark"] a.media-pill:hover { border-color: var(--n-line); background-color: var(--dk-pill-hover); color: #fff; }
-/* Moved to Links & media (NextProject.astro). */
-[data-folded] #resources, [data-folded] #resources + ul { display: none; }
+:root[data-lab="next"] a.media-pill--extra { border-color: var(--color-border-strong); background: color-mix(in srgb, var(--color-surface) 70%, transparent); box-shadow: none; }
+:root[data-lab="next"] a.media-pill:hover { border-color: var(--n-line); color: light-dark(var(--color-hover), #fff); }
+[data-folded] #resources + ul { display: none; }
 
-/* ---- 7. Background ----
-   One gradient over the full length of the page: night at the top, something else at the bottom. It is painted on the
-   page itself, so there is no script and nothing to repaint while scrolling. The existing grain hides colour steps.
-   The footer light takes the colour of whatever the page ends in. */
-:root[data-lab="next"][data-theme="dark"][data-n-bg="water"] { --n-foot: 128 214 220; --n-page: linear-gradient(in oklab 180deg, #090b12 0%, #090f19 30%, #0a1925 64%, #0b2833 100%); }
-:root[data-lab="next"][data-theme="dark"][data-n-bg="dawn"] { --n-foot: 232 190 206; --n-page: linear-gradient(in oklab 180deg, #090b12 0%, #0d1020 30%, #1a1932 64%, #30233c 100%); }
-:root[data-lab="next"][data-theme="dark"]:not([data-n-bg="flat"]) {
-    --color-surface: #131828;
-    & body { background-image: var(--n-page); }
+/* ---- 7. Background, stars and ambient light ----
+   Dark stays flat. Light runs over the full length of the page through the two presets of round 2, translated to daylight:
+   the blue-green of Deep Water and the violet and rose of First Light. Painted on the page itself, so there is no script
+   and nothing to repaint while scrolling. The existing grain hides colour steps.
+   Every stop is light enough for the smallest text on it (4.5:1 or more, measured with the accent colour). */
+:root[data-lab="next"][data-theme="light"]:is([data-n-bg="a"], [data-n-bg="b"]) {
+    --water-deep: #bfe0e6; --water: #cfe3ec; --first: #e2dcee; --first-light: #f4dfe0;
+    --lt-page-light: none;
+    --lt-accent: #0f6472; /* the site's teal, a little deeper: 4.23:1 on the blue-green end became 4.9:1 */
+    --color-background: #d9e2ec;
+    --lt-hero-visual-bottom: var(--n-hero-end);
 }
-/* The light from the top left. Fixed to the window, like the navbar it belongs to. */
-:root[data-lab="next"][data-theme="dark"][data-n-corner="on"] {
-    & body::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(64rem 38rem at -5% -8%, rgb(140 190 236 / 0.15), rgb(140 190 236 / 0.04) 52%, transparent 74%); }
-    & .hero-gradient { background: radial-gradient(52rem 34rem at -10% -4%, rgb(140 190 236 / 0.17), rgb(140 190 236 / 0.05) 52%, transparent 76%), var(--gradient-hero); }
+:root[data-lab="next"][data-theme="light"][data-n-bg="a"] { --n-page: linear-gradient(in oklab 180deg, var(--water-deep) 0%, var(--water) 34%, var(--first) 68%, var(--first-light) 100%); --lt-hero-visual-top: #6fa6bd; --n-hero-end: #b9cfe0; }
+:root[data-lab="next"][data-theme="light"][data-n-bg="b"] { --n-page: linear-gradient(in oklab 180deg, var(--first-light) 0%, var(--first) 32%, var(--water) 66%, var(--water-deep) 100%); --lt-hero-visual-top: #b597bd; --n-hero-end: #a9bfd8; }
+:root[data-lab="next"][data-theme="light"]:is([data-n-bg="a"], [data-n-bg="b"]) { & body { background-image: var(--n-page); } & .hero-gradient { background: none; } }
+
+/* The arc of stars. Dark only. Behind the text, and never over the navbar. */
+.star-arc { display: none; }
+:root[data-theme="dark"] .star-arc { position: absolute; z-index: -1; inset: 4rem 0 auto; display: block; overflow: clip; pointer-events: none; }
+.star-arc svg { position: relative; left: 50%; display: block; width: max(100%, 60rem); max-width: 100rem; height: auto; translate: -50% 0; fill: #dfe8ff; }
+body { position: relative; }
+
+/* Ambient light, off by default. A soft light from one corner, fixed to the window. Separate from the line in part 2. */
+:root[data-lab="next"]:is([data-n-ambient="left"], [data-n-ambient="right"]) {
+    --n-glow: rgb(255 255 255 / 0.6);
+    --n-side: -5%;
+    & body::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(64rem 38rem at var(--n-side) -8%, var(--n-glow), color-mix(in srgb, var(--n-glow) 27%, transparent) 52%, transparent 74%); }
 }
+:root[data-lab="next"][data-theme="dark"]:is([data-n-ambient="left"], [data-n-ambient="right"]) { --n-glow: rgb(140 190 236 / 0.2); }
+:root[data-lab="next"][data-n-ambient="right"]:root { --n-side: 105%; }
+:root[data-lab="next"][data-theme="dark"][data-n-ambient="left"] .hero-gradient { background: radial-gradient(52rem 34rem at -10% -4%, rgb(150 200 244 / 0.34), rgb(140 190 236 / 0.1) 52%, transparent 76%), var(--gradient-hero); }
+:root[data-lab="next"][data-theme="dark"][data-n-ambient="right"] .next-stage { background-image: radial-gradient(52rem 34rem at 110% -4%, rgb(190 220 255 / 0.46), rgb(140 190 236 / 0.08) 52%, transparent 76%), linear-gradient(#26396b, #090b12); }
 
 /* ---- 8. Contact wave (src/lib/lab/wave.ts) ---- */
 .lifestream { position: absolute; z-index: -1; left: 50%; bottom: 0; width: 100vw; height: min(34rem, 72vh); translate: -50% 0; pointer-events: none; }
 #main:has(> .lifestream) { position: relative; }
 #main > .lifestream { position: absolute; }
-:root:is([data-n-wave="off"], [data-theme="light"]) .lifestream { display: none; }
+:root[data-n-wave="off"] .lifestream { display: none; }
 :root[data-lab="next"][data-theme="dark"] .lt-contact-link { background: rgb(19 24 40 / 0.82); }
 :root[data-lab="next"][data-theme="dark"] .lt-contact-link:hover { background: rgb(27 35 56 / 0.92); }
 
@@ -281,3 +324,26 @@ html { overflow-x: clip; }
     /* Down fast, back up on the spring. */
     .next-role:active, .next-press:active, .media-pill[href]:active { scale: 0.955; transition: scale 0.08s ease-out; }
 }
+
+/* ---- 10. Headings ----
+   bold        Anton: the poster letter of record sleeves and flyers. Large, tight, filled with metal, with a hard second
+               print next to it. For headings only; everything else keeps Geist.
+   restrained  Oswald, the current typeface, in its heaviest weight. No effects. */
+:root[data-lab="next"] :is(.section-header :is(h1, h2), .mdx-content h2, .next-project header h1, .next-project section > h2, .next-project section > div > h2) { text-wrap: balance; }
+:root[data-n-head="restrained"] :is(.section-header :is(h1, h2), .mdx-content h2, .next-project header h1, .next-project section > h2, .next-project section > div > h2) { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.005em; text-transform: uppercase; line-height: 1.02; }
+:root[data-n-head="restrained"] .section-header :is(h1, h2) { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
+:root[data-n-head="restrained"] .mdx-content h2 { font-size: clamp(2rem, 3vw, 2.625rem); }
+
+:root[data-n-head="bold"] {
+    --n-metal: linear-gradient(180deg, #2c3a50, #141b27 55%, #2a3546);
+    --n-print: light-dark(rgb(31 149 166 / 0.38), rgb(143 168 224 / 0.34));
+    & :is(.section-header :is(h1, h2), .next-project header h1, .next-project section > h2, .next-project section > div > h2), & .mdx-content h2 { font-family: "Anton", var(--font-display); font-weight: 400; letter-spacing: 0; text-transform: uppercase; line-height: 1.08; }
+    & :is(.section-header :is(h1, h2), .next-project header h1, .next-project section > h2, .next-project section > div > h2) { width: fit-content; color: transparent; -webkit-text-fill-color: transparent; background: var(--n-metal) 0 0 / 100% 1lh; background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0.045em 0.045em 0 var(--n-print)); }
+    & .text-center :is(h1, h2), & .next-project header h1 { margin-inline: auto; }
+    & .section-header :is(h1, h2) { font-size: clamp(3rem, 6.4vw, 5.75rem); }
+    & .next-project header h1 { font-size: clamp(3.25rem, 7vw, 6.25rem); }
+    & .next-project section > h2 { font-size: 1.875rem; }
+    & .next-project section > div > h2 { font-size: clamp(2.25rem, 4vw, 3.25rem); }
+    & .mdx-content h2 { font-size: clamp(2.375rem, 4.4vw, 3.75rem); }
+}
+:root[data-n-head="bold"][data-theme="dark"] { --n-metal: linear-gradient(180deg, #ffffff 8%, #e6eaf1 38%, #b3bccb 55%, #dfe4ec 72%, #ffffff 96%); }

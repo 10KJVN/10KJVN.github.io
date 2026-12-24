@@ -1,20 +1,21 @@
 ---
 /**
- * Page shell of round 2. The real Navbar and global styles, dark theme, plus src/styles/lab/next.css.
+ * Page shell of round 3. The real Navbar and global styles in both themes, plus src/styles/lab/next.css.
  * Its own <html>, so Layout.astro and the live themes stay untouched.
  */
 import Navbar from "../../Navbar.astro";
 import LabFooter from "./LabFooter.astro";
 import LabBar from "./LabBar.astro";
+import StarArc from "./StarArc.astro";
 import { getCollection } from "astro:content";
 import { siteConfig } from "../../../config";
 import { LAB_PAGES, NEXT, OPTIONS } from "../../../data/lab/next";
 import { isInBuild } from "../../../lib/content";
 import "../../../styles/global.css";
 
-interface Props { title: string; width?: "standard" | "wide" }
-const { title, width = "standard" } = Astro.props;
-const mainWidth = { standard: "max-w-5xl px-6", wide: "max-w-[1600px] px-0" }[width];
+interface Props { title: string; width?: "standard" | "wide" | "full"; stars?: boolean | { rise?: number; from?: number } }
+const { title, width = "standard", stars = true } = Astro.props;
+const mainWidth = { standard: "max-w-5xl px-6", wide: "max-w-[1600px] px-0", full: "max-w-none px-0" }[width];
 
 const allowed = Object.fromEntries(OPTIONS.map((option) => [option.key, option.values.map((v) => v.value)]));
 const slugs = (await getCollection("projects", isInBuild)).map((project) => project.id);
@@ -43,16 +44,26 @@ const LAB_CSS = ["next", "next-tools"];
                 const wanted = params.get(key) || saved[key];
                 root.setAttribute("data-n-" + key, allowed[key].includes(wanted) ? wanted : allowed[key][0]);
             }
+            // The theme: the address, then the switch in the navbar, then dark.
+            let theme = params.get("theme");
+            if (!theme && !framed) { try { theme = localStorage.getItem("theme"); } catch (e) {} }
+            root.dataset.theme = theme === "light" ? "light" : "dark";
             if (framed) root.dataset.framed = "";
-            if (params.get("demo") === "open") root.dataset.demo = "open";
+            if (params.get("demo")) root.dataset.demo = params.get("demo");
         </script>
         <script is:inline type="module" src="/src/lib/mediaState.ts"></script>
     </head>
     <body class="flex min-h-dvh flex-col bg-background text-text font-sans antialiased">
         <Navbar />
+        {stars && <StarArc {...(typeof stars === "object" ? stars : {})} />}
         <main id="main" tabindex="-1" class={`mx-auto w-full flex-1 ${mainWidth} py-10 focus:outline-none`}><slot /></main>
         <LabFooter />
         <LabBar />
+        <script is:inline>
+            // The contact links light up when the footer scrolls into view, and rest again when it is gone.
+            const footer = document.querySelector(".site-footer");
+            new IntersectionObserver(([entry]) => footer.toggleAttribute("data-lit", entry.isIntersecting), { threshold: 0.6 }).observe(footer);
+        </script>
         <script is:inline define:vars={{ pages: LAB_PAGES, next: NEXT, slugs }}>
             // The components link to the real site. Keep the visitor in the lab where the lab has that page, and mark the menu.
             const here = location.pathname.replace(/\/$/, "");
