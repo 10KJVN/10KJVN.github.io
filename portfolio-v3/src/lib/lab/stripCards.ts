@@ -1,48 +1,101 @@
 /**
- * Behaviour of the lab cards (StripCard.astro). What happens on hover is plain CSS; this adds what CSS can't do:
- *   - the arrow opens and closes the card, and only one card is open at a time
- *   - Escape closes it, and with "hover" keeps it closed until the pointer or focus has left it
- *   - a mouse click on an icon with a tooltip still opens the project, and a tap shows the tooltip
+ * Behaviour of the project cards (StripCard.astro). A card unfolds in its place in the grid and pushes what is below it down.
+ *
+ *   mouse      resting on a card unfolds it, leaving it folds it again. The arrow keeps it open, or closes it.
+ *   keyboard   a focused title unfolds its card until the focus leaves the card. The arrow is a button of its own.
+ *   touch      the arrow only. A tap on the rest of the card opens the project.
+ *   Escape     folds everything.
+ *
+ * data-open on the card says why it is open: "hover", "focus" or "kept" (with the arrow). A kept card stays open until its
+ * own arrow or Escape closes it, so unfolding one card never makes another one jump. The movement itself is CSS (next.css).
  */
-const closeAll = (): void => document.querySelectorAll<HTMLElement>(".strip-card[data-open]").forEach((card) => {
-    card.removeAttribute("data-open");
-    card.querySelector(".strip__toggle")?.setAttribute("aria-expanded", "false");
-});
+const OPEN_DELAY = 140;  // ms. Long enough to cross a card without unfolding it.
+const CLOSE_DELAY = 90;
+/** A click on the arrow this soon after the card unfolded by itself means "open", not "close". */
+const SAME_GESTURE = 600;
+
+type Reason = "hover" | "focus" | "kept";
+
+/**
+ * Remember how high every card is while it is folded. In the grid the cards in a row are equally high, and some pictures
+ * fill the height that is left. Without this a card that unfolds would stretch its neighbours along with it.
+ * Runs at the start, after filtering, and when the width of the grid changes.
+ */
+export function settle(grid: HTMLElement): void {
+    const faces = [...grid.querySelectorAll<HTMLElement>(".strip-card:not([hidden]) .strip-card__face")];
+    grid.removeAttribute("data-settled");
+    grid.setAttribute("data-measuring", "");
+    const heights = faces.map((face) => face.getBoundingClientRect().height);
+    faces.forEach((face, i) => face.style.setProperty("--rest", `${heights[i]}px`));
+    grid.removeAttribute("data-measuring");
+    grid.setAttribute("data-settled", "");
+}
+
+function startCard(card: HTMLElement): (reason: Reason | null) => void {
+    const toggle = card.querySelector<HTMLButtonElement>(".strip__toggle");
+    const title = card.querySelector<HTMLAnchorElement>(".strip__title a");
+    let timer = 0;
+    let openedAt = 0;
+    let dismissed = false; // closed with the arrow or Escape while the pointer was on it: wait until it has left
+
+    const set = (reason: Reason | null): void => {
+        window.clearTimeout(timer);
+        if (reason && !card.dataset.open) openedAt = performance.now();
+        if (reason) card.dataset.open = reason;
+        else delete card.dataset.open;
+        toggle?.setAttribute("aria-expanded", String(reason !== null));
+    };
+
+    card.addEventListener("pointerenter", (event) => {
+        window.clearTimeout(timer);
+        if (event.pointerType !== "mouse" || card.dataset.open || dismissed) return;
+        timer = window.setTimeout(() => set("hover"), OPEN_DELAY);
+    });
+    card.addEventListener("pointerleave", () => {
+        window.clearTimeout(timer);
+        dismissed = false;
+        if (card.dataset.open === "hover") timer = window.setTimeout(() => set(null), CLOSE_DELAY);
+    });
+    title?.addEventListener("focus", () => { if (!card.dataset.open && title.matches(":focus-visible")) set("focus"); });
+    card.addEventListener("focusout", (event) => {
+        if (card.dataset.open === "focus" && !card.contains(event.relatedTarget as Node | null)) set(null);
+    });
+    toggle?.addEventListener("click", () => {
+        const byItself = card.dataset.open === "hover" && performance.now() - openedAt < SAME_GESTURE;
+        if (card.dataset.open && !byItself) { set(null); dismissed = card.matches(":hover"); }
+        else set("kept");
+    });
+
+    // The unfolded part belongs to the card, so a click there opens the project. Selecting its text doesn't.
+    card.querySelector(".strip-card__more")?.addEventListener("click", (event) => {
+        if ((event.target as Element).closest("a")) return;
+        if (window.getSelection()?.isCollapsed ?? true) title?.click();
+    });
+    // A mouse click on an icon with a tooltip still opens the project. A tap shows the tooltip.
+    card.querySelectorAll<HTMLElement>("[data-tip]").forEach((mark) => {
+        mark.addEventListener("click", (event) => {
+            if ((event as PointerEvent).pointerType === "mouse") title?.click();
+            else mark.toggleAttribute("data-tip-open");
+        });
+        mark.addEventListener("pointerleave", () => mark.removeAttribute("data-tip-open"));
+    });
+
+    return (reason) => { set(reason); if (!reason) dismissed = card.matches(":hover"); };
+}
 
 export function startStripCards(): void {
-    document.querySelectorAll<HTMLElement>(".strip-card").forEach((card) => {
-        const toggle = card.querySelector<HTMLButtonElement>(".strip__toggle");
-        const setOpen = (open: boolean): void => {
-            if (open) closeAll();
-            card.toggleAttribute("data-open", open);
-            toggle?.setAttribute("aria-expanded", String(open));
-        };
-        toggle?.addEventListener("click", () => setOpen(!card.hasAttribute("data-open")));
+    const cards = [...document.querySelectorAll<HTMLElement>(".strip-card")].map(startCard);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") cards.forEach((set) => set(null)); });
 
-        const wake = (): void => card.removeAttribute("data-dismissed");
-        card.addEventListener("pointerleave", wake);
-        card.addEventListener("focusout", wake);
-
-        // The unfolded part belongs to the card, so a click there opens the project. Selecting its text doesn't.
-        card.querySelector(".strip-card__more")?.addEventListener("click", (event) => {
-            if ((event.target as Element).closest("a")) return;
-            if (window.getSelection()?.isCollapsed ?? true) card.querySelector<HTMLAnchorElement>(".strip__title a")?.click();
-        });
-
-        card.querySelectorAll<HTMLElement>("[data-tip]").forEach((mark) => {
-            mark.addEventListener("click", (event) => {
-                if ((event as PointerEvent).pointerType === "mouse") card.querySelector<HTMLAnchorElement>(".strip__title a")?.click();
-                else mark.toggleAttribute("data-tip-open");
-            });
-            mark.addEventListener("pointerleave", () => mark.removeAttribute("data-tip-open"));
-        });
+    document.querySelectorAll<HTMLElement>(".project-grid").forEach((grid) => {
+        let width = 0;
+        new ResizeObserver(([entry]) => {
+            if (entry.contentRect.width === width) return; // an unfolding card changes the height, not the width
+            width = entry.contentRect.width;
+            settle(grid);
+        }).observe(grid);
+        document.fonts.ready.then(() => settle(grid));
     });
-    // ?demo=open on the comparison page: the first card is shown open.
-    if (document.documentElement.dataset.demo === "open") document.querySelector<HTMLButtonElement>(".strip-card .strip__toggle")?.click();
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") return;
-        closeAll();
-        document.querySelectorAll(".strip-card:is(:hover, :focus-within)").forEach((card) => card.setAttribute("data-dismissed", ""));
-    });
+    // ?demo=open on the comparison page: the first card is shown unfolded.
+    if (document.documentElement.dataset.demo === "open") cards[0]?.("kept");
 }

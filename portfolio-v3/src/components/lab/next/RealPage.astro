@@ -1,0 +1,34 @@
+---
+/**
+ * A page of the real site in the lab's shell and styling, for pages the lab changes nothing about except how they look
+ * (About, Features). It asks this dev server for the real page and takes its content, so there is no second copy of the text.
+ */
+import NextLayout from "./NextLayout.astro";
+
+interface Props { path: string; title: string }
+const { path, title } = Astro.props;
+
+/** The server asks itself, and while it is busy with other pages that can time out. Then it simply tries again. */
+async function readPage(tries = 8): Promise<string> {
+    try {
+        return await (await fetch(new URL(path, Astro.url))).text();
+    } catch (error) {
+        if (tries <= 1) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        return readPage(tries - 1);
+    }
+}
+const html = await readPage();
+const main = /<main id="main"[^>]*?class="([^"]*)"[^>]*>([\s\S]*)<\/main>/.exec(html);
+if (!main) throw new Error(`[style lab] No <main> found on ${path} (RealPage.astro).`);
+const width = main[1].includes("max-w-none") ? "full" : main[1].includes("1600px") ? "wide" : "standard";
+
+// The styles of the components on that page. The shared ones are already here.
+const SHARED = /global\.css|(?:Layout|Navbar|ThemeToggle|ClientRouter|Footer)\.astro/;
+const styles = [...html.matchAll(/<style data-vite-dev-id="([^"]+)"[^>]*>([\s\S]*?)<\/style>/g)].filter(([, id]) => !SHARED.test(id)).map(([, , css]) => css).join("\n");
+---
+
+<NextLayout title={title} width={width}>
+    <style is:inline set:html={styles}></style>
+    <Fragment set:html={main[2]} />
+</NextLayout>

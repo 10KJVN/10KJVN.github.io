@@ -1,12 +1,14 @@
 ---
 /**
- * Page shell of round 3. The real Navbar and global styles in both themes, plus src/styles/lab/next.css.
+ * Page shell of round 4. The real Navbar and global styles in both themes, plus src/styles/lab/next.css.
  * Its own <html>, so Layout.astro and the live themes stay untouched.
  */
 import Navbar from "../../Navbar.astro";
 import LabFooter from "./LabFooter.astro";
 import LabBar from "./LabBar.astro";
 import StarArc from "./StarArc.astro";
+import AmbientLight from "./AmbientLight.astro";
+import TeamIconPaint from "./TeamIconPaint.astro";
 import { getCollection } from "astro:content";
 import { siteConfig } from "../../../config";
 import { LAB_PAGES, NEXT, OPTIONS } from "../../../data/lab/next";
@@ -54,11 +56,20 @@ const LAB_CSS = ["next", "next-tools"];
         <script is:inline type="module" src="/src/lib/mediaState.ts"></script>
     </head>
     <body class="flex min-h-dvh flex-col bg-background text-text font-sans antialiased">
+        <AmbientLight />
+        <TeamIconPaint />
         <Navbar />
         {stars && <StarArc {...(typeof stars === "object" ? stars : {})} />}
         <main id="main" tabindex="-1" class={`mx-auto w-full flex-1 ${mainWidth} py-10 focus:outline-none`}><slot /></main>
         <LabFooter />
         <LabBar />
+        <script is:inline>
+            // Reaching for the theme switch previews the light of the other theme (next.css, part 7). Right after a switch the
+            // pointer is still there, so the preview waits until the visitor has let go. Otherwise it would hide the new light.
+            const themeSwitch = document.querySelector("[data-theme-toggle]");
+            themeSwitch.addEventListener("click", () => document.documentElement.setAttribute("data-n-switched", ""));
+            for (const type of ["pointerleave", "blur"]) themeSwitch.addEventListener(type, () => document.documentElement.removeAttribute("data-n-switched"));
+        </script>
         <script is:inline>
             // The contact links light up when the footer scrolls into view, and rest again when it is gone.
             const footer = document.querySelector(".site-footer");

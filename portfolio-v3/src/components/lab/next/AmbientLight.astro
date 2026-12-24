@@ -1,0 +1,11 @@
+---
+/**
+ * The soft light in the top right corner. Two lights lie on top of each other, a cold and a warm one, and only their
+ * opacity changes, so the browser never has to repaint the page for it. Which one is on, and the preview while the
+ * visitor reaches for the theme switch: next.css, part 7.
+ * Once per page, fixed to the window (NextLayout). A panel with a background of its own gets a second one inside it.
+ */
+interface Props { inside?: boolean }
+---
+
+<div class:list={["ambient", Astro.props.inside && "ambient--inside"]} aria-hidden="true"></div>

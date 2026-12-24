@@ -8,8 +8,7 @@
  *
  * Colours: one pair at rest and one pair while a contact link is pointed at or focused. Each pair runs from left to right.
  *   dark   the cold light of the night, then the green of the Lifestream
- *   light  the sleeve of Cocteau Twins' "Heaven or Las Vegas": dark blue into purple, then red into orange.
- *          With data-n-wave="reverse" the two change places.
+ *   light  the sleeve of Cocteau Twins' "Heaven or Las Vegas": dark blue into purple, then red into orange
  *
  * Tune: LINES (density), SPEED (1 = as designed, 0.5 = half speed), PALETTES, and the strengths in `draw`.
  */
@@ -25,10 +24,7 @@ const PALETTES: Record<"dark" | "light", Palette> = {
     light: { rest: [[34, 40, 128], [104, 44, 140]], reach: [[206, 44, 34], [238, 122, 24]], ink: true },
 };
 const root = document.documentElement;
-const palette = (): Palette => {
-    const chosen = PALETTES[root.dataset.theme === "light" ? "light" : "dark"];
-    return chosen.ink && root.dataset.nWave === "reverse" ? { ...chosen, rest: chosen.reach, reach: chosen.rest } : chosen;
-};
+const palette = (): Palette => PALETTES[root.dataset.theme === "light" ? "light" : "dark"];
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => a.map((value, i) => Math.round(value + (b[i] - value) * t)) as Rgb;
 
 export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement>): () => void {
@@ -113,9 +109,9 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
     });
     const watch = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update(); });
     const reach = (on: number) => (): void => { nearTarget = on; if (still.matches) update(); };
-    // Another theme or another choice in the Options: with reduced motion there is no next frame to pick it up.
+    // Another theme: with reduced motion there is no next frame to pick it up.
     const recolour = new MutationObserver(() => { if (!frame) draw(); });
-    recolour.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-n-wave"] });
+    recolour.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
     const stop = new AbortController();
     const { signal } = stop;

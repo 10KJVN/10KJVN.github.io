@@ -1,16 +1,20 @@
 ---
 /**
- * The homepage. Copy, type and layout of Hero.astro and index.astro. The right panel is the place of the future showreel:
- * until then it holds the temporary reel (the same HeroStage.astro as the real site), or one featured project (Options).
+ * The homepage. Copy, type and layout of Hero.astro and index.astro. The right panel is the place of the future showreel.
+ * Until `hero.showreel` is set in src/config.ts it holds the temporary reel, with the final seven items (data/lab/heroReel.ts).
  */
 import NextLayout from "./NextLayout.astro";
 import SectionHeader from "../../SectionHeader.astro";
 import StripCard from "./StripCard.astro";
 import HeroStage from "../../HeroStage.astro";
+import HeroReel from "../../HeroReel.astro";
+import AmbientLight from "./AmbientLight.astro";
 import { getCollection } from "astro:content";
 import { isListed } from "../../../lib/content";
 import { toStripCard } from "../../../lib/lab/projectStrip";
 import { packCards, type CardSize } from "../../../lib/lab/packCards";
+import { labReel } from "../../../data/lab/heroReel";
+import { siteConfig } from "../../../config";
 
 // The same three projects as the live homepage, the one with two features large.
 const projects = await getCollection("projects", isListed);
@@ -20,8 +24,7 @@ const work: { card: ReturnType<typeof toStripCard>; size: CardSize }[] = [
     { card: find("dirt-jam"), size: "regular" },
     { card: find("first-spark"), size: "regular" },
 ];
-const places = packCards(work.map((item) => item.size));
-const placeholder = find("urp");
+const { places, rows } = packCards(work.map((item) => item.size));
 ---
 
 <NextLayout title="Home">
@@ -38,11 +41,8 @@ const placeholder = find("urp");
                 </div>
             </div>
             <div class="chrome-edge next-stage relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12]">
-                <div class="next-stage__reel"><HeroStage /></div>
-                <div class="next-stage__card">
-                    <p class="label">Featured project</p>
-                    <StripCard card={{ ...placeholder, id: "hero" }} heading="h2" size="large" sizes="(min-width: 768px) 56vw, 100vw" />
-                </div>
+                <AmbientLight inside />
+                {siteConfig.hero.showreel ? <HeroStage /> : <div class="next-stage__reel"><HeroReel items={labReel} /></div>}
             </div>
         </div>
     </section>
@@ -50,7 +50,7 @@ const placeholder = find("urp");
     <section class="full-bleed py-28 border-t border-border-strong" id="featured">
         <div class="next-highlights">
             <SectionHeader title="Highlighted Work" />
-            <div class="project-grid">{work.map(({ card, size }, i) => <StripCard card={card} size={size} place={places[i]} />)}</div>
+            <div class="project-grid" style={`--rows:${rows}`}>{work.map(({ card, size }, i) => <StripCard card={card} size={size} place={places[i]} />)}</div>
             <div class="mt-16 flex justify-center">
                 <a href="/projects" class="next-press next-lines rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-hover hover:text-hover glass-panel">See more projects</a>
             </div>

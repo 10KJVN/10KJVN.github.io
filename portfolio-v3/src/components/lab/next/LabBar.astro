@@ -1,8 +1,8 @@
 ---
-/** The strip at the bottom of every round 3 page: where you are in the lab, and the options that are still undecided. */
+/** The strip at the bottom of every lab page: where you are, and what is still undecided. */
 import { LAB, NEXT, OPTIONS } from "../../../data/lab/next";
 const here = Astro.url.pathname.replace(/\/$/, "");
-const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects", `${NEXT}/projects`], ["Project", `${NEXT}/projects/urp`], ["Contact", `${NEXT}/contact`], ["Headings", `${NEXT}/headings`]];
+const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects", `${NEXT}/projects`], ["Project", `${NEXT}/projects/urp`], ["Features", `${NEXT}/features`], ["About", `${NEXT}/about`], ["Contact", `${NEXT}/contact`], ["Headings", `${NEXT}/headings`]];
 ---
 
 <div class="lab-bar">
@@ -18,7 +18,7 @@ const PAGES: [string, string][] = [["Compare", LAB], ["Home", NEXT], ["Projects"
                     {option.values.map((v) => <label><input type="radio" name={option.key} value={v.value} /><span>{v.label}</span></label>)}
                 </fieldset>
             ))}
-            <button type="reset">Back to the defaults</button>
+            <button type="reset">Back to the default</button>
         </form>
     </details>
 </div>
