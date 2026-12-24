@@ -1,15 +1,27 @@
 ---
-/** The homepage. Copy, type and layout of Hero.astro and index.astro; new is the featured project in the right panel. */
+/**
+ * The homepage. Copy, type and layout of Hero.astro and index.astro. The right panel is the place of the future showreel:
+ * until then it holds the temporary reel (the same HeroStage.astro as the real site), or one featured project (Options).
+ */
 import NextLayout from "./NextLayout.astro";
 import SectionHeader from "../../SectionHeader.astro";
 import StripCard from "./StripCard.astro";
+import HeroStage from "../../HeroStage.astro";
 import { getCollection } from "astro:content";
 import { isListed } from "../../../lib/content";
 import { toStripCard } from "../../../lib/lab/projectStrip";
+import { packCards, type CardSize } from "../../../lib/lab/packCards";
 
-// The same three projects as the live homepage. The first moves up into the hero, so it isn't shown twice.
+// The same three projects as the live homepage, the one with two features large.
 const projects = await getCollection("projects", isListed);
-const [lead, ...rest] = ["dirt-jam", "operation-starfall", "first-spark"].map((slug) => projects.find((p) => p.id === slug)).filter((p) => p !== undefined).map(toStripCard);
+const find = (slug: string) => toStripCard(projects.find((p) => p.id === slug)!);
+const work: { card: ReturnType<typeof toStripCard>; size: CardSize }[] = [
+    { card: find("operation-starfall"), size: "large" },
+    { card: find("dirt-jam"), size: "regular" },
+    { card: find("first-spark"), size: "regular" },
+];
+const places = packCards(work.map((item) => item.size));
+const placeholder = find("urp");
 ---
 
 <NextLayout title="Home">
@@ -26,10 +38,10 @@ const [lead, ...rest] = ["dirt-jam", "operation-starfall", "first-spark"].map((s
                 </div>
             </div>
             <div class="chrome-edge next-stage relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12]">
-                <img loading="eager" decoding="async" src="/images/caustics.svg" alt="" class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-90 dark:opacity-55 pointer-events-none" />
+                <div class="next-stage__reel"><HeroStage /></div>
                 <div class="next-stage__card">
                     <p class="label">Featured project</p>
-                    <StripCard card={lead} heading="h2" size="feature" priority sizes="(min-width: 768px) 56vw, 100vw" />
+                    <StripCard card={{ ...placeholder, id: "hero" }} heading="h2" size="large" sizes="(min-width: 768px) 56vw, 100vw" />
                 </div>
             </div>
         </div>
@@ -38,7 +50,7 @@ const [lead, ...rest] = ["dirt-jam", "operation-starfall", "first-spark"].map((s
     <section class="full-bleed py-28 border-t border-border-strong" id="featured">
         <div class="next-highlights">
             <SectionHeader title="Highlighted Work" />
-            <div class="strip-grid">{rest.map((card) => <StripCard card={card} sizes="(min-width: 640px) 34rem, 100vw" />)}</div>
+            <div class="project-grid">{work.map(({ card, size }, i) => <StripCard card={card} size={size} place={places[i]} />)}</div>
             <div class="mt-16 flex justify-center">
                 <a href="/projects" class="next-press next-lines rounded-md border border-border-strong bg-surface px-7 py-3 font-medium text-text transition hover:border-hover hover:text-hover glass-panel">See more projects</a>
             </div>

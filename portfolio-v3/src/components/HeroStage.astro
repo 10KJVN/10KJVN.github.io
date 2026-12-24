@@ -1,0 +1,26 @@
+---
+/**
+ * The large visual in the homepage hero. Now: the temporary reel (src/data/heroReel.ts).
+ * When the showreel is finished, set `hero.showreel` in src/config.ts and it appears here in the same frame.
+ * The hero around it (Hero.astro) doesn't need to change. After that, HeroReel.astro and heroReel.ts can be deleted.
+ */
+import HeroReel from "./HeroReel.astro";
+import Media from "./Media.astro";
+import YouTubeEmbed from "./YouTubeEmbed.astro";
+import { heroReel } from "../data/heroReel";
+import { siteConfig } from "../config";
+
+const { showreel, showreelTitle } = siteConfig.hero;
+const youtube: string | undefined = showreel.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)?.[1];
+---
+
+<div class="hero-stage">
+    {youtube ? <YouTubeEmbed id={youtube} title={showreelTitle} priority />
+        : showreel ? <Media src={showreel} alt={showreelTitle} lightbox controls />
+        : <HeroReel items={heroReel} />}
+</div>
+
+<style>
+    .hero-stage { position: relative; width: 100%; max-width: 62rem; margin-inline: auto; }
+    .hero-stage :global(figure) { margin: 0; }
+</style>

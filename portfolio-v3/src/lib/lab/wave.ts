@@ -6,15 +6,30 @@
  * Kept cheap on purpose: 30 frames per second, at most 1.5x pixel density, and no drawing at all while the canvas is off
  * screen, the tab is hidden, or the visitor prefers reduced motion (then one still picture is drawn).
  *
- * Tune: LINES (density), SPEED (1 = as designed, 0.5 = half speed), the two colours, and the strengths in `draw`.
+ * Colours: one pair at rest and one pair while a contact link is pointed at or focused. Each pair runs from left to right.
+ *   dark   the cold light of the night, then the green of the Lifestream
+ *   light  the sleeve of Cocteau Twins' "Heaven or Las Vegas": dark blue into purple, then red into orange.
+ *          With data-n-wave="reverse" the two change places.
+ *
+ * Tune: LINES (density), SPEED (1 = as designed, 0.5 = half speed), PALETTES, and the strengths in `draw`.
  */
 const LINES = 38;
 const MOTES = 20;
 const FPS = 30;
 const SPEED = 1;
 type Rgb = [number, number, number];
-const NIGHT: Rgb = [146, 184, 246];      // the cold light of the navbar
-const LIFESTREAM: Rgb = [122, 240, 196]; // while a contact link is pointed at or focused
+type Pair = [Rgb, Rgb];
+interface Palette { rest: Pair; reach: Pair; /** Light adds up on a dark page. On a light page it is ink instead. */ ink: boolean }
+const PALETTES: Record<"dark" | "light", Palette> = {
+    dark: { rest: [[146, 184, 246], [146, 184, 246]], reach: [[122, 240, 196], [122, 240, 196]], ink: false },
+    light: { rest: [[34, 40, 128], [104, 44, 140]], reach: [[206, 44, 34], [238, 122, 24]], ink: true },
+};
+const root = document.documentElement;
+const palette = (): Palette => {
+    const chosen = PALETTES[root.dataset.theme === "light" ? "light" : "dark"];
+    return chosen.ink && root.dataset.nWave === "reverse" ? { ...chosen, rest: chosen.reach, reach: chosen.rest } : chosen;
+};
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => a.map((value, i) => Math.round(value + (b[i] - value) * t)) as Rgb;
 
 export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement>): () => void {
     const context = canvas.getContext("2d");
@@ -34,10 +49,13 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
 
     const draw = (): void => {
         const scale = Math.max(width * 0.6, 520);
-        const [r, g, b] = NIGHT.map((value, i) => Math.round(value + (LIFESTREAM[i] - value) * near));
+        const { rest, reach, ink } = palette();
+        const from = mix(rest[0], reach[0], near);
+        const to = mix(rest[1], reach[1], near);
+        const weight = ink ? 2.4 : 1;
         const fade = (alpha: number): CanvasGradient => {
             const gradient = ctx.createLinearGradient(0, 0, width, 0);
-            [[0, 0], [0.18, 0.7], [0.62, 1], [1, 0.25]].forEach(([stop, part]) => gradient.addColorStop(stop, `rgb(${r} ${g} ${b} / ${alpha * part})`));
+            [[0, 0], [0.18, 0.7], [0.62, 1], [1, 0.25]].forEach(([stop, part]) => gradient.addColorStop(stop, `rgb(${mix(from, to, stop).join(" ")} / ${Math.min(1, alpha * part * weight)})`));
             return gradient;
         };
         const trace = (u: number, back = false): void => {
@@ -48,7 +66,7 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
         };
 
         ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = ink ? "source-over" : "lighter";
         ctx.beginPath(); trace(0); trace(1, true); ctx.closePath();
         ctx.fillStyle = fade(0.075 + 0.035 * near);
         ctx.fill();
@@ -65,7 +83,7 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
             const x = place * width;
             const y = at(x / scale, (i * 0.377) % 1) + Math.sin(i * 7 + time * 0.5) * height * 0.05;
             const light = (0.4 + 0.5 * Math.abs(Math.sin(time * 0.6 + i * 2.4))) * Math.sin(place * Math.PI) * (0.6 + 0.6 * near);
-            ctx.fillStyle = `rgb(${r} ${g} ${b} / ${light})`;
+            ctx.fillStyle = `rgb(${mix(from, to, place).join(" ")} / ${light})`;
             ctx.beginPath(); ctx.arc(x, y, 0.8 + (i % 3) * 0.45, 0, Math.PI * 2); ctx.fill();
         }
     };
@@ -95,6 +113,9 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
     });
     const watch = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update(); });
     const reach = (on: number) => (): void => { nearTarget = on; if (still.matches) update(); };
+    // Another theme or another choice in the Options: with reduced motion there is no next frame to pick it up.
+    const recolour = new MutationObserver(() => { if (!frame) draw(); });
+    recolour.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-n-wave"] });
 
     const stop = new AbortController();
     const { signal } = stop;
@@ -108,5 +129,5 @@ export function startWave(canvas: HTMLCanvasElement, links: Iterable<HTMLElement
         link.addEventListener("focusin", reach(1), { signal });
         link.addEventListener("focusout", reach(0), { signal });
     }
-    return () => { stop.abort(); resize.disconnect(); watch.disconnect(); cancelAnimationFrame(frame); };
+    return () => { stop.abort(); recolour.disconnect(); resize.disconnect(); watch.disconnect(); cancelAnimationFrame(frame); };
 }

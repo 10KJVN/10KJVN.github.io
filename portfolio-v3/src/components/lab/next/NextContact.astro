@@ -1,5 +1,5 @@
 ---
-/** The Contact page (contact.astro) with the wave behind it. */
+/** The Contact page (contact.astro) with the wave behind it, and in the dark theme the arc of stars above it. */
 import NextLayout from "./NextLayout.astro";
 import SectionHeader from "../../SectionHeader.astro";
 import ContactLink from "../../ContactLink.astro";
@@ -13,7 +13,7 @@ const [mailbox, mailDomain] = EMAIL.split("@");
 const cvAvailable = existsSync(path.join("public", ...cv.href.split("/").filter(Boolean)));
 ---
 
-<NextLayout title="Contact">
+<NextLayout title="Contact" stars={{ rise: 136 }}>
     <canvas class="lifestream" aria-hidden="true"></canvas>
     <section class="py-28">
         <div class="max-w-2xl mx-auto px-6 text-center">

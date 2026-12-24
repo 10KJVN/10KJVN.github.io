@@ -1,60 +1,66 @@
 ---
 /**
- * Lab project card: the picture first, one compact strip of facts under it.
+ * Lab project card: the picture first, one strip of facts under it. The same card in every size.
  *
- *   light   status, in the colours and words of the Project Console
- *   left    title, role
- *   right   year, engine, team (one person or several)
+ *   left    status light (colours and words of the Project Console), title, role
+ *   right   team icon next to the year, engine, the arrow that opens the card
  *
- * The description and tags are always in the card. Two ways to show them, chosen by data-n-cards on <html>:
- *   unfold  closed at rest. The bottom folds out on hover and keyboard focus, over whatever is below, so nothing on the
- *           page moves. Touch screens get a button that folds it out in place. Escape closes it.
- *   open    always visible.
- * The markup is the same for both, so choosing one later only means deleting CSS.
+ * The description, tags and features sit behind the arrow. How it opens is chosen by data-n-cards on <html>:
+ *   arrow   with the arrow (default). The tray lies over what is below it, so nothing on the page moves.
+ *   hover   the same, and also when you point at the card.
+ *   open    always open.
+ * The markup is the same for all three, so choosing one later only means deleting CSS.
  */
 import Img from "../../Img.astro";
 import BrandIcon from "../../BrandIcon.astro";
 import TeamIcon from "./TeamIcon.astro";
 import { STATUS_LABEL, type StripCard } from "../../../lib/lab/projectStrip";
+import type { CardSize, Place } from "../../../lib/lab/packCards";
 
 interface Props {
     card: StripCard;
     heading?: "h2" | "h3";
     priority?: boolean;
-    /** "feature": the large one in the homepage hero. */
-    size?: "regular" | "feature";
+    size?: CardSize;
+    place?: Place;
+    /** What kind of work it is, e.g. "Client work". */
+    group?: string;
+    /** The project's own feature pages. */
+    parts?: { label: string; href: string }[];
     sizes?: string;
 }
-const { card, heading: Heading = "h3", priority = false, size = "regular", sizes = "(min-width: 640px) 30rem, 100vw" } = Astro.props;
-const id = `card-${size}-${card.id}`;
+const { card, heading: Heading = "h3", priority = false, size = "regular", place, group, parts = [], sizes = "(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw" } = Astro.props;
+const id = `card-${card.id}`;
 const external = card.href.startsWith("http");
+const style = place && `--col:${place.column};--row:${place.row};--order:${place.order}`;
 ---
 
-<article class={`strip-card strip-card--${size}`} data-tags={card.tags.join(",")}>
+<article class={`strip-card strip-card--${size}`} data-size={size} data-fill={place?.fill ? "" : undefined} data-tags={card.tags.join(",")} style={style}>
     <div class="strip-card__media">
         <Img src={card.image} alt="" loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : undefined} sizes={sizes} />
+        {card.preview && <span class="strip-card__preview">Preview</span>}
     </div>
 
     <div class="strip">
-        {card.status && <span class="strip__light" data-status={card.status} data-tip={STATUS_LABEL[card.status]}><span class="sr-only">Status: {STATUS_LABEL[card.status]}.</span></span>}
+        <span class="strip__light" data-status={card.status} data-tip={card.status && STATUS_LABEL[card.status]}>{card.status && <span class="sr-only">Status: {STATUS_LABEL[card.status]}.</span>}</span>
         <Heading class="strip__title"><a href={card.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} aria-describedby={`${id}-text`}>{card.title}</a></Heading>
         {card.role && <p class="strip__role"><span class="sr-only">Role: </span>{card.role}</p>}
-        {card.year && <p class="strip__year"><span class="sr-only">Year: {card.yearSpoken ?? card.year}</span><span aria-hidden="true">{card.year}</span></p>}
         <div class="strip__facts">
-            {card.engines.length > 0 && (
-                    <p class="strip__engine">
-                        <span class="sr-only">Engine: </span>
-                        {card.engines.map((engine) => (
-                                <span class="strip__mark">
-                                    {engine.logo && <span class="strip__logo">{engine.mono ? <BrandIcon src={engine.logo} mono size={20} /> : <img src={engine.logo} alt="" width="20" height="20" />}</span>}
-                                    <span class:list={["strip__name", !engine.logo && "strip__name--only"]}>{engine.name}</span>
-                                </span>
-                        ))}
-                    </p>
-            )}
             {card.team && <p class="strip__team" data-tip={card.team.text}><TeamIcon kind={card.team.kind} /><span class="sr-only">Team: {card.team.text}</span></p>}
+            {card.year && <p class="strip__year"><span class="sr-only">Year: {card.yearSpoken ?? card.year}</span><span aria-hidden="true">{card.year}</span></p>}
         </div>
-        <button type="button" class="strip__toggle" aria-expanded="false" aria-controls={`${id}-more`} aria-label={`Details of ${card.title}`}>
+        {card.engines.length > 0 && (
+                <p class="strip__engine">
+                    <span class="sr-only">Engine: </span>
+                    {card.engines.map((engine) => (
+                            <span class="strip__mark">
+                                {engine.logo && <span class="strip__logo">{engine.mono ? <BrandIcon src={engine.logo} mono size={20} /> : <img src={engine.logo} alt="" width="20" height="20" />}</span>}
+                                <span class:list={["strip__name", !engine.logo && "strip__name--only"]}>{engine.name}</span>
+                            </span>
+                    ))}
+                </p>
+        )}
+        <button type="button" class="strip__toggle" aria-expanded="false" aria-controls={`${id}-more`} aria-label={`About ${card.title}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
     </div>
@@ -62,7 +68,8 @@ const external = card.href.startsWith("http");
     <div class="strip-card__more" id={`${id}-more`}>
         <div>
             <p id={`${id}-text`}>{card.description}</p>
-            {card.tags.length > 0 && <ul aria-label="Tags">{card.tags.map((tag) => <li class="tag-pill">{tag}</li>)}</ul>}
+            {parts.length > 0 && <p class="strip-card__parts">{parts.length === 1 ? "Feature: " : "Features: "}{parts.map((part, i) => <Fragment>{i > 0 && ", "}<a href={part.href}>{part.label}</a></Fragment>)}</p>}
+            <ul aria-label="Tags">{group && <li class="strip-card__group">{group}</li>}{card.tags.map((tag) => <li class="tag-pill">{tag}</li>)}</ul>
         </div>
     </div>
 </article>

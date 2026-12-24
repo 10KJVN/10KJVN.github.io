@@ -1,22 +1,27 @@
 ---
 /**
- * Links & media: one row of pills under the Project Console with everything a project links to.
- *   1. `links` from the front matter, in the order they are written. These are the main ones.
- *   2. `resources`: supporting material, quieter, after the main links.
+ * A row of pills with a project's supporting links, at the end of the page. Each keeps its explanation.
+ *   1. `links`: what didn't fit in the strip under the console (more than five).
+ *   2. `resources`: the links of the "Resources" list, quieter.
  * No links at all: nothing is rendered. Icons and the "Source unavailable" pill come from src/lib/projectLinks.ts.
  */
 import Icon from "../../Icon.astro";
 import { iconFor, UNAVAILABLE_LABEL, type ProjectLink } from "../../../lib/projectLinks";
 import { fileType, isExternal, type Resource } from "../../../lib/lab/projectStrip";
 
-interface Props { links: ProjectLink[]; resources?: Resource[]; class?: string }
-const { links, resources = [], class: className = "" } = Astro.props;
+interface Props {
+    links: ProjectLink[];
+    resources?: Resource[];
+    /** Give the row a heading of its own. Off when it follows the "Resources" heading of the write-up. */
+    titled?: boolean;
+}
+const { links, resources = [], titled = true } = Astro.props;
 const all = [...links.map((link) => ({ link, about: undefined as string | undefined, extra: false })), ...resources.map((link) => ({ link: link as ProjectLink, about: link.about, extra: true }))];
 ---
 
 {all.length > 0 && (
-    <section class={`links-media ${className}`} aria-labelledby="links-media-title">
-        <h2 id="links-media-title" class="label">Links &amp; media</h2>
+    <section class="links-media" aria-label={titled ? undefined : "Resources"} aria-labelledby={titled ? "links-media-title" : undefined}>
+        {titled && <h2 id="links-media-title" class="label">More links</h2>}
         <ul>
             {all.map(({ link, about, extra }) => (
                     <li>

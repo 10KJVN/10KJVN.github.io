@@ -1,0 +1,276 @@
+---
+/**
+ * The homepage's temporary reel: clips and images from src/data/heroReel.ts that fade into each other.
+ *
+ * Data use: only the item on screen is loaded. The next one is fetched a few seconds before it is needed, and a clip is
+ * let go again once it has faded out. Until a clip can play, its poster is shown in the same place.
+ * Control: a pause button, and one marker per item to jump to it. It also stops off screen and in a hidden tab.
+ * Visitors who prefer reduced motion or save data get the stills: nothing moves until they press play.
+ * Every item keeps its own proportions. Nothing is cropped, and there are no black bars.
+ *
+ * Tune: --reel-fade in the style block (length of the fade) and IMAGE_SECONDS / AHEAD_SECONDS in the script.
+ */
+import { getEntry } from "astro:content";
+import { isInBuild } from "../lib/content";
+import { imageSize, resolveImage, resolveVideo, singleImageUrl } from "../lib/media";
+import type { ReelItem } from "../data/heroReel";
+
+interface Props { items: ReelItem[] }
+
+const SIZES = "(min-width: 768px) 56vw, 92vw";
+
+const slides = await Promise.all(Astro.props.items.map(async (item) => {
+    const video = /\.(mp4|gif)$/i.test(item.src) ? await resolveVideo(item.src) : null;
+    const still = video ? video.poster : singleImageUrl(item.src);
+    if (!still) throw new Error(`[heroReel] ${item.src} has no poster yet. Run scripts/optimize-media.mjs (src/data/heroReel.ts).`);
+    const image = video ? undefined : await resolveImage(item.src);
+    const size = await imageSize(still);
+
+    let href: string | undefined;
+    if (item.page) {
+        const [collection, slug] = item.page.split("/") as ["projects" | "features", string];
+        const entry = await getEntry(collection, slug);
+        if (!entry) throw new Error(`[heroReel] There is no page "${item.page}" (src/data/heroReel.ts).`);
+        if (isInBuild(entry)) href = `/${item.page}`;
+    }
+    return { ...item, href, clip: video?.src, av1: video?.av1, still, srcset: image?.webpSrcset, ratio: size ? size.width / size.height : 16 / 9 };
+}));
+const several = slides.length > 1;
+const canPlay = several || slides.some((slide) => slide.clip);
+---
+
+<hero-reel class="reel" role="group" aria-roledescription="carousel" aria-label="Selected work">
+    <div class="reel__stage">
+        {slides.map((slide, i) => (
+                <div class="reel__slide" data-slide data-clip={slide.clip} data-av1={slide.av1} data-seconds={slide.seconds} data-on={i === 0 ? "" : undefined} aria-hidden={i === 0 ? undefined : "true"}>
+                    <div class="reel__frame" style={`--ratio: ${slide.ratio.toFixed(4)}`}>
+                        {i === 0
+                            ? <img src={slide.still} srcset={slide.srcset} sizes={slide.srcset && SIZES} alt={slide.alt} fetchpriority="high" decoding="async" />
+                            : <img data-src={slide.still} data-srcset={slide.srcset} sizes={slide.srcset && SIZES} alt={slide.alt} decoding="async" />}
+                    </div>
+                </div>
+        ))}
+    </div>
+
+    <div class="reel__bar">
+        <div class="reel__captions">
+            {slides.map((slide, i) => (
+                    <p data-caption hidden={i > 0}>
+                        {slide.href ? <a href={slide.href}>{slide.title}</a> : <strong>{slide.title}</strong>}
+                        <span>{slide.note}</span>
+                    </p>
+            ))}
+        </div>
+
+        {canPlay && (
+                <div class="reel__controls" data-controls hidden>
+                    {several && slides.map((slide, i) => (
+                            <button type="button" class="reel__mark" data-go={i} aria-label={`Show ${slide.title}: ${slide.note} (${i + 1} of ${slides.length})`} aria-current={i === 0 ? "true" : undefined}><span></span></button>
+                    ))}
+                    <button type="button" class="reel__toggle" data-toggle aria-label="Pause the reel">
+                        <svg data-icon="pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+                        <svg data-icon="play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+                    </button>
+                </div>
+        )}
+    </div>
+</hero-reel>
+
+<style>
+    .reel { --reel-fade: 900ms; display: block; width: 100%; }
+
+    .reel__stage { container-type: size; display: grid; aspect-ratio: 16 / 9; }
+    .reel__slide {
+        grid-area: 1 / 1;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--reel-fade) ease-in-out, visibility 0s var(--reel-fade);
+    }
+    .reel__slide[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+    /* As large as fits in the stage, in the item's own proportions. */
+    .reel__frame {
+        position: relative;
+        width: min(100cqw, 100cqh * var(--ratio));
+        aspect-ratio: var(--ratio);
+        overflow: hidden;
+        border-radius: var(--radius-frame);
+        background: var(--color-surface-alt);
+        box-shadow: 0 0 0 1px light-dark(rgb(255 255 255 / 0.55), rgb(190 205 240 / 0.2)), 0 28px 60px -24px light-dark(rgb(20 35 45 / 0.45), rgb(0 0 0 / 0.8));
+    }
+    .reel__frame :global(:is(img, video)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    .reel__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; margin-top: 0.75rem; min-height: 2.5rem; }
+    .reel__captions { flex: 1 1 14rem; font-size: 0.875rem; line-height: 1.5; color: light-dark(var(--lt-text), rgb(230 234 244 / 0.82)); }
+    .reel__captions :is(a, strong) { margin-right: 0.5rem; font-weight: 600; color: var(--color-text); }
+    .reel__captions a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+    .reel__captions a:hover { text-decoration-color: currentColor; }
+
+    .reel__controls { display: flex; align-items: center; }
+    .reel__controls[hidden] { display: none; }
+    /* A thin line to look at, a 24px high area to press. */
+    .reel__mark { display: grid; align-items: center; width: 1.625rem; height: 1.75rem; padding-inline: 0.1875rem; cursor: pointer; }
+    .reel__mark span { position: relative; height: 3px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--color-text) 32%, transparent); transition: background-color 0.2s ease; }
+    .reel__mark:hover span { background: color-mix(in srgb, var(--color-text) 60%, transparent); }
+    .reel__mark span::after { content: ""; position: absolute; inset: 0; background: var(--color-text); transform: scaleX(var(--done, 0)); transform-origin: 0 0; }
+    .reel__mark[aria-current] span::after { transition: transform 0.25s linear; }
+    .reel__toggle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-left: 0.375rem; border-radius: 99px; color: var(--color-text); cursor: pointer; transition: background-color 0.2s ease; }
+    .reel__toggle:hover { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+    .reel:not([data-paused]) [data-icon="play"], .reel[data-paused] [data-icon="pause"] { display: none; }
+</style>
+
+<script>
+    import { pickFile } from "../lib/video";
+
+    const IMAGE_SECONDS = 6;  // how long an image stays
+    const AHEAD_SECONDS = 3;  // how long before the switch the next item starts loading
+    const PATIENCE_SECONDS = 6; // a next item that is still loading may hold the switch up this long
+    const TICK = 250;
+
+    interface Slide { el: HTMLElement; img: HTMLImageElement; caption: HTMLElement; mark?: HTMLElement; video?: HTMLVideoElement; blocked?: boolean }
+
+    /**
+     * <hero-reel>. The browser calls connectedCallback when the hero is put on the page and disconnectedCallback when a
+     * page transition takes it away, so nothing keeps running on other pages.
+     */
+    class HeroReel extends HTMLElement {
+        private slides: Slide[] = [];
+        private index = 0;
+        private elapsed = 0;
+        private playing = false; // what the visitor wants. Being off screen pauses without changing this.
+        private onScreen = false;
+        private timer = 0;
+        private life = new AbortController();
+
+        connectedCallback(): void {
+            this.life = new AbortController();
+            const { signal } = this.life;
+            const captions = this.querySelectorAll<HTMLElement>("[data-caption]");
+            const marks = this.querySelectorAll<HTMLElement>("[data-go]");
+            this.slides = [...this.querySelectorAll<HTMLElement>("[data-slide]")].map((el, i) => ({ el, img: el.querySelector("img")!, caption: captions[i], mark: marks[i] }));
+            const controls = this.querySelector<HTMLElement>("[data-controls]");
+            if (!controls) return;
+            controls.hidden = false;
+
+            const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+            this.setPlaying(!saveData && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+            marks.forEach((mark, i) => mark.addEventListener("click", () => this.show(i), { signal }));
+            this.querySelector("[data-toggle]")?.addEventListener("click", () => this.setPlaying(!this.playing), { signal });
+            document.addEventListener("visibilitychange", () => this.sync(), { signal });
+            const watch = new IntersectionObserver(([entry]) => { this.onScreen = entry.isIntersecting; this.sync(); }, { threshold: 0.2 });
+            watch.observe(this);
+            signal.addEventListener("abort", () => watch.disconnect());
+        }
+
+        disconnectedCallback(): void {
+            this.life.abort();
+            window.clearInterval(this.timer);
+            this.slides.forEach((slide) => this.release(slide));
+        }
+
+        private setPlaying(on: boolean): void {
+            this.playing = on;
+            this.toggleAttribute("data-paused", !on);
+            this.querySelector("[data-toggle]")?.setAttribute("aria-label", on ? "Pause the reel" : "Play the reel");
+            this.sync();
+        }
+
+        /** Make the clip and the clock match the situation: playing, visible, or neither. */
+        private sync(): void {
+            const run = this.playing && this.onScreen && !document.hidden;
+            window.clearInterval(this.timer);
+            const slide = this.slides[this.index];
+            if (!run) { slide?.video?.pause(); return; }
+            this.load(slide);
+            this.start(slide);
+            this.timer = window.setInterval(() => this.tick(), TICK);
+        }
+
+        /** Fetch the still, and the clip too when the reel is playing. */
+        private load(slide: Slide): void {
+            const { img } = slide;
+            if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
+            if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+            const { clip, av1 } = slide.el.dataset;
+            if (!clip || slide.video || !this.playing) return;
+            const video = document.createElement("video");
+            Object.assign(video, { muted: true, loop: true, playsInline: true, preload: "auto", src: pickFile(clip, av1) });
+            video.setAttribute("aria-hidden", "true"); // the still underneath carries the description
+            video.style.visibility = "hidden";
+            video.addEventListener("playing", () => { video.style.visibility = ""; }, { once: true });
+            video.addEventListener("error", () => { slide.blocked = true; });
+            slide.video = video;
+            img.after(video);
+        }
+
+        private start(slide: Slide): void {
+            slide.video?.play().catch((error: DOMException) => {
+                if (error.name === "NotAllowedError") slide.blocked = true; // autoplay is off in this browser: the still stays
+            });
+        }
+
+        private release(slide: Slide): void {
+            slide.video?.pause();
+            slide.video?.removeAttribute("src");
+            slide.video?.load(); // without this the browser may keep downloading
+            slide.video?.remove();
+            slide.video = undefined;
+        }
+
+        private ready(slide: Slide): boolean {
+            const { video, img } = slide;
+            return img.complete && (!video || slide.blocked === true || video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA);
+        }
+
+        /** A clip stays for one full run, minus the fade, so it never visibly starts over. */
+        private length(slide: Slide): number {
+            const own = Number(slide.el.dataset.seconds);
+            if (own) return own;
+            const fade = parseFloat(getComputedStyle(this).getPropertyValue("--reel-fade")) / 1000 || 0;
+            return slide.video && !slide.blocked && slide.video.duration ? Math.max(3, slide.video.duration - fade) : IMAGE_SECONDS;
+        }
+
+        private tick(): void {
+            const slide = this.slides[this.index];
+            if (!this.ready(slide)) return;
+            this.elapsed += TICK / 1000;
+            const length = this.length(slide);
+            slide.mark?.style.setProperty("--done", String(Math.min(1, this.elapsed / length)));
+            if (this.slides.length < 2) return;
+            const next = (this.index + 1) % this.slides.length;
+            if (this.elapsed >= length - AHEAD_SECONDS) this.load(this.slides[next]);
+            if (this.elapsed >= length && (this.ready(this.slides[next]) || this.elapsed >= length + PATIENCE_SECONDS)) this.show(next);
+        }
+
+        private show(next: number): void {
+            if (next === this.index) return;
+            const before = this.slides[this.index];
+            const after = this.slides[next];
+            this.index = next;
+            this.elapsed = 0;
+            this.load(after);
+            this.slides.forEach((slide) => {
+                const on = slide === after;
+                slide.el.toggleAttribute("data-on", on);
+                slide.el.toggleAttribute("aria-hidden", false);
+                if (!on) slide.el.setAttribute("aria-hidden", "true");
+                slide.caption.hidden = !on;
+                slide.mark?.style.removeProperty("--done");
+                if (on) slide.mark?.setAttribute("aria-current", "true");
+                else slide.mark?.removeAttribute("aria-current");
+            });
+            this.sync();
+            // Keep the old clip until it has faded out, and drop anything else that was still loading.
+            this.slides.forEach((slide) => { if (slide !== after && slide !== before) this.release(slide); });
+            const fade = parseFloat(getComputedStyle(this).getPropertyValue("--reel-fade")) || 0;
+            window.setTimeout(() => { if (this.slides[this.index] !== before) this.release(before); }, fade + 100);
+        }
+    }
+
+    if (!customElements.get("hero-reel")) customElements.define("hero-reel", HeroReel);
+</script>

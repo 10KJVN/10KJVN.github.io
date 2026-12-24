@@ -1,5 +1,5 @@
 ---
-/** /dev/style-lab: the current site next to round 2, one topic at a time. Only the open topic loads its pages. */
+/** /dev/style-lab: the current site next to round 3, one topic at a time. Only the open topic loads its pages. */
 import { NEXT, TOPICS } from "../../../data/lab/next";
 import { siteConfig } from "../../../config";
 import "../../../styles/global.css";
@@ -12,30 +12,30 @@ import "../../../styles/global.css";
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="noindex" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <title>Style lab, round 2</title>
+        <title>Style lab, round 3</title>
         <link rel="stylesheet" href="/src/styles/lab/next-tools.css" />
     </head>
     <body class="bg-background text-text font-sans antialiased" style="padding-bottom: 0">
         <main class="versus">
-            <h1>Style lab, round 2</h1>
-            <p class="versus__intro">The current dark theme with the ideas picked from A, B and C. Pick a topic to see it next to the site as it is now, or <a href={NEXT}>walk through round 2 yourself</a> and switch things with the Options button.</p>
+            <h1>Style lab, round 3</h1>
+            <p class="versus__intro">The decisions of the last review, in both themes. Pick a topic to see it next to the site as it is now, or <a href={NEXT}>walk through round 3 yourself</a> and switch things with the Options button.</p>
             <div class="versus__topics" role="tablist" aria-label="Topic">
                 {TOPICS.map((topic, i) => <button type="button" role="tab" id={`tab-${topic.id}`} aria-controls={`panel-${topic.id}`} aria-selected={i === 0 ? "true" : "false"} data-topic={topic.id}>{topic.title}</button>)}
             </div>
             {TOPICS.map((topic, i) => (
                     <section id={`panel-${topic.id}`} role="tabpanel" aria-labelledby={`tab-${topic.id}`} hidden={i > 0}>
                         <p class="versus__note">{topic.note}</p>
-                        <div class="versus__row" style={`--n:${topic.frames.length}`}>
+                        <div class="versus__row" style={`--n:${topic.perRow ?? topic.frames.length}`}>
                             {topic.frames.map((frame) => (
                                     <div>
                                         <h2><a href={frame.src} target="_blank">{frame.label}</a></h2>
-                                        <div class="view" style={`--w:1440;--h:${topic.height ?? 900}`}><iframe data-src={frame.src} data-at={frame.at} title={`${topic.title}, ${frame.label}, desktop`} tabindex="-1"></iframe></div>
+                                        <div class="view" style={`--w:${topic.width ?? 1440};--h:${topic.height ?? 900}`}><iframe data-src={frame.src} data-at={frame.at} data-look={frame.theme} title={`${topic.title}, ${frame.label}, desktop`} tabindex="-1"></iframe></div>
                                     </div>
                             ))}
                         </div>
-                        {topic.id !== "background" && (
+                        {topic.phone !== false && (
                             <div class="versus__row" style={`--n:${topic.frames.length}`}>
-                                {topic.frames.map((frame) => <div class="view view--phone" style="--w:390;--h:844"><iframe data-src={frame.src} data-at={frame.at} title={`${topic.title}, ${frame.label}, phone`} tabindex="-1"></iframe></div>)}
+                                {topic.frames.map((frame) => <div class="view view--phone" style="--w:390;--h:844"><iframe data-src={frame.src} data-at={frame.at} data-look={frame.theme} title={`${topic.title}, ${frame.label}, phone`} tabindex="-1"></iframe></div>)}
                             </div>
                         )}
                     </section>
@@ -53,9 +53,9 @@ import "../../../styles/global.css";
             const prepare = (frame: HTMLIFrameElement): void => {
                 const page = frame.contentDocument;
                 if (!page) return;
-                page.documentElement.dataset.theme = "dark"; // the real site may be set to light in this browser
+                page.documentElement.dataset.theme = frame.dataset.look ?? "dark"; // the real site follows the choice made in this browser
                 const style = page.createElement("style");
-                style.textContent = "astro-dev-toolbar, .env-switch, .env-light { display: none !important } html { scroll-behavior: auto !important; scrollbar-width: none }";
+                style.textContent = "astro-dev-toolbar, .theme-lab, .env-switch, .env-light { display: none !important } html { scroll-behavior: auto !important; scrollbar-width: none }";
                 page.head.append(style);
                 const at = frame.dataset.at && page.querySelector(frame.dataset.at);
                 if (at) window.setTimeout(() => frame.contentWindow?.scrollTo(0, at.getBoundingClientRect().top + (frame.contentWindow?.scrollY ?? 0) - 110), 400);

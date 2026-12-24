@@ -29,6 +29,16 @@ export const siteConfig = {
     },
 
     /**
+     * The large visual in the homepage hero.
+     *   showreel: ""     the temporary reel of clips and images, picked in src/data/heroReel.ts.
+     *   showreel: "..."  the finished showreel: a YouTube link, or the path of an .mp4 in public/. Same place, same size.
+     */
+    hero: {
+        showreel: "",
+        showreelTitle: "Showreel",
+    },
+
+    /**
      * CV / resume. The PDF lives in public/documents/cv/. To publish a new version, overwrite that file
      * (keep the name), or change `href` if you rename it. The link is hidden if the file doesn't exist.
      */
