@@ -1,0 +1,129 @@
+/* ============================================================================================
+   STYLE LAB, ROUND 5. The light theme: its ink, its backgrounds and how it reads.
+   Loaded after next.css by components/lab/next/NextLayout.astro only. The live site never sees this file.
+
+     1 surfaces and ink     2 text (A, B, C)     3 on this page     4 captions and small labels     5 backgrounds
+   ============================================================================================ */
+
+/* ---- 1. Surfaces and ink ----
+   Surfaces are a pale violet grey, not white. The accent is the site's own teal, deep enough for these backgrounds.
+   --lt-hover used to be a red-brown from the live theme, and it came back in every hover. It is a deep violet blue now. */
+:root[data-lab="next"][data-theme="light"] {
+    --lt-surface: #e3e0ea;
+    --lt-surface-alt: #d1d0de;
+    --lt-accent: #00363f;
+    --lt-hover: #2a2f6b;
+    --lt-violet: #3e2c67;
+    --lt-ice: #c3dde2;
+    --lt-border: rgb(23 31 48 / 0.17);
+    --lt-border-strong: rgb(23 31 48 / 0.34);
+    --lt-shadow: rgb(38 24 60 / 0.16);
+    --lt-page-light: none;
+    & ::selection { background: #0f4f5c; color: #fff; }
+    & body::before { background: url("/images/white-noise.webp") 0 0 / 256px; opacity: 0.05; }
+    & .hero-gradient { background: none; }
+    /* 01 and 02 on About: the same bronze and slate, deep enough for these backgrounds. */
+    & .priority { --medal-gold-hi: #6f3a19; --medal-gold-lo: #562b10; --medal-silver-hi: #3a4354; --medal-silver-lo: #293142; }
+}
+
+/* ---- 2. Text ----
+   Dark letters on a coloured background look thinner than light letters on a dark one, so the same weight reads lighter here
+   than in the dark theme. Three treatments (?text=). Bold stays 700 in all of them, so emphasis still stands out.
+     A   round 4: weight 400, ink at 88%
+     B   weight 500, same ink
+     C   weight 450, full and deeper ink. The default. */
+:root[data-lab="next"][data-theme="light"] {
+    --ink: #0e1424; --ink-2: #1a2233; --ink-body: 100%; --n-weight: 450;
+    &:is([data-n-text="a"], [data-n-text="b"]) { --ink: #141b2c; --ink-2: #232b3b; --ink-body: 88%; }
+    &[data-n-text="a"] { --n-weight: 400; }
+    &[data-n-text="b"] { --n-weight: 500; }
+    --lt-text: var(--ink);
+    --lt-muted: var(--ink-2);
+    --color-soft: color-mix(in srgb, var(--ink) var(--ink-body), transparent);
+    & body { font-weight: var(--n-weight); }
+    & project-console { font-weight: 400; }
+    & :is(.hero-gradient p, .lt-contact-link span, .site-footer p) { color: var(--color-soft); }
+}
+
+/* ---- 3. On this page ---- still the quieter of the two columns, but readable from a normal distance. */
+:root[data-lab="next"][data-theme="light"] {
+    & [data-toc-rail] .label { margin-bottom: 0.625rem; color: var(--color-text); }
+    & [data-toc-rail] ul { border-left-color: var(--color-border-strong); }
+    & [data-toc-link] { font-weight: 500; color: var(--color-text); }
+    & [data-toc-link] > span { font-size: 0.75rem; font-weight: 500; color: var(--color-accent); }
+    & .toc-link { padding-right: 0.5rem; border-radius: 0 0.5rem 0.5rem 0; }
+    & li[data-depth="3"] .toc-link { font-size: 0.8125rem; }
+    & .toc-link:hover { background: color-mix(in srgb, var(--color-surface) 45%, transparent); }
+    & .toc-link[aria-current="location"] { font-weight: 600; background: color-mix(in srgb, var(--color-surface) 72%, transparent); box-shadow: inset 2px 0 0 var(--color-accent); }
+    & [data-toc-current] { font-weight: 600; }
+}
+
+/* ---- 4. Captions and small labels ----
+   A caption is a sentence, so it is set like one: no capitals, no wide spacing, 13px instead of 11px. It keeps the typewriter
+   face of the site's annotations. The pale plate holds it together with its picture and off the coloured background. */
+:root[data-lab="next"][data-theme="light"] {
+    & .label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.16em; }
+    & :is(.mdx-content h2, .section-break)::before { font-size: 0.75rem; font-weight: 500; }
+    & figcaption.label { width: fit-content; max-width: 60ch; margin-top: 0.625rem; padding: 0.3rem 0.7rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--color-surface) 66%, transparent); font-size: 0.8125rem; line-height: 1.5; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+    & .lightbox__caption { font-size: 0.875rem; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+}
+
+/* ---- 5. Backgrounds (?bg=) ----
+   The colours come from the friend's reference picture (BackgroundColor_and_ContactPage_ref.png): the hue and the strength of
+   First Light and Deep Water as measured there, only lifted to daylight. --violet is the colour between the two that he
+   pointed at in round 4 (#a0a4bd). All four are equally bright, so text keeps the same contrast wherever it lands. */
+:root[data-lab="next"][data-theme="light"] {
+    --rose: #c7afce;         /* First Light: hue 318, the rosiest place in the reference (it runs from 284 to 318) */
+    --teal: #9cbfd0;         /* Deep Water: hue 229 */
+    --violet: #b5b9d3;       /* in between: hue 279 */
+    --violet-edge: #a2a6c0;  /* the same, exactly as dark as in his screenshot */
+    --aura: 126 194 192;     /* the green-teal of round 4, for light that escapes at the bottom */
+
+    /* The violet page: almost solid. His colour at the edges, lighter where the text is. A phone only gets the middle. */
+    --lt-background: var(--violet);
+    --lt-hero-visual-top: #8589ae;
+    --lt-hero-visual-bottom: #9599b8;
+    --page: linear-gradient(90deg, var(--violet-edge), var(--violet) 15% 85%, var(--violet-edge));
+    & body { background-image: var(--page); }
+
+    /* The dark theme lies under this one, and some of its light escapes at the bottom: about 5% of the page. */
+    &[data-n-bg="violet-teal"] body { background:
+        radial-gradient(46% 100% at 22% 100%, rgb(var(--aura) / 0.95), rgb(var(--aura) / 0.4) 45%, transparent) 0 100% / 100% max(15rem, 5%) no-repeat,
+        radial-gradient(58% 74% at 74% 100%, rgb(var(--aura) / 0.8), rgb(var(--aura) / 0.3) 50%, transparent) 0 100% / 100% max(15rem, 5%) no-repeat,
+        var(--page) var(--color-background); }
+
+    /* Round 1C: both colours in every window. They stay where they are while the page scrolls, and meet behind the text. */
+    &[data-n-bg="spread"] {
+        --lt-background: #bdb3d2; --lt-hero-visual-top: #8f86ab; --lt-hero-visual-bottom: #7f9fb3;
+        & body { background-image: none; }
+        & body::after { content: ""; position: fixed; z-index: -2; inset: 0 0 auto; height: 100lvh; pointer-events: none; background: radial-gradient(75% 95% at 0 0, var(--rose) 12%, transparent), radial-gradient(75% 95% at 100% 100%, var(--teal) 12%, transparent), var(--violet); }
+    }
+
+    /* One colour: First Light for four fifths of the page, then very slowly towards Deep Water. */
+    &[data-n-bg="mostly"] {
+        --lt-background: var(--rose); --lt-hero-visual-top: #9486ab; --lt-hero-visual-bottom: #a092b5;
+        --page: linear-gradient(in oklab 180deg, var(--rose) 74%, color-mix(in oklab, var(--rose) 86%, var(--teal)) 81%, color-mix(in oklab, var(--rose) 42%, var(--teal)) 91%, var(--teal));
+    }
+
+    /* Round 4, unchanged. */
+    &[data-n-bg="round4"] {
+        --lt-background: #c7a6b8; --lt-hero-visual-top: #9c83a8; --lt-hero-visual-bottom: #74a0ac;
+        --page: radial-gradient(70rem 26% at 0 24%, rgb(112 170 170 / 0.4), transparent), radial-gradient(80rem 30% at 100% 74%, rgb(165 140 190 / 0.4), transparent),
+            linear-gradient(in oklab 180deg, #d0aab0 0%, #bea1b9 24%, #aaa5c2 48%, #89acbd 74%, #77b0b0 100%);
+    }
+
+    /* The test with light text. White on the violet above is 2:1, far too little, so here the violet itself is deep. */
+    &[data-n-bg="dusk"] {
+        --violet: #474c6c; --violet-edge: #3d4161;
+        --lt-surface: #373a57; --lt-surface-alt: #414563;
+        --lt-accent: #b9ecf2; --lt-on-accent: #0f1628; --lt-hover: #ffffff; --lt-violet: #d5c6ff; --lt-ice: #55708a; --lt-chrome: #8f95b8;
+        --lt-border: rgb(226 228 250 / 0.2); --lt-border-strong: rgb(226 228 250 / 0.4); --lt-shadow: rgb(14 12 34 / 0.42);
+        --lt-hero-visual-top: #363a5e; --lt-hero-visual-bottom: #4d5276;
+        --n-ongoing: #b9d94b; --n-on-hold: #f0a63c; --n-completed: #b48cff; --n-year: linear-gradient(180deg, #fff, #c3c7dc);
+        --lamp: 0.16;
+        & project-console { --color-text: #141b2c; --color-muted: #232b3b; --color-soft: #232b3b; --color-accent: #00363f; --color-surface: #e3e0ea; --color-surface-alt: #d1d0de; --color-border-strong: rgb(23 31 48 / 0.34); } /* the light shell keeps dark letters */
+        & .priority { --medal-gold-hi: #f3cfa2; --medal-gold-lo: #dfa873; --medal-silver-hi: #eef0f8; --medal-silver-lo: #c3c9dc; }
+        &[data-n-text] { --ink: #f3f2fb; --ink-2: #d9daec; --n-weight: 420; }
+    }
+}
+@media (max-width: 767px) { :root[data-lab="next"][data-theme="light"]:not([data-n-bg="round4"], [data-n-bg="mostly"]) { --page: linear-gradient(var(--violet), var(--violet)); } }

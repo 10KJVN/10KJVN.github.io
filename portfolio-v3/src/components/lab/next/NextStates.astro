@@ -1,0 +1,36 @@
+---
+/** Everything you can press, in every state, next to each other. The states are forced with data-state; the rules are the real ones (interaction.css). */
+import NextLayout from "./NextLayout.astro";
+import SectionHeader from "../../SectionHeader.astro";
+import Icon from "../../Icon.astro";
+
+const STATES = [["At rest", undefined], ["Hover", "hover"], ["Focus", "focus"], ["Pressed", "active"], ["Disabled", "disabled"]] as const;
+const filter = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wide text-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
+---
+
+<NextLayout title="States" stars={false}>
+    <div class="states py-16">
+        <SectionHeader as="h1" title="Every state" subtitle="One rule per role. Hover them too: the first column is live." />
+        <table>
+            <thead><tr><th scope="col"><span class="sr-only">Role</span></th>{STATES.map(([label]) => <th scope="col">{label}</th>)}</tr></thead>
+            <tbody>
+                <tr><th scope="row">Primary</th>{STATES.map(([, state]) => <td><button type="button" data-state={state} disabled={state === "disabled"} class="cta-sheen rounded-md bg-accent px-5 py-2 font-mono text-sm font-medium text-on-accent">View My Work →</button></td>)}</tr>
+                <tr><th scope="row">Secondary</th>{STATES.map(([, state]) => <td><button type="button" data-state={state} disabled={state === "disabled"} class="next-lines rounded-md border border-border-strong px-5 py-2 font-mono text-sm font-medium text-text">About Me</button></td>)}</tr>
+                <tr><th scope="row">See more</th>{STATES.map(([, state]) => <td><button type="button" data-state={state} disabled={state === "disabled"} class="see-more next-lines glass-panel rounded-md border border-border-strong bg-surface px-5 py-2.5 text-sm font-medium text-text">See more projects</button></td>)}</tr>
+                <tr><th scope="row">Filter</th>{STATES.map(([, state]) => <td><button type="button" aria-pressed="false" data-state={state} disabled={state === "disabled"} class={filter}>Shaders</button></td>)}</tr>
+                <tr><th scope="row">Filter, chosen</th>{STATES.slice(0, 4).map(([, state]) => <td><button type="button" aria-pressed="true" data-state={state} disabled={state === "disabled"} class={filter}>Shaders</button></td>)}<td></td></tr>
+                <tr><th scope="row">Link</th>{STATES.map(([, state]) => <td>{state === "disabled" ? <span class="media-pill media-pill--off"><Icon name="files" size={16} />Source unavailable</span> : <a href="#main" data-state={state} class="link-pill media-pill"><Icon name="github" size={16} />Source <span class="media-pill__out" aria-hidden="true">&nearr;</span></a>}</td>)}</tr>
+                <tr><th scope="row">Icon</th>{STATES.map(([, state]) => <td><button type="button" data-state={state} disabled={state === "disabled"} aria-label="Example" class="strip__toggle" style="border: 1px solid transparent"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></td>)}</tr>
+                <tr><th scope="row">Tag</th><td colspan="5"><ul class="flex flex-wrap gap-1.5">{["Unity", "C#", "Gameplay", "Shaders"].map((tag) => <li class="tag-pill rounded-full border border-border px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted">{tag}</li>)}</ul></td></tr>
+            </tbody>
+        </table>
+        <p class="states__note leading-relaxed text-soft">Tags only inform, so they never respond. Cards light up around their frame and never move. The menu is in the navbar above, live.</p>
+    </div>
+    <style is:inline>
+        .states { overflow-x: auto; }
+        .states button { white-space: nowrap; }
+        .states__note { max-width: 68ch; margin-top: 2.5rem; }
+        .states table { width: 100%; min-width: 54rem; border-spacing: 0; text-align: left; font-size: 0.875rem; }
+        .states :is(th, td) { padding: 0.95rem 0.75rem 0.95rem 0; border-bottom: 1px solid var(--color-border); font-weight: 500; vertical-align: middle; }
+    </style>
+</NextLayout>

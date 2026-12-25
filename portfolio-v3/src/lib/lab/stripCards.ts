@@ -5,6 +5,7 @@
  *   keyboard   a focused title unfolds its card until the focus leaves the card. The arrow is a button of its own.
  *   touch      the arrow only. A tap on the rest of the card opens the project.
  *   Escape     folds everything.
+ *   all        the button next to the filters keeps every visible card open, or closes them (expandAll.ts).
  *
  * data-open on the card says why it is open: "hover", "focus" or "kept" (with the arrow). A kept card stays open until its
  * own arrow or Escape closes it, so unfolding one card never makes another one jump. The movement itself is CSS (next.css).
@@ -15,6 +16,16 @@ const CLOSE_DELAY = 90;
 const SAME_GESTURE = 600;
 
 type Reason = "hover" | "focus" | "kept";
+
+/** The cards on the page, for the filter and for "Expand all". */
+export interface StripCards {
+    visible: () => HTMLElement[];
+    isKept: (card: HTMLElement) => boolean;
+    set: (card: HTMLElement, reason: Reason | null) => void;
+    /** Called whenever a card opens or closes, and after filtering. */
+    onChange: (listener: () => void) => void;
+    changed: () => void;
+}
 
 /**
  * Remember how high every card is while it is folded. In the grid the cards in a row are equally high, and some pictures
@@ -31,7 +42,7 @@ export function settle(grid: HTMLElement): void {
     grid.setAttribute("data-settled", "");
 }
 
-function startCard(card: HTMLElement): (reason: Reason | null) => void {
+function startCard(card: HTMLElement, changed: () => void): (reason: Reason | null) => void {
     const toggle = card.querySelector<HTMLButtonElement>(".strip__toggle");
     const title = card.querySelector<HTMLAnchorElement>(".strip__title a");
     let timer = 0;
@@ -44,6 +55,7 @@ function startCard(card: HTMLElement): (reason: Reason | null) => void {
         if (reason) card.dataset.open = reason;
         else delete card.dataset.open;
         toggle?.setAttribute("aria-expanded", String(reason !== null));
+        changed();
     };
 
     card.addEventListener("pointerenter", (event) => {
@@ -83,8 +95,16 @@ function startCard(card: HTMLElement): (reason: Reason | null) => void {
     return (reason) => { set(reason); if (!reason) dismissed = card.matches(":hover"); };
 }
 
-export function startStripCards(): void {
-    const cards = [...document.querySelectorAll<HTMLElement>(".strip-card")].map(startCard);
+export function startStripCards(): StripCards {
+    const listeners: (() => void)[] = [];
+    let waiting = false;
+    /** Many cards can change at once. The listeners hear it one time, when all of them are done. */
+    const changed = (): void => {
+        if (waiting) return;
+        waiting = true;
+        queueMicrotask(() => { waiting = false; listeners.forEach((listener) => listener()); });
+    };
+    const cards = new Map([...document.querySelectorAll<HTMLElement>(".strip-card")].map((card) => [card, startCard(card, changed)]));
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") cards.forEach((set) => set(null)); });
 
     document.querySelectorAll<HTMLElement>(".project-grid").forEach((grid) => {
@@ -96,6 +116,15 @@ export function startStripCards(): void {
         }).observe(grid);
         document.fonts.ready.then(() => settle(grid));
     });
-    // ?demo=open on the comparison page: the first card is shown unfolded.
-    if (document.documentElement.dataset.demo === "open") cards[0]?.("kept");
+    // On the comparison page: ?demo=open shows the first card unfolded, ?demo=all every card.
+    const { demo } = document.documentElement.dataset;
+    if (demo === "open" || demo === "all") [...cards.values()].slice(0, demo === "open" ? 1 : undefined).forEach((set) => set("kept"));
+
+    return {
+        visible: () => [...cards.keys()].filter((card) => !card.hidden),
+        isKept: (card) => card.dataset.open === "kept",
+        set: (card, reason) => cards.get(card)?.(reason),
+        onChange: (listener) => { listeners.push(listener); },
+        changed,
+    };
 }

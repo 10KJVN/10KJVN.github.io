@@ -3,6 +3,7 @@
 import NextLayout from "./NextLayout.astro";
 import SectionHeader from "../../SectionHeader.astro";
 import StripCard from "./StripCard.astro";
+import ExpandAll from "./ExpandAll.astro";
 import { getCollection } from "astro:content";
 import { GRID } from "../../../data/lab/cardSizes";
 import { filterMatches, tagsMatchedBy } from "../../../data/tagRelations";
@@ -32,7 +33,9 @@ const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs
                     <button type="button" data-match="" aria-pressed="true" class={button}>All</button>
                     {tags.map((tag) => <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>)}
                 </div>
+                <ExpandAll />
                 <p role="status" id="lab-filter-status">{items.length} projects</p>
+                <p role="status" id="lab-expand-status" class="sr-only"></p>
             </div>
         </div>
 
@@ -52,7 +55,9 @@ const button = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs
     <script is:inline type="module">
         import { startStripCards } from "/src/lib/lab/stripCards.ts";
         import { startStripFilter } from "/src/lib/lab/stripFilter.ts";
-        startStripFilter();
-        startStripCards();
+        import { startExpandAll } from "/src/lib/lab/expandAll.ts";
+        const cards = startStripCards();
+        startStripFilter(cards);
+        startExpandAll(cards);
     </script>
 </NextLayout>
