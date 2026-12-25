@@ -28,7 +28,7 @@ Phone versions: [seven pages](style-lab-4/phone.jpg).
 
 ## Please check
 
-1. **Your screenshot didn't reach me.** I used `BackgroundColor_and_ContactPage_ref.png`, where the middle and right examples are Deep Water and First Light, as you describe. If you meant another picture, please send it.
+1. **Your screenshot didn't reach me.** I used `BackgroundColor_and_ContactPage_ref.png`, where the middle and right examples are Deep Water and First Light, as you describe. If you meant another picture, please send it. <- This was the right one, its fine>
 2. **The group icon.** Your reference has a blue person in front of an orange one. You wrote red/orange, so I made the front one orange and the back one red. If you want the blue one, it's one colour in `TeamIcon.astro` and `TeamIconPaint.astro`.
 3. **Highlight colour in the dark theme.** You didn't mention it, so it's the only thing left under **Options**: ice (now), orchid or the current blue.
 
