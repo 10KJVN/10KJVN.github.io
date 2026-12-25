@@ -1,12 +1,13 @@
 ---
 /**
- * Style lab, round 4: the chosen direction in both themes, as real pages.
+ * Style lab, round 5: the chosen direction in both themes, as real pages.
  *   /dev/style-lab/next                   homepage
  *   /dev/style-lab/next/projects          project cards
  *   /dev/style-lab/next/projects/<slug>   a project page
- *   /dev/style-lab/next/about             the real page in the lab's styling, and the same for features
+ *   /dev/style-lab/next/about             the real page in the lab's styling, and the same for features and features/<slug>
  *   /dev/style-lab/next/contact           the wave and the stars
  *   /dev/style-lab/next/headings          every heading on one page
+ *   /dev/style-lab/next/states            every button, pill and icon in every state
  * Compare everything side by side on /dev/style-lab.
  * Dev only: getStaticPaths returns nothing in a build, exactly like /dev/[tool].
  */
@@ -15,19 +16,22 @@ import NextProjects from "../../../../components/lab/next/NextProjects.astro";
 import NextProject from "../../../../components/lab/next/NextProject.astro";
 import NextContact from "../../../../components/lab/next/NextContact.astro";
 import NextHeadings from "../../../../components/lab/next/NextHeadings.astro";
+import NextStates from "../../../../components/lab/next/NextStates.astro";
 import RealPage from "../../../../components/lab/next/RealPage.astro";
 import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
     if (!import.meta.env.DEV) return [];
     const projects = await getCollection("projects");
+    const features = await getCollection("features");
     return [
-        ...[undefined, "projects", "about", "features", "contact", "headings"].map((page) => ({ params: { view: page }, props: { project: undefined } })),
-        ...projects.map((project) => ({ params: { view: `projects/${project.id}` }, props: { project } })),
+        ...[undefined, "projects", "about", "features", "contact", "headings", "states"].map((page) => ({ params: { view: page }, props: { project: undefined, feature: undefined } })),
+        ...projects.map((project) => ({ params: { view: `projects/${project.id}` }, props: { project, feature: undefined } })),
+        ...features.map((feature) => ({ params: { view: `features/${feature.id}` }, props: { project: undefined, feature: feature.data.title } })),
     ];
 }
 const { view: page } = Astro.params;
-const { project } = Astro.props;
+const { project, feature } = Astro.props;
 ---
 
-{project ? <NextProject project={project} /> : page === "projects" ? <NextProjects /> : page === "about" ? <RealPage path="/about" title="About" /> : page === "features" ? <RealPage path="/features" title="Features" /> : page === "contact" ? <NextContact /> : page === "headings" ? <NextHeadings /> : <NextHome />}
+{project ? <NextProject project={project} /> : feature ? <RealPage path={`/${page}`} title={feature} /> : page === "projects" ? <NextProjects /> : page === "about" ? <RealPage path="/about" title="About" /> : page === "features" ? <RealPage path="/features" title="Features" /> : page === "contact" ? <NextContact /> : page === "headings" ? <NextHeadings /> : page === "states" ? <NextStates /> : <NextHome />}

@@ -1,6 +1,7 @@
 ---
 /**
- * Page shell of round 4. The real Navbar and global styles in both themes, plus src/styles/lab/next.css.
+ * Page shell of the chosen direction. The real Navbar and global styles in both themes, plus next.css, light.css and
+ * interaction.css from src/styles/lab.
  * Its own <html>, so Layout.astro and the live themes stay untouched.
  */
 import Navbar from "../../Navbar.astro";
@@ -20,10 +21,11 @@ const { title, width = "standard", stars = true } = Astro.props;
 const mainWidth = { standard: "max-w-5xl px-6", wide: "max-w-[1600px] px-0", full: "max-w-none px-0" }[width];
 
 const allowed = Object.fromEntries(OPTIONS.map((option) => [option.key, option.values.map((v) => v.value)]));
-const slugs = (await getCollection("projects", isInBuild)).map((project) => project.id);
+/** Every page of a project or a feature exists in the lab too. */
+const slugs = (await Promise.all((["projects", "features"] as const).map(async (kind) => (await getCollection(kind, isInBuild)).map((entry) => `/${kind}/${entry.id}`)))).flat();
 // Styles and scripts of the lab are linked from the dev server instead of imported:
 // an import would leave unused files in a production build, even though these pages are not in it.
-const LAB_CSS = ["next", "next-tools"];
+const LAB_CSS = ["next", "light", "interaction", "next-tools"];
 ---
 
 <!doctype html>
@@ -78,7 +80,7 @@ const LAB_CSS = ["next", "next-tools"];
         <script is:inline define:vars={{ pages: LAB_PAGES, next: NEXT, slugs }}>
             // The components link to the real site. Keep the visitor in the lab where the lab has that page, and mark the menu.
             const here = location.pathname.replace(/\/$/, "");
-            const inLab = (path) => pages[path] || (/^\/projects\/[^/]+$/.test(path) && slugs.includes(path.split("/")[2]) ? next + path : undefined);
+            const inLab = (path) => pages[path] || (slugs.includes(path) ? next + path : undefined);
             document.querySelectorAll('a[href^="/"]').forEach((link) => {
                 const url = new URL(link.href);
                 const target = inLab(url.pathname.replace(/(.)\/$/, "$1"));
