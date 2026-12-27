@@ -159,9 +159,6 @@
    The bulb shows how many cards are open: none, some, all. */
 .expand-all { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.9rem 0.4rem 0.7rem; border: 1px solid; border-radius: 99px; font-size: 0.8125rem; font-weight: 500; line-height: 1.35; white-space: nowrap; cursor: pointer; }
 :root[data-theme="light"] .expand-all { font-size: 0.875rem; }
-.expand-all__text { display: inline-grid; justify-items: start; }
-.expand-all__text > * { grid-area: 1 / 1; }           /* both words take their place, so the button never changes its width */
-.expand-all__text > :not([data-on]) { visibility: hidden; }
 .bulb { flex: none; overflow: visible; --glass: transparent; --shine: 0; }
 .bulb__light { fill: #ffb648; opacity: var(--shine); filter: blur(3px); transition: opacity 300ms; }
 .bulb__glass { fill: var(--glass); stroke: currentColor; transition: fill 300ms, stroke 300ms; }
@@ -181,7 +178,7 @@
 [data-n-all="bulb"] .expand-all { width: 2.5rem; height: 2.5rem; margin-right: auto; padding: 0; justify-content: center; }
 [data-n-all="bulb"] .projects-page__filter { display: contents; }
 [data-n-all="bulb"] .expand-all__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.expand-all { width: 2.5rem; height: 2.5rem; justify-content: center; padding: 0; }
 @media (width < 64rem) { /* a narrow screen: open towards the side that has room */
     .expand-all__tip { left: 0; translate: none; }
-    [data-n-all="bulb"] .expand-all__tip { left: auto; right: 0; }
 }

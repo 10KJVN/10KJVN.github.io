@@ -39,7 +39,7 @@
 
 html { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-#main > * { position: relative; }
+#main > :where(:not(#back-to-top)) { position: relative; }
 
 
 /* ---- 2. Navbar and footer ----

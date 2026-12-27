@@ -8,6 +8,7 @@
 import NextLayout from "./NextLayout.astro";
 import LinksMedia from "./LinksMedia.astro";
 import TableOfContents from "../../TableOfContents.astro";
+import BackToTop from "../../BackToTop.astro";
 import HeadingLinks from "../../HeadingLinks.astro";
 import PageHero from "../../PageHero.astro";
 import FeatureHighlightCard from "../../FeatureHighlightCard.astro";
@@ -54,6 +55,7 @@ const nav = await getPageNav("project", project.id);
             </TableOfContents>
         </div>
         <HeadingLinks />
+        <BackToTop />
         <PageEndNav left={nav.left} right={nav.right} />
     </article>
 </NextLayout>

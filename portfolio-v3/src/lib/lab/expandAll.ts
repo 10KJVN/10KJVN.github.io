@@ -24,8 +24,8 @@ export function startExpandAll(cards: StripCards): void {
         const kept = visible.filter(cards.isKept).length;
         const all = visible.length > 0 && kept === visible.length;
         button.dataset.lit = all ? "all" : kept > 0 ? "some" : "none";
-        words.forEach((word) => word.toggleAttribute("data-on", word.dataset.word === (all ? "close" : "open")));
-        if (tip) tip.textContent = all ? "Close every project" : "Show the details of every project";
+        button.setAttribute("aria-label", all ? "Collapse all" : "Expand all");
+        if (tip) tip.textContent = all ? "Collapse all." : "Expand all.";
     };
     button.addEventListener("click", () => {
         const visible = cards.visible();
