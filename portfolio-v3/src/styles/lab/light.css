@@ -66,6 +66,7 @@
     & :is(.mdx-content h2, .section-break)::before { font-size: 0.75rem; font-weight: 500; }
     & figcaption.label { width: fit-content; max-width: 60ch; margin-top: 0.625rem; padding: 0.3rem 0.7rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--color-surface) 66%, transparent); font-size: 0.8125rem; line-height: 1.5; letter-spacing: 0; text-transform: none; color: var(--color-text); }
     & .lightbox__caption { font-size: 0.875rem; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+    & .mdx-content :not(pre) > code { background: color-mix(in srgb, var(--color-surface) 66%, transparent); color: var(--color-text); }
 }
 
 /* ---- 5. Backgrounds (?bg=) ----

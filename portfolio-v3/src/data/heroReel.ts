@@ -54,13 +54,6 @@ export const heroReel: ReelItem[] = [
         page: "features/catch-mechanic",
     },
     {
-        src: "/images/kermis/WR01.png",
-        title: "Weather Report",
-        note: "Sunny state",
-        alt: "Tall mushroom-shaped towers under a bright, hazy sky",
-        page: "projects/the-kermis",
-    },
-    {
         src: "/videos/kermis/StarBreak.mp4",
         title: "The Kermis",
         note: "Chain reaction of stars breaking",
