@@ -50,11 +50,11 @@
     & [data-toc-rail] .label { margin-bottom: 0.625rem; color: var(--color-text); }
     & [data-toc-rail] ul { border-left-color: var(--color-border-strong); }
     & [data-toc-link] { font-weight: 500; color: var(--color-text); }
-    & [data-toc-link] > span { font-size: 0.75rem; font-weight: 500; color: var(--color-accent); }
+    & [data-toc-link] > span { font-size: 0.75rem; font-weight: 500; color: #0b4a6e; }
     & .toc-link { padding-right: 0.5rem; border-radius: 0 0.5rem 0.5rem 0; }
     & li[data-depth="3"] .toc-link { font-size: 0.8125rem; }
     & .toc-link:hover { background: color-mix(in srgb, var(--color-surface) 45%, transparent); }
-    & .toc-link[aria-current="location"] { font-weight: 600; background: color-mix(in srgb, var(--color-surface) 72%, transparent); box-shadow: inset 2px 0 0 var(--color-accent); }
+    & .toc-link[aria-current="location"] { font-weight: 600; background: color-mix(in srgb, var(--color-surface) 72%, transparent); border-left-color: #13709c; box-shadow: inset 2px 0 0 #13709c; }
     & [data-toc-current] { font-weight: 600; }
 }
 
@@ -78,7 +78,7 @@
     --teal: #9cbfd0;         /* Deep Water: hue 229 */
     --violet: #b5b9d3;       /* in between: hue 279 */
     --violet-edge: #a2a6c0;  /* the same, exactly as dark as in his screenshot */
-    --aura: 126 194 192;     /* the green-teal of round 4, for light that escapes at the bottom */
+    --aura: 143 168 224;     /* #8FA8E0, the dark theme's button colour */
 
     /* The violet page: almost solid. His colour at the edges, lighter where the text is. A phone only gets the middle. */
     --lt-background: var(--violet);

@@ -82,6 +82,24 @@ html { overflow-x: clip; }
     :root[data-lab="next"] .site-footer::before { background: radial-gradient(12rem 6rem at 50% 0, rgb(var(--n-lamp) / var(--lamp, 0.16)), transparent 78%); }
 }
 
+/* Light theme: warm spotlight on the contact icons. */
+@media (min-width: 640px) {
+    :root[data-lab="next"][data-theme="light"] .site-footer::before {
+        background:
+                radial-gradient(2rem 1.5rem at calc(100% - 5.75rem) 0, rgb(255 250 235 / 0.95), transparent 100%),
+                radial-gradient(25rem 9.5rem at calc(100% - 5.75rem) 0, rgb(255 205 140 / 0.6), rgb(255 205 140 / 0.25) 50%, transparent 100%);
+    }
+}
+
+/* Phone: the same warm light, centred. */
+@media (max-width: 639px) {
+    :root[data-lab="next"][data-theme="light"] .site-footer::before {
+        background:
+                radial-gradient(2rem 1.5rem at 50% 0, rgb(255 250 235 / 0.95), transparent 100%),
+                radial-gradient(16rem 8rem at 50% 0, rgb(255 205 140 / 0.6), rgb(255 205 140 / 0.25) 50%, transparent 100%);
+    }
+}
+
 /* ---- 3. Menu lines ----
    Reaching for an item: one line comes in from the left along the top, one from the right along the bottom.
    The page you are on: the bottom line stays, in the highlight colour, with a little light on the surface above it. */

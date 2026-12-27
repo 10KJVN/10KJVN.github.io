@@ -68,8 +68,15 @@
     /* Secondary: the two lines (next.css, part 3), also on the contact links and at the end of a page. */
     @media (hover: hover) { & :is(.next-lines, .lt-contact-link, nav[aria-label="Page navigation"] a):is([data-state="hover"], :hover) { border-color: var(--color-border-strong); color: #fff; } }
     & :is(.next-lines, .lt-contact-link, nav[aria-label="Page navigation"] a):is([data-state="active"], :active) { background-color: rgb(var(--hi) / 0.12); }
-
     & .see-more::before, & .see-more::after { inset-inline: 12px; } /* its corners are rounder */
+
+    /* Previous / Next: calm at rest, fills with Ice. */
+    & nav[aria-label="Page navigation"] a {
+        &::before, &::after { display: none; }
+        @media (hover: hover) { &:hover { border-color: var(--n-hi); background: var(--n-hi); box-shadow: 0 0 32px rgb(var(--hi) / 0.34); &, & * { color: #090b12; } } }
+        &:is(:focus-visible, :active) { border-color: var(--n-hi); background: var(--n-hi); &, & * { color: #090b12; } }
+        &:active { background: #74c6d9; }
+    }
 
     /* Fill: calm until you reach for it. */
     &[data-n-more] .see-more {

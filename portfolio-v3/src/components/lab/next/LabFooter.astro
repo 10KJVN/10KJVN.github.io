@@ -12,9 +12,9 @@ const socials = [
 
 <footer class="site-footer mt-auto border-t border-border/50">
   <div class="flex w-full flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row md:px-8">
-    <p class="text-sm text-soft dark:text-text/60">&copy; {new Date().getFullYear()} Jahvairo Monkau</p>
+    <p class="max-sm:order-3 text-sm text-soft dark:text-text/60">&copy; {new Date().getFullYear()} Jahvairo Monkau</p>
     <nav aria-label="Footer" class="order-1 md:order-2 md:justify-self-center flex flex-wrap justify-center gap-x-6 text-xs uppercase tracking-widest [&>a]:py-2">
-      {NAV_LINKS.map((link) => <a href={link.href} class="hover:text-text transition">{link.label}</a>)}
+      {NAV_LINKS.map((link) => <a href={link.href} class:list={["hover:text-text transition", { "max-sm:hidden": link.href === "/" }]}>{link.label}</a>)}
     </nav>
     <div class="site-footer__socials order-2 md:order-3 md:justify-self-end flex gap-2 md:-mr-2 [&>a]:p-2">
       {socials.map((link) => (
