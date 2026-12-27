@@ -37,6 +37,7 @@
     :root[data-lab="next"] {
         & :is(.cta-sheen, .next-lines, [id="back-to-top"], .filter-btn, .link-pill, .media-pill[href]):is(:active, [data-state="active"]) { scale: 0.955; transition: scale 80ms ease-out, box-shadow 80ms, background-color 80ms; }
         & :is(.lt-contact-link, nav[aria-label="Page navigation"] a):active { scale: 0.985; transition: scale 80ms ease-out, box-shadow 80ms, background-color 80ms; }
+        & .next-lines:not(.see-more) { padding-inline: 1.25rem; } /* side breathing room */
     }
 }
 
