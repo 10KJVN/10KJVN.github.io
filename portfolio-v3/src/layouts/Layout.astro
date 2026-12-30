@@ -1,6 +1,8 @@
 ---
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import AmbientLight from "../components/lab/next/AmbientLight.astro";
+import StarArc from "../components/lab/next/StarArc.astro";
 import { ClientRouter } from "astro:transitions";
 import { siteConfig } from "../config";
 import ThemeLabBoot from "../components/dev/ThemeLabBoot.astro";
@@ -123,7 +125,9 @@ const mainWidth = {
 	>
 		Skip to main content
 	</a>
+		<AmbientLight />
 		<Navbar />
+		<StarArc />
 
 		<!-- w-full: in a flex column, mx-auto would otherwise shrink <main> to its content width. -->
 		<main id="main" tabindex="-1" class={`mx-auto w-full flex-1 ${mainWidth} py-10 focus:outline-none`}>
@@ -132,6 +136,21 @@ const mainWidth = {
 
 		<Footer />
 		<!--{import.meta.env.DEV && <ThemeLab />}-->
+
+	<script>
+		const bindThemePreview = (): void => {
+			const themeSwitch: HTMLElement | null = document.querySelector<HTMLElement>("[data-theme-toggle]");
+			if (!themeSwitch || themeSwitch.dataset.previewBound) return;
+			themeSwitch.dataset.previewBound = "true";
+			themeSwitch.addEventListener("click", () => document.documentElement.setAttribute("data-n-switched", ""));
+			for (const type of ["pointerleave", "blur"]) {
+				themeSwitch.addEventListener(type, () => document.documentElement.removeAttribute("data-n-switched"));
+			}
+		};
+
+		bindThemePreview();
+		document.addEventListener("astro:page-load", bindThemePreview);
+	</script>
 	</body>
 </html>
 
