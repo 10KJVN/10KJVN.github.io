@@ -6,6 +6,9 @@ import { siteConfig } from "../config";
 import ThemeLabBoot from "../components/dev/ThemeLabBoot.astro";
 import ThemeLab from "../components/dev/ThemeLab.astro";
 import "../styles/global.css";
+import "../styles/lab/next.css";
+import "../styles/lab/light.css";
+import "../styles/lab/interaction.css";
 
 // Central switch: src/config.ts -> pageTransitions.enabled
 const { pageTransitions, lightTheme } = siteConfig;
@@ -49,6 +52,9 @@ const mainWidth = {
 	style={pageTransitions.enabled ? `--vt-duration: ${pageTransitions.durationMs}ms` : undefined}
 	data-light-variant={lightTheme.variant}
 	data-console-housing={lightTheme.consoleHousing}
+	data-lab="next"
+	data-n-bg="violet-teal"
+	data-n-more="fill"
 >
 	<head>
 		<meta charset="UTF-8" />
