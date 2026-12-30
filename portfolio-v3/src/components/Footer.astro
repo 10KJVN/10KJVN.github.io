@@ -1,29 +1,48 @@
 ---
 import Icon from "./Icon.astro";
 import { NAV_LINKS } from "../data/navigation";
-import { SOCIAL_LINKS } from "../data/contact";
+import { EMAIL, SOCIAL_LINKS } from "../data/contact";
 
 const currentYear = new Date().getFullYear();
+// Same icons as the lab: no itch.io, plus Email.
+const socials = [
+    ...SOCIAL_LINKS.filter((link) => link.icon !== "itch").map((link) => ({ href: link.href, icon: link.icon, label: `${link.name} (opens in a new tab)`, out: true })),
+  { href: `mailto:${EMAIL}`, icon: "mail" as const, label: "Email", out: false },
+];
 ---
 
 <footer class="site-footer mt-auto border-t border-border/50">
   <div class="flex w-full flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row md:px-8">
-    <p class="text-sm text-soft dark:text-text/60">
-      &copy; {currentYear} Jahvairo Monkau
-    </p>
+    <p class="max-sm:order-3 text-sm text-soft dark:text-text/60">&copy; {new Date().getFullYear()} Jahvairo Monkau</p>
 
     <!-- nav: first on mobile, center on desktop. It wraps, so five links never push a narrow phone sideways. -->
-    <nav aria-label="Footer" class="order-1 md:order-2 md:justify-self-center flex flex-wrap justify-center gap-x-6 text-xs uppercase tracking-widest [&>a]:py-2">
-      {NAV_LINKS.map((link) => <a href={link.href} class="hover:text-text transition">{link.label}</a>)}
+    <nav aria-label="Footer" class="order-1 md:order-2 md:justify-self-center flex flex-wrap justify-center gap-x-6 max-sm:gap-x-4 text-xs uppercase tracking-widest [&>a]:py-2">
+      {NAV_LINKS.map((link) => <a href={link.href} class:list={["hover:text-text transition", { "max-sm:hidden": link.href === "/" }]}>{link.label}</a>)}
     </nav>
 
     <!-- socials: second on mobile, right on desktop -->
-    <div class="order-2 md:order-3 md:justify-self-end flex gap-2 md:-mr-2 [&>a]:p-2">
-      {SOCIAL_LINKS.map((link) => (
-          <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${link.name} (opens in a new tab)`} class="transition hover:text-hover">
-            <Icon name={link.icon} />
-          </a>
+    <div class="site-footer__socials order-2 md:order-3 md:justify-self-end flex gap-2 md:-mr-2 [&>a]:p-2">
+      {socials.map((link) => (
+          <a href={link.href} target={link.out ? "_blank" : undefined} rel={link.out ? "noopener noreferrer" : undefined} aria-label={link.label} class="transition hover:text-hover"><Icon name={link.icon} /></a>
       ))}
     </div>
   </div>
 </footer>
+
+<script>
+  let observer: IntersectionObserver | null = null;
+
+  const watchFooter = (): void => {
+    observer?.disconnect();
+    const footer: HTMLElement | null = document.querySelector<HTMLElement>(".site-footer");
+    if (!footer) return;
+    observer = new IntersectionObserver(
+        ([entry]: IntersectionObserverEntry[]) => footer.toggleAttribute("data-lit", entry.isIntersecting),
+        { threshold: 0.6 }, // how much of the footer must be visible (0 to 1)
+    );
+    observer.observe(footer);
+  };
+
+  watchFooter();
+  document.addEventListener("astro:page-load", watchFooter);
+</script>
