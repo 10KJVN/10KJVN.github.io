@@ -95,6 +95,9 @@ function startCard(card: HTMLElement, changed: () => void): (reason: Reason | nu
     return (reason) => { set(reason); if (!reason) dismissed = card.matches(":hover"); };
 }
 
+// Replaced on every visit, so old Escape listeners don't pile up.
+let escapeListener: AbortController | null = null;
+
 export function startStripCards(): StripCards {
     const listeners: (() => void)[] = [];
     let waiting = false;
@@ -105,7 +108,11 @@ export function startStripCards(): StripCards {
         queueMicrotask(() => { waiting = false; listeners.forEach((listener) => listener()); });
     };
     const cards = new Map([...document.querySelectorAll<HTMLElement>(".strip-card")].map((card) => [card, startCard(card, changed)]));
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") cards.forEach((set) => set(null)); });
+    escapeListener?.abort();
+    escapeListener = new AbortController();
+    document.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Escape") cards.forEach((set: (reason: Reason | null) => void) => set(null));
+        }, { signal: escapeListener.signal });
 
     document.querySelectorAll<HTMLElement>(".project-grid").forEach((grid) => {
         let width = 0;
