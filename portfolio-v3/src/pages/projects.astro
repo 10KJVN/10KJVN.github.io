@@ -1,106 +1,93 @@
 ---
-/**
- * The Projects page: work grouped into sections. Which entry goes in which section, the order and the headings
- * are all set in src/data/projectSections.ts. Visibility rules: src/lib/content.ts.
- * In `npm run dev` a Work in Progress section at the bottom lists every preview entry; a production build has none.
- */
+/** The Projects page: one packed grid with a tag filter. Sizes and order: src/data/lab/cardSizes.ts. */
 import Layout from "../layouts/Layout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import FilterBar from "../components/FilterBar.astro";
-import ProjectsGrid from "../components/ProjectsGrid.astro";
+import StripCard from "../components/lab/next/StripCard.astro";
+import ExpandAll from "../components/lab/next/ExpandAll.astro";
+import TeamIconPaint from "../components/lab/next/TeamIconPaint.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { isArchived, isListed, isPreview } from "../lib/content";
-import { byOrder, toCard, type Card, type Entry } from "../lib/cards";
-import { filterMatches } from "../data/tagRelations";
-import { projectSections, workInProgress, type SectionItem } from "../data/projectSections";
-import EnvLightLab from "../components/dev/EnvLightLab.astro";
+import { isArchived, isListed } from "../lib/content";
+import type { Entry } from "../lib/cards";
+import { GRID } from "../data/lab/cardSizes";
+import { filterMatches, tagsMatchedBy } from "../data/tagRelations";
+import { resolveFeatureHref } from "../lib/resolveFeatureHref";
+import { packCards } from "../lib/lab/packCards";
+import { toStripCard } from "../lib/lab/projectStrip";
 
 const projects: CollectionEntry<"projects">[] = await getCollection("projects");
 const features: CollectionEntry<"features">[] = await getCollection("features");
 
-/** A section item -> its entry. A slug that doesn't exist fails the build, so a typo can't drop a card silently. */
-function lookup(item: SectionItem): Entry {
-    const entry: Entry | undefined = "project" in item
-        ? projects.find((project) => project.id === item.project)
-        : features.find((feature) => feature.id === item.feature);
-    if (!entry) {
-        const [kind, slug] = "project" in item ? ["project", item.project] : ["feature", item.feature];
-        throw new Error(`[projectSections] ${kind} "${slug}" does not exist (src/data/projectSections.ts).`);
-    }
-    return entry;
-}
+// Previews show in `npm run dev` only, never in a build.
+const visible = (entry: Entry): boolean => import.meta.env.DEV || isListed(entry);
 
-// Public sections: preview and archived entries are always left out here. Empty sections are dropped.
-const sections = projectSections
-    .map((section) => ({ ...section, cards: section.items.map(lookup).filter(isListed).map(toCard) }))
-    .filter((section) => section.cards.length > 0);
+const items = GRID.flatMap((item: (typeof GRID)[number]) => {
+    const entry: Entry | undefined = (item.type === "project" ? projects : features).find((e: Entry) => e.id === item.slug);
+    if (!entry) throw new Error(`[projects] There is no ${item.type} "${item.slug}" (src/data/lab/cardSizes.ts).`);
+    if (!visible(entry)) return [];
+    const parts = item.type === "project"
+        ? features
+            .filter((f: CollectionEntry<"features">) => f.data.projectSlug === item.slug && visible(f))
+            .sort((a: CollectionEntry<"features">, b: CollectionEntry<"features">) => (a.data.order ?? 99) - (b.data.order ?? 99))
+            .map((f: CollectionEntry<"features">) => ({ label: f.data.title, href: resolveFeatureHref(f) }))
+        : [];
+    return [{ ...item, card: toStripCard(entry), parts }];
+});
 
-// Work in Progress: dev only. Every preview project, plus preview features that aren't part of a project
-// (a feature with a projectSlug shows up on that project's own page instead).
-const wipCards: Card[] = import.meta.env.DEV
-    ? [
-        ...projects.filter(isPreview),
-        ...features.filter((feature) => isPreview(feature) && !projects.some((project) => project.id === feature.data.projectSlug)),
-    ].sort(byOrder).map(toCard)
-    : [];
-
-// The archive link at the bottom only appears once there is something in the archive (always in `npm run dev`).
-const archivedCount: number = [...projects, ...features].filter(isArchived).length;
-
-// A listed project in no section would vanish from this page: say so at build time.
-const listed = new Set(projectSections.flatMap((section) => section.items.map((item) => ("project" in item ? item.project : ""))));
+// A public project that is not in GRID would silently vanish: warn at build time.
 projects
-    .filter((project) => isListed(project) && !listed.has(project.id))
-    .forEach((project) => console.warn(`[projectSections] public project "${project.id}" is in no section, so it is not on the Projects page.`));
+    .filter((p: CollectionEntry<"projects">) => isListed(p) && !GRID.some((item: (typeof GRID)[number]) => item.slug === p.id))
+    .forEach((p: CollectionEntry<"projects">) => console.warn(`[projects] "${p.id}" is not in GRID, so it is not on the Projects page.`));
 
-// Order here = order of the filter pills. Only tags that match a card on this page become pills.
-const FILTER_TAGS: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"];
-const shownCards: Card[] = [...sections.flatMap((section) => section.cards), ...wipCards];
-const allTags: string[] = FILTER_TAGS.filter((tag) => shownCards.some((card) => filterMatches(tag, card.tags)));
+const { places, rows } = packCards(items.map((item) => item.size));
+const tags: string[] = ["Unity", "Unreal", "Godot", "Gameplay", "Shaders", "UI", "Design"].filter((tag: string) => items.some(({ card }) => filterMatches(tag, card.tags)));
+const archivedCount: number = [...projects, ...features].filter(isArchived).length;
+const button: string = "filter-btn rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wide text-muted transition hover:border-border-strong hover:text-text aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
 ---
 
-<Layout
-        title="Projects | Jahva's Portfolio"
-        description="All personal and professional projects."
->
-    <section class:list={["py-24", import.meta.env.DEV && "relative"]}>
-        {import.meta.env.DEV && <EnvLightLab />}
-        <div class="max-w-5xl mx-auto px-3 sm:px-6">
-            <SectionHeader as="h1" title="Projects" />
-
-            <FilterBar tags={allTags} />
-
-            <!-- Gap between sections: space-y-16 = 4rem. Tighter: space-y-12. Looser: space-y-20. -->
-            <div class="space-y-16">
-                {sections.map((section, index) => (
-                        <section id={section.id} aria-labelledby={`${section.id}-title`} data-filter-section class="scroll-mt-24">
-                            <p class="label text-accent">{String(index + 1).padStart(2, "0")}</p>
-                            <h2 id={`${section.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">
-                                {section.title}
-                            </h2>
-                            <ProjectsGrid projects={section.cards} eager={index === 0 ? 3 : 0} cardHeading="h3" />
-                        </section>
-                ))}
-
-                {wipCards.length > 0 && (
-                        <section id={workInProgress.id} aria-labelledby={`${workInProgress.id}-title`} data-filter-section class="scroll-mt-24 border-t border-dashed border-border-strong pt-10">
-                            <p class="label">Dev only · not built for the public site</p>
-                            <h2 id={`${workInProgress.id}-title`} class="mt-1 mb-6 font-display text-2xl font-medium uppercase tracking-wide">
-                                {workInProgress.title}
-                            </h2>
-                            <ProjectsGrid projects={wipCards} eager={0} cardHeading="h3" />
-                        </section>
-                )}
+<Layout title="Projects | Jahva's Portfolio" description="All personal and professional projects." width="full">
+    <TeamIconPaint />
+    <div class="projects-page">
+        <div class="projects-page__top">
+            <SectionHeader as="h1" title="Projects" class="mb-0!" />
+            <div class="projects-page__filter">
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+                    <button type="button" data-match="" aria-pressed="true" class={button}>All</button>
+                    {tags.map((tag: string) => <button type="button" data-tag={tag} data-match={tagsMatchedBy(tag).join(",")} aria-pressed="false" class={button}>{tag}</button>)}
+                </div>
+                <ExpandAll />
+                <p role="status" id="lab-filter-status">{items.length} projects</p>
+                <p role="status" id="lab-expand-status" class="sr-only"></p>
             </div>
-
-            {/* Deliberately quiet: older work, for whoever goes looking. */}
-            {(archivedCount > 0 || import.meta.env.DEV) && (
-                    <p class="mt-20 text-right">
-                        <a href="/projects/archive" class="label inline-block py-2 transition hover:text-text">
-                            Archive <span aria-hidden="true">→</span>{archivedCount === 0 && " (empty: this link is dev only)"}
-                        </a>
-                    </p>
-            )}
         </div>
-    </section>
+
+        <div class="project-grid" style={`--rows:${rows}`}>
+            {items.map(({ card, size, group, parts }, i: number) => (
+                    <StripCard card={card} size={size} group={group} parts={parts} place={places[i]} heading="h2" priority={i < 3} sizes={size === "large" ? "(min-width: 1100px) 66vw, 100vw" : size === "medium" ? "(min-width: 1100px) 50vw, 100vw" : undefined} />
+            ))}
+        </div>
+
+        {(archivedCount > 0 || import.meta.env.DEV) && (
+                <p class="mt-20 text-right">
+                    <a href="/projects/archive" class="label inline-block py-2 transition hover:text-text">Archive <span aria-hidden="true">→</span></a>
+                </p>
+        )}
+    </div>
 </Layout>
+
+<script>
+    import { startStripCards } from "../lib/lab/stripCards";
+    import { startStripFilter } from "../lib/lab/stripFilter";
+    import { startExpandAll } from "../lib/lab/expandAll";
+
+    const init = (): void => {
+        const grid: HTMLElement | null = document.querySelector<HTMLElement>(".project-grid");
+        if (!grid || grid.dataset.bound) return; // not this page, or already started
+        grid.dataset.bound = "true";
+        const cards = startStripCards();
+        startStripFilter(cards);
+        startExpandAll(cards);
+    };
+
+    init();
+    document.addEventListener("astro:page-load", init);
+</script>

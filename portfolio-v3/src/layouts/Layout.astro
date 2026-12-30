@@ -19,7 +19,7 @@ interface Props {
 	title?: string;
 	description?: string;
 	/** "standard" = readable page width (default). "wide" = documentation canvas. */
-	width?: "standard" | "wide";
+	width?: "standard" | "wide" | "full";
 	/** Preview image when the page is shared (a path in public/). Default: siteConfig.share.image. */
 	image?: string;
 	/** What the page is, for link previews. Project and feature pages are an "article". */
@@ -45,6 +45,7 @@ const shareImage: string = new URL(image, Astro.site).href;
 const mainWidth = {
 	standard: "max-w-5xl px-6",
 	wide: "max-w-[1600px] px-0",
+	full: "max-w-none px-0",
 }[width];
 ---
 
