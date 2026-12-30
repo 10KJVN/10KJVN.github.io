@@ -1,4 +1,7 @@
 ---
+import HeroReel from "./HeroReel.astro";
+import AmbientLight from "./lab/next/AmbientLight.astro";
+import { heroReel } from "../data/heroReel";
 ---
 
 <section class="relative left-1/2 -translate-x-1/2 w-screen min-h-screen overflow-hidden">
@@ -43,10 +46,12 @@
     </div>
 
     <!-- Visual zone -->
-    <!-- The caustics SVG has its own dark base. Screen blending drops that out so the panel's gradient shows
-         through and only the light rays add brightness: the light variant's own colours in light (src/styles/light-theme.css), a distant blue glow in dark. -->
-    <div class="chrome-edge relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12] flex items-start p-8">
+    <div class="next-stage chrome-edge relative overflow-hidden bg-linear-to-b from-(--lt-hero-visual-top) to-(--lt-hero-visual-bottom) dark:from-[#26396B] dark:to-[#090B12]">
       <img loading="eager" decoding="async" src="/images/caustics.svg" alt="" class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-90 dark:opacity-55 pointer-events-none" />
+      <AmbientLight inside />
+      <div class="next-stage__reel">
+        <HeroReel items={heroReel} />
+      </div>
     </div>
 
   </div>
