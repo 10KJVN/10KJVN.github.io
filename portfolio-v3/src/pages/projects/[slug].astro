@@ -19,6 +19,8 @@ import PageEndNav from "../../components/PageEndNav.astro";
 import { getPageNav } from "../../lib/pageNav";
 import { isArchived, isInBuild, isPreview } from "../../lib/content";
 import PreviewBanner from "../../components/PreviewBanner.astro";
+import LinksMedia from "../../components/lab/next/LinksMedia.astro";
+import { primaryLinks, readResources } from "../../lib/lab/projectStrip";
 
 export async function getStaticPaths() {
     // Preview projects only get a page in `npm run dev`.
@@ -50,6 +52,11 @@ const singleFeature: boolean = projectFeatures.length === 1;
 
 const nav = await getPageNav("project", project.id);
 
+// Main links stay at the top; the "Resources" list becomes buttons at the end.
+const { primary, more } = primaryLinks(project.data.links);
+const resources = readResources(project.body, project.data.links);
+const folded: boolean = resources.length > 0;
+
 // An archived project sits under the archive, so the breadcrumb leads back to the list it is actually in.
 const trail = [
     { label: "Projects", href: "/projects" },
@@ -65,12 +72,12 @@ const trail = [
         type="article"
         width="wide"
 >
-    <article class="mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16">
+    <article class="next-project mx-auto max-w-[1600px] px-8 pb-16 pt-20 lg:px-12 xl:px-16" data-folded={folded ? "" : undefined}>
         {isPreview(project) && <PreviewBanner />}
 
         <PageHero
                 trail={trail}
-                data={project.data}
+                data={{ ...project.data, links: primary }}
         />
 
         <!-- Feature Showcase -->
@@ -114,6 +121,7 @@ const trail = [
                 <div class="mdx-content">
                     <Content />
                 </div>
+                <LinksMedia links={more} resources={resources} titled={!folded} />
             </TableOfContents>
         </div>
         <HeadingLinks />
